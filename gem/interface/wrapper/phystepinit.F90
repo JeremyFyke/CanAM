@@ -21,6 +21,7 @@ subroutine phystepinit(phys_arrays, ni, trnch)
   use phymem,         only : phymem_getptr1d, phymem_getptr2d, phymem_getptr3d, &
                              phymem_find 
   use, intrinsic :: iso_fortran_env, only: INT64
+  use, intrinsic :: ieee_arithmetic
 
   implicit none
 
@@ -657,6 +658,17 @@ subroutine phystepinit(phys_arrays, ni, trnch)
      phys_arrays%stmxrow(:) = -largex
      phys_arrays%stmnrow(:) = largex
      phys_arrays%swxrow(:)  = -largex
+     phys_arrays%pblhminrow(:) = largex
+
+     if (diag_options%switch_human_surface_index_cmip) then 
+       phys_arrays%srfcindex01row(:) = ieee_value(0.0, ieee_quiet_nan)
+       phys_arrays%srfcindex03row(:) = -largex
+     end if 
+     if (diag_options%switch_human_surface_index_eccc) then 
+       phys_arrays%srfcindex04row(:) = ieee_value(0.0, ieee_quiet_nan)
+       phys_arrays%srfcindex05row(:) = ieee_value(0.0, ieee_quiet_nan)
+     end if 
+
   end if
 
  return

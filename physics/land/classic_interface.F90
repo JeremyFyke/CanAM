@@ -4,6 +4,7 @@
 !! @author E. Chan
 !
 subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
+                             cdhrot, z0_momentum_rot, z0_heat_rot,            &
                              qgrot, qgrow, cdhrow, cdmrow,                    &
                              fcrol, fgrol, fcsrol, fgsrol,                    &
                              sfctrow, sfctdrow, sfcqrow, sfcurow, sfcvrow, sfchrow,     &
@@ -118,6 +119,9 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
   type(phys_arrays_type), intent(inout) :: pa
   !
   real, intent(inout), dimension(ilg,im) :: cdmrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,im) :: cdhrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,im) :: z0_heat_rot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,im) :: z0_momentum_rot !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,im) :: qgrot  !< Variable description\f$[units]\f$
   !
   !     * land surface diagnostic variables.
@@ -421,6 +425,9 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     clr%farerot(il1:il2,1:ntld)  = pa%farerot(il1:il2,1:ntld)    !< real, dimension(:,:) : fractional coverage of mosaic tile on modelled area 
   
     clr%cdmrot(il1:il2,1:ntld)   = cdmrot(il1:il2,1:ntld)        !< real, dimension(:,:) : 
+    clr%cdhrot(il1:il2,1:ntld)   = cdhrot(il1:il2,1:ntld)        !< real, dimension(:,:) : 
+    clr%z0_momentum_rot(il1:il2,1:ntld)   = z0_momentum_rot(il1:il2,1:ntld)        !< real, dimension(:,:) : 
+    clr%z0_heat_rot(il1:il2,1:ntld)   = z0_heat_rot(il1:il2,1:ntld)        !< real, dimension(:,:) : 
     clr%fsnorot(il1:il2,1:ntld)  = pa%fnrot(il1:il2,1:ntld)      !< real, dimension(:,:) : 
     clr%gtrot(il1:il2,1:ntld)    = pa%gtrot(il1:il2,1:ntld)      !< real, dimension(:,:) : diagnosed effective surface black-body temperature [k] 
     clr%qgrot(il1:il2,1:ntld)    = qgrot(il1:il2,1:ntld)         !< real, dimension(:,:) : 
@@ -865,6 +872,9 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     end do
 
     cdmrot(il1:il2,1:ntld)     = clr%cdmrot (il1:il2,1:ntld)  
+    cdhrot(il1:il2,1:ntld)     = clr%cdhrot (il1:il2,1:ntld)  
+    z0_momentum_rot(il1:il2,1:ntld) = clr%z0_momentum_rot (il1:il2,1:ntld)  
+    z0_heat_rot(il1:il2,1:ntld)     = clr%z0_heat_rot (il1:il2,1:ntld) 
     qgrot(il1:il2,1:ntld)      = clr%qgrot  (il1:il2,1:ntld)  
     pa%hfsrot(il1:il2,1:ntld)  = clr%hfsrot (il1:il2,1:ntld)  
     pa%qfsrot(il1:il2,1:ntld)  = clr%qfsrot (il1:il2,1:ntld)  

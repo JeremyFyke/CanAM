@@ -87,7 +87,7 @@ subroutine plumeheight(x2demisf,fienrow,fabrow,throw,pressg, &
   do i = il1,il2
 
     ! only bother calculating plume height if there is nonzero fire energy
-    if (fienrow(il) > 0.0) then
+    if (fienrow(i) > 0.0) then
    
       ! * initial calculations * 
       ps = pressg(i) * 100.        ! convert mb to pa

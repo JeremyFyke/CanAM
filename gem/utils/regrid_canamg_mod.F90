@@ -460,7 +460,7 @@
              nlevs = pres_nlevs
              vert_cord(1:nlevs) => pLevs(1:nlevs)
            case('C') ! Field on pressure levels for CMAM (high top model)
-             nlevs = cmam_nlevs
+             nlevs = cmam_plevs
              vert_cord(1:nlevs) => CMAMplevs(1:nlevs)
            case('G') ! Field on both thermodynamic and momentum levels
              nlevs = (therm_nlevs - 1) + (mom_nlevs - 1)

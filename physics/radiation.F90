@@ -843,8 +843,8 @@
           !--- adjusted radiative forcing
           !--- add t_* - t_o to the current control temp
           !--- using wrk_r as temporary space
-          wrk_r(il1:il2,1:ilev) = unotnd(il1:il2,1:ilev) &
-                                + pa%rdtrom_r(il1:il2,1:ilev,nrf)
+          !wrk_r(il1:il2,1:ilev) = unotnd(il1:il2,1:ilev) &
+          !                      + pa%rdtrom_r(il1:il2,1:ilev,nrf)
           call thcal4 (tfrow_r, wrk_r, pa%gtrow, &
                        shj, shtj, shxkj, ilev, ilev+1, ilg, il1, il2)
           throw_r(il1:il2,1:ilev) = wrk_r(il1:il2,1:ilev)
@@ -1075,10 +1075,10 @@
             pa%flcurol_r(il1:il2,1:ilev+2,nrf) = flcurox(il1:il2,1:ilev+2)
             pa%flcdrol_r(il1:il2,1:ilev+2,nrf) = flcdrox(il1:il2,1:ilev+2)
           end if
-          pa%hrsrow_r (il1:il2,1:ilev,nrf) = hrsrox (il1:il2,1:ilev)
-          pa%hrlrow_r (il1:il2,1:ilev,nrf) = hrlrox (il1:il2,1:ilev)
-          pa%hrscrow_r(il1:il2,1:ilev,nrf) = hrscrox(il1:il2,1:ilev)
-          pa%hrlcrow_r(il1:il2,1:ilev,nrf) = hrlcrox(il1:il2,1:ilev)
+          !pa%hrsrow_r (il1:il2,1:ilev,nrf) = hrsrox (il1:il2,1:ilev)
+          !pa%hrlrow_r (il1:il2,1:ilev,nrf) = hrlrox (il1:il2,1:ilev)
+          !pa%hrscrow_r(il1:il2,1:ilev,nrf) = hrscrox(il1:il2,1:ilev)
+          !pa%hrlcrow_r(il1:il2,1:ilev,nrf) = hrlcrox(il1:il2,1:ilev)
           pa%fsgrol_r (il1:il2,nrf)   = pa_fsgrol_r (il1:il2)
           pa%fdlrol_r (il1:il2,nrf)   = pa_fdlrol_r (il1:il2)
           pa%flgrol_r (il1:il2,nrf)   = pa_flgrol_r (il1:il2)
@@ -1344,19 +1344,19 @@
              ll = max(pa%kthrol(il),1.0)
             !--- update t_*-t_o above the tropopause
             !--- note: stratosphere in levels 1:kthrol(il)
-             pa%rdtrol_r(il,1:ll,nrf) = &
-                     (pa%hrsrow_r(il,1:ll,nrf) + pa%hrlrow_r(il,1:ll,nrf) - &
-                      pa%hrsrow  (il,1:ll) - pa%hrlrow  (il,1:ll) ) * 2.0*delt
+             !pa%rdtrol_r(il,1:ll,nrf) = &
+             !        (pa%hrsrow_r(il,1:ll,nrf) + pa%hrlrow_r(il,1:ll,nrf) - &
+             !         pa%hrsrow  (il,1:ll) - pa%hrlrow  (il,1:ll) ) * 2.0*delt
             !--- zero out t_* - t_o below the tropopause
             !--- troposphere in levels kthrol(il)+1:ilev
-             ll = min(pa%kthrol(il) + 1.0, real(ilev))
-             pa%rdtrol_r(il,ll:ilev,nrf) = 0.0
+             !ll = min(pa%kthrol(il) + 1.0, real(ilev))
+             !pa%rdtrol_r(il,ll:ilev,nrf) = 0.0
           end do
         end do
      else
         !--- instantaneous radiative forcing
         !--- zero out array holding t_* - t_o
-        pa%rdtrol_r(:,:,:)=0.0
+        !pa%rdtrol_r(:,:,:)=0.0
      end if
 
      if (phys_diag%rad_flux_profs) then
@@ -1389,8 +1389,8 @@
         do jk = 1,ilev
            do il = il1,il2
             !--- temperature anomaly
-               pa%rdtrow_r(il,jk,nrf) = pa%rdtrow_r(il,jk,nrf) + &
-                            pa%rdtrol_r(il,jk,nrf) * saverad
+               !pa%rdtrow_r(il,jk,nrf) = pa%rdtrow_r(il,jk,nrf) + &
+               !             pa%rdtrol_r(il,jk,nrf) * saverad
            end do ! il
         end do ! jk
      end do ! nrf

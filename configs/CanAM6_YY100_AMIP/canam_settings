@@ -625,7 +625,7 @@
   Lclmcalipsoun=.false.
   Lclhcalipsoun=.false.
   Lcltcalipsoun=.false.
-  LparasolRefl=.false.    ! Parasol reflectances at 5 angles
+  LparasolRefl=.true.    ! Parasol reflectances at 5 angles
   LcfadLidarsr532=.false. ! Backscatter-height histogram
 
 ! CloudSat
@@ -661,12 +661,12 @@
   Lpctmodis=.true.        ! Cloud top pressure
   Llwpmodis=.true.        ! Liquid water path
   Liwpmodis=.true.        ! Ice water path
-  Lclmodis=.false.         ! Pressure-tau histogram
-  Lcrimodis=.false.        ! Tau-ice particle radius histogram
-  Lcrlmodis=.false.        ! Tau-liquid particle radius histogram
+  Lclmodis=.true.         ! Pressure-tau histogram
+  Lcrimodis=.true.        ! Tau-ice particle radius histogram
+  Lcrlmodis=.true.        ! Tau-liquid particle radius histogram
 
   Llcdncmodis=.true.      ! Liquid cloud droplet number concentration
-  Lsimplereffmodis=.false. ! How to compute effective radii in the MODIS simulator
+  Lsimplereffmodis=.true. ! How to compute effective radii in the MODIS simulator
   Ltwotaumodis=.true.     ! How optical thicknesses are passed to the MODIS simulator
 
 ! CERES simulator

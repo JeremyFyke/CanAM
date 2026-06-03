@@ -71,6 +71,17 @@
 !                    1.00,   1.50,   2.00,   3.00,   5.00,   7.00,  10.00,  15.00,  20.00,  30.00, &
 !                   50.00,  70.00,  80.00,  90.00, 100.00, 115.00, 130.00, 150.00, 170.00, 200.00, &
 !                  250.00, 300.00, 400.00, 500.00, 600.00, 700.00, 850.00, 925.00, 1000.000]
+  integer, parameter :: cmam_plevs = 63
+  integer, dimension(cmam_plevs), parameter :: CMAMplevs = &
+               [0.0007, 0.001, 0.0015, 0.002, 0.003, 0.004, 0.005, 0.007,  &
+                0.01  , 0.015, 0.02  , 0.03 , 0.04 , 0.05 , 0.07 , 0.1  ,  &
+                0.15  , 0.2  , 0.3   , 0.4  , 0.5  , 0.7  , 1.0  , 1.5  ,  &
+                2.0   , 3.0  , 4.0   , 5.0  , 7.0  , 10.0 , 15.0 , 20.0 ,  &
+                25.0  , 30.0 , 35.0  , 40.0 , 50.0 , 60.0 , 70.0 , 80.0 ,  &
+                90.0  , 100.0, 115.0 , 130.0, 150.0, 170.0, 200.0, 250.0,  &
+                285.0 , 300.0, 350.0 , 400.0, 450.0, 500.0, 600.0, 650.0,  &
+                700.0 , 750.0, 780.0 , 800.0, 850.0, 925.0, 1000.0 ]
+  !
   integer, parameter :: cosp_nlevs = 40
   integer, dimension(cosp_nlevs), parameter :: cosplevs = &
                [240  , 720  , 1200 , 1680 , 2160 , 2640 , 3120 , 3600 ,  &
@@ -78,6 +89,7 @@
                 7920 , 8400 , 8880 , 9360 , 9840 , 10320, 10800, 11280,  &
                 11760, 12240, 12720, 13200, 13680, 14160, 14640, 15120,  &
                 15600, 16080, 16560, 17040, 17520, 18000, 18480, 18960]
+  !
   integer, parameter :: soil_nlevs = 20
   real, dimension(soil_nlevs), target :: soillevs = &
                [0.1, 0.2, 0.3, 0.4, 0.5, 0.6,  0.7,  0.8,  0.9,  1.0, &
@@ -402,7 +414,7 @@
         call write_field(nomvar, fld3D, ip1Indx, cccLevs, maxlevs, nlevs, ntime, ncidx)
 
      end do
-     ! Read, regrid and write out the regrridded wind (vector) fields separately
+     ! Read, regrid and write out the regridded wind (vector) fields separately
      call read_wind_fields(phy_wind_flds, num_phy_wind_flds, subgridids, nsubgrids, &
                            lat_sub1, lon_sub1, lat_sub2, lon_sub2, &
                            fdin, nip, njp, xoffset, yoffset, wncidp, do_datetime)
@@ -447,6 +459,9 @@
            case('P') ! Field on pressure level
              nlevs = pres_nlevs
              vert_cord(1:nlevs) => pLevs(1:nlevs)
+           case('C') ! Field on pressure levels for CMAM (high top model)
+             nlevs = cmam_nlevs
+             vert_cord(1:nlevs) => CMAMplevs(1:nlevs)
            case('G') ! Field on both thermodynamic and momentum levels
              nlevs = (therm_nlevs - 1) + (mom_nlevs - 1)
              vert_cord(1:nlevs) => hybg(1:nlevs)
@@ -837,6 +852,8 @@
 !         cycle
 !      end if
       ! Deji's modifs from Oct 31 2025
+      ! Harumph. For CMAM pressure levels, use NLEV as the switch for setting
+      ! vert_dim_type='C'; see below (around line 905)
       if (pres_levels_L) then
          vert_dim_type(ncidx) = 'P'
       else !if (.not. pres_levels_L) then
@@ -885,6 +902,11 @@
 
    if (nlevs == soil_nlevs) vert_dim_type(ncidx) = 'S' ! Assumes a land scheme field with soil levels
    if (nlevs == num_pfts) vert_dim_type(ncidx) = 'V' ! Assumes a land scheme field with PFTS
+   !
+   ! For CMAM input (80 model levels), want CMAM-worthy pressure level output
+   ! (on 63 p-levs). This assumes only CMAM has 63 or more levels of any sort,
+   ! and may need revisiting if anyone else goes crazy with tons of levels.
+   if ( nlevs >= cmam_plevs ) vert_dim_type(ncidx) = 'C'
 
    if (is_GZ_diag) then
       is_mom = .false. ; is_thermo = .false.

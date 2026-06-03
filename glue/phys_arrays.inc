@@ -187,8 +187,7 @@ IF_BLOCK_END
   MKARR1DN(olrrow,           olrpak,               ILG                   ,  OLR, Average all-sky outgoing terrestial radiation at TOA [W/m2]                            ,  p, 0, 0, )
   MKARR1DN(olrcrow,          olrcpak,              ILG                   , OLRC, Average clear-sky outgoing terrestial radiation at TOA [W/m2]                          ,  p, 0, 0, )
   MKARR1DN(parrol,           parpal,               ILG                   ,  PAR, Instantaneous clear-sky solar flux in photosynthetic sub-band at the surface aggregated,  p, 0, 0, )
-  MKARR1DN(pblhrol,          pblhpal,              ILG                   , PBLI, Instantaneous Height of planetary boundary layer [metres]                              ,  v, 0, 0, )
-  MKARR1DN(pblhrow,          pblhpak,              ILG                   , PBLH, Height of planetary boundary layer [metres]                                            ,  v, 0, 0, )
+  MKARR1DN(pblhrow,          pblhpak,              ILG                   , PBLH, Height of planetary boundary layer [metres]                                            ,  p, 0, 0, )
   MKARR1DN(pblhminrow,       pblhminpak,           ILG                   , PHMN, Minimum daily height of planetary boundary layer [metres]                              ,  p, 0, 0, )
   MKARR1DN(pblhmaxrow,       pblhmaxpak,           ILG                   , PHMX, Maximum daily height of planetary boundary layer [metres]                              ,  p, 0, 0, )  
   MKARR1DN(pbltrow,          pbltpak,              ILG                   , PBLT, Top of planetary boundary layer level index [dimensionless]                            ,  p, 0, 1, )
@@ -369,7 +368,7 @@ IF_BLOCK(diag_options%extra_diag_3h)
   IF_BLOCK_END
   !     * 3-hour save fields (sampled)
   !
-  MKARR1DN(pblh3irol,        pblh3ipal,            ILG                   , 3I01, Instantaneous Height of planetary boundary layer [metres]                              ,  p, 0, 0, )
+  MKARR1DN(pblh3irol,        pblh3ipal,            ILG                   , 3I01, Instantaneous Height of planetary boundary layer [metres]                              ,  v, 0, 0, )
 IF_BLOCK_END
 ! These three arrays are used interactively not just for diagnostics
   MKARR1DN(sq3hrow,          sq3hpak,              ILG                   , 3H20, Average screen-level {2m} specific humidity [Kg/Kg]                                    ,  v, 0, 0, )
@@ -396,16 +395,16 @@ IF_BLOCK(diag_options%extra_diag_6h)
   !     * 6-hour save fields (sampled)
   !
 
-  MKARR1DN(gt6irol,          gt6ipal,              ILG                   , 6I01, Sampled surface temperature [K]                                                        ,  p, 0, 0, )
-  MKARR1DN(su6irol,          su6ipal,              ILG                   , 6I02, Sampled anemometer-level {10m} zonal wind [m/sec]                                      ,  p, 0, 0, )
-  MKARR1DN(sv6irol,          sv6ipal,              ILG                   , 6I03, Sampled anemometer-level {10m} meridional wind [m/sec]                                 ,  p, 0, 0, )
-  MKARR1DN(pwat6irol,        pwat6ipal,            ILG                   , 6I04, Sampled precipitable water [Kg/m2]                                                     ,  p, 0, 0, )
-  MKARR1DN(pcp6irol,         pcp6ipal,             ILG                   , 6I05, Sampled total precipitaiton rate [Kg/{m2-sec}]                                         ,  p, 0, 0, )
-  MKARR2DN(ea556irol,        ea556ipal,            ILG,KLEV              , 6I06, Sampled aerosol extinction optical thickness at 0.55 microns [1/m]                     ,  p, 0, 0, )
+  MKARR1DN(gt6irol,          gt6ipal,              ILG                   , 6I01, Sampled surface temperature [K]                                                        ,  v, 0, 0, )
+  MKARR1DN(su6irol,          su6ipal,              ILG                   , 6I02, Sampled anemometer-level {10m} zonal wind [m/sec]                                      ,  v, 0, 0, )
+  MKARR1DN(sv6irol,          sv6ipal,              ILG                   , 6I03, Sampled anemometer-level {10m} meridional wind [m/sec]                                 ,  v, 0, 0, )
+  MKARR1DN(pwat6irol,        pwat6ipal,            ILG                   , 6I04, Sampled precipitable water [Kg/m2]                                                     ,  v, 0, 0, )
+  MKARR1DN(pcp6irol,         pcp6ipal,             ILG                   , 6I05, Sampled total precipitaiton rate [Kg/{m2-sec}]                                         ,  v, 0, 0, )
+  MKARR2DN(ea556irol,        ea556ipal,            ILG,KLEV              , 6I06, Sampled aerosol extinction optical thickness at 0.55 microns [1/m]                     ,  v, 0, 0, )
 
   IF_BLOCK(diag_options%switch_vert_int_transports)
-    MKARR1DN(vertinttrans036irol, vertinttrans036ipal,   ILG             , 6I07,  Sampled Vertically Integrated Eastward Moisture Transport                             ,  p, 0, 0, )
-    MKARR1DN(vertinttrans046irol, vertinttrasn046ipal,   ILG             , 6I08,  Sampled Vertically Integrated Northward Moisture Transport                            ,  p, 0, 0, )
+    MKARR1DN(vertinttrans036irol, vertinttrans036ipal,   ILG             , 6I07,  Sampled Vertically Integrated Eastward Moisture Transport                             ,  v, 0, 0, )
+    MKARR1DN(vertinttrans046irol, vertinttrasn046ipal,   ILG             , 6I08,  Sampled Vertically Integrated Northward Moisture Transport                            ,  v, 0, 0, )
   IF_BLOCK_END
 IF_BLOCK_END
 
@@ -436,13 +435,13 @@ IF_BLOCK(diag_options%extra_diag_1h)
   !     * 1-hour save fields (sampled)
   !
 
-  MKARR1DN(pmsl1irol,        pmsl1ipal,            ILG                   , 1I01, Instantaneous sea Level Pressure [hPa]                                                 ,  p, 0, 0, )
+  MKARR1DN(pmsl1irol,        pmsl1ipal,            ILG                   , 1I01, Instantaneous sea Level Pressure [hPa]                                                 ,  v, 0, 0, )
   IF_BLOCK(diag_options%switch_pbl_diag .and. diag_options%switch_pbl_state_heights)
-    MKARR1DN(upbl1irol,      upbl1ipal,            ILG                   , 1I02, Instantaneous magnitude of westerly wind compnent at heights above ground  [m/s]       ,  p, 0, 0, )
-    MKARR1DN(vpbl1irol,      vpbl1ipal,            ILG                   , 1I03, Instantaneous magnitude of northerly wind compnent at heights above ground  [m/s]      ,  p, 0, 0, )
+    MKARR1DN(upbl1irol,      upbl1ipal,            ILG                   , 1I02, Instantaneous magnitude of westerly wind compnent at heights above ground  [m/s]       ,  v, 0, 0, )
+    MKARR1DN(vpbl1irol,      vpbl1ipal,            ILG                   , 1I03, Instantaneous magnitude of northerly wind compnent at heights above ground  [m/s]      ,  v, 0, 0, )
   IF_BLOCK_END
-  MKARR1DN(su1hrol,          su1hpal,              ILG                   , 1I04, Instantaneous magnitude of anemometer-level {10m} zonal wind [m/sec]                   ,  p, 0, 0, )
-  MKARR1DN(sv1hrol,          sv1hpal,              ILG                   , 1I05, Instantaneous magnitude of anemometer-level {10m} meridional wind [m/sec]              ,  p, 0, 0, )  
+  MKARR1DN(su1hrol,          su1hpal,              ILG                   , 1I04, Instantaneous magnitude of anemometer-level {10m} zonal wind [m/sec]                   ,  v, 0, 0, )
+  MKARR1DN(sv1hrol,          sv1hpal,              ILG                   , 1I05, Instantaneous magnitude of anemometer-level {10m} meridional wind [m/sec]              ,  v, 0, 0, )
 IF_BLOCK_END
 
   !

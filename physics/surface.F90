@@ -11,7 +11,7 @@
 
  contains
  subroutine surface(pa, throw, qrow, urow, vrow, xrow, sgj, shj, shxkj, &
-                    pressg, hfsrol, qfsrol, cdmrot, cdhrot, &
+                    pressg, hfsrol, qfsrol, cdmrot, &
                     z0_momentum_rot, z0_heat_rot, qgrot, &
                     qgrow, cdm, cdml, cdmnl, &
                     fc, fg, fcs, fgs, bsfrac, smfrac, &
@@ -66,7 +66,6 @@
 
   real, intent(out),   dimension(ilg,im)   :: qgrot  !< Variable description\f$[units]\f$
   real, intent(out),   dimension(ilg,im)   :: cdmrot !< Variable description\f$[units]\f$
-  real, intent(out),   dimension(ilg,im)   :: cdhrot !< Variable description\f$[units]\f$
   real, intent(out),   dimension(ilg,im)   :: z0_momentum_rot  !< tiled surface roughness for momentum \f$[m]\f$
   real, intent(out),   dimension(ilg,im)   :: z0_heat_rot  !< tiled surface roughness for momentum \f$[m]\f$
   real, intent(out),   dimension(ilg)      :: qgrow  !< Variable description\f$[units]\f$
@@ -102,6 +101,7 @@
   real, parameter :: air_mwg = 28.970
   real    :: sicn_crt !<
   real    :: swmod
+  real,   dimension(ilg,im) :: cdhrot !< Variable description\f$[units]\f$
   real,   dimension(ilg) :: cdh !<
   real,   dimension(ilg) :: depbrox !<
   real,   dimension(ilg) :: hflrol !<
@@ -499,29 +499,7 @@
     pa%snowsrol(il)=pa%snowsrol(il)+snow   (il)*savebeg
     !
     swmod=(sfcurow(il)**2+sfcvrow(il)**2)**0.5
-    if (kount==kstart) then
-      pa%srhnrow (il)=sfchrow(il)
-      pa%srhxrow (il)=sfchrow(il)
-      pa%stmxrow(il)=sfctrow(il)
-      pa%stmnrow(il)=sfctrow(il)
-      pa%swxrow (il)=swmod
-      pa%swxurow(il)=sfcurow(il)
-      pa%swxvrow(il)=sfcvrow(il)
-    else
-      if (sfchrow(il)<pa%srhnrow(il)) then
-        pa%srhnrow (il)=sfchrow(il)
-      end if
-      if (sfchrow(il)>pa%srhxrow(il)) then
-        pa%srhxrow (il)=sfchrow(il)
-      end if
-      pa%stmxrow(il)=max(sfctrow(il),pa%stmxrow(il))
-      pa%stmnrow(il)=min(sfctrow(il),pa%stmnrow(il))
-      if (swmod>pa%swxrow(il)) then
-        pa%swxrow (il)=swmod
-        pa%swxurow(il)=sfcurow(il)
-        pa%swxvrow(il)=sfcvrow(il)
-      end if
-    end if
+
     pa%strow(il)=pa%strow(il)+sfctrow(il)*saverad
     pa%stdarow(il)=pa%stdarow(il)+sfctdrow(il)*saverad
     pa%sqrow(il)=pa%sqrow(il)+sfcqrow(il)*saverad
@@ -532,56 +510,6 @@
     pa%swarol (il)=pa%swarol (il)+swmod   *savebeg
     pa%pmslrol(il)=pa%pmslrol(il)+pmsl(il)*savebeg
     !
-    if (phys_diag%extra_diag_3h) then
-      ! 3-hour output (averaged    
-      pa%hfs3hrow (il)=pa%hfs3hrow (il)+hfsrol (il)*save3hr
-      pa%hfl3hrow (il)=pa%hfl3hrow (il)+hflrol (il)*save3hr
-      pa%st3hrow(il)  =pa%st3hrow(il)  +sfctrow(il)*save3hr
-      pa%stda3hrow(il) =pa%stda3hrow(il) +sfctdrow(il)*save3hr
-      pa%su3hrow(il)  =pa%su3hrow(il)  +sfcurow(il)*save3hr
-      pa%sv3hrow(il)  =pa%sv3hrow(il)  +sfcvrow(il)*save3hr
-      pa%swa3hrow(il) =pa%swa3hrow(il)  +swmod*save3hr
-      pa%pmsl3hrow(il)=pa%pmsl3hrow(il)+pmsl(il)*save3hr
-      pa%wgl3hrow(il)=pa%wglrow(il,1)
-      pa%wgf3hrow(il)=pa%wgfrow(il,1)
-    end if
-      
-    if (phys_diag%extra_diag_6h) then
-      ! 6-hour output (averaged)
-      pa%srh6hrow(il)  =pa%srh6hrow(il)   +sfchrow(il)*save6hr
-      pa%swa6hrow(il)  =pa%swa6hrow(il)   +swmod*save6hr
-      pa%st6hrow(il)   =pa%st6hrow(il)    +sfctrow(il)*save6hr
-      pa%gt6hrow(il)   =pa%gt6hrow(il)    +pa%gtrow(il)*save6hr
-      pa%su6hrow(il)   =pa%su6hrow(il)    +sfcurow(il)*save6hr
-      pa%sv6hrow(il)   =pa%sv6hrow(il)    +sfcvrow(il)*save6hr
-      pa%sq6hrow(il)   =pa%sq6hrow(il)    +sfcqrow(il)*save6hr
-      pa%srh6hrow(il)  =pa%srh6hrow(il)   +sfchrow(il)*save6hr
-
-      pa%gt6irol(il)   = pa%gtrow(il)
-      pa%su6irol(il)   = sfcurow(il)
-      pa%sv6irol(il)   = sfcvrow(il)
-      
-    end if    
-
-    if (phys_diag%extra_diag_1h) then
-      ! 1-hour output (averaged)
-      pa%hfs1hrow (il)=pa%hfs1hrow (il)+hfsrol (il)*save1hr
-      pa%hfl1hrow (il)=pa%hfl1hrow (il)+hflrol (il)*save1hr
-      pa%hfs1hrow (il)=pa%hfs1hrow (il)+hfsrol (il)*save1hr
-      pa%hfl1hrow (il)=pa%hfl1hrow (il)+hflrol (il)*save1hr
-      pa%srh1hrow(il) =pa%srh1hrow(il) +sfchrow(il)*save1hr
-      pa%sq1hrow(il)  =pa%sq1hrow(il)  +sfcqrow(il)*save1hr
-      pa%swa1hrow(il) =pa%swa1hrow(il) +swmod*save1hr
-      pa%st1hrow(il)  =pa%st1hrow(il)  +sfctrow(il)*save1hr
-      pa%gt1hrow(il)  =pa%gt1hrow(il)  +pa%gtrow(il)*save1hr
-      pa%su1hrow(il)  =pa%su1hrow(il)  +sfcurow(il)*save1hr
-      pa%sv1hrow(il)  =pa%sv1hrow(il)  +sfcvrow(il)*save1hr
-
-      pa%pmsl1irol(il) = pmsl(il)
-      pa%su1hrol(il)  = sfcurow(il)
-      pa%sv1hrol(il)  = sfcvrow(il)
-    end if
-       
     pa%strol(il)=sfctrow(il)
     pa%stdarol(il)=sfctdrow(il)
     pa%surol(il)=sfcurow(il)
@@ -597,6 +525,89 @@
     pa%pmslirol(il) = pmsl(il)
     pa%gtrol(il)    = pa%gtrow(il)
   end do
+
+  if (kount==kstart) then
+    do il = il1,il2
+      pa%srhnrow (il)=sfchrow(il)
+      pa%srhxrow (il)=sfchrow(il)
+      pa%stmxrow(il)=sfctrow(il)
+      pa%stmnrow(il)=sfctrow(il)
+      pa%swxrow (il)=swmod
+      pa%swxurow(il)=sfcurow(il)
+      pa%swxvrow(il)=sfcvrow(il)
+    end do
+  else
+    do il = il1,il2
+      if (sfchrow(il)<pa%srhnrow(il)) then
+        pa%srhnrow (il)=sfchrow(il)
+      end if
+      if (sfchrow(il)>pa%srhxrow(il)) then
+        pa%srhxrow (il)=sfchrow(il)
+      end if
+      pa%stmxrow(il)=max(sfctrow(il),pa%stmxrow(il))
+      pa%stmnrow(il)=min(sfctrow(il),pa%stmnrow(il))
+      if (swmod>pa%swxrow(il)) then
+        pa%swxrow (il)=swmod
+        pa%swxurow(il)=sfcurow(il)
+        pa%swxvrow(il)=sfcvrow(il)
+      end if
+    end do
+  end if
+
+  if (phys_diag%extra_diag_3h) then
+    ! 3-hour output (averaged
+    do il = il1,il2
+      pa%hfs3hrow (il)=pa%hfs3hrow (il)+hfsrol (il)*save3hr
+      pa%hfl3hrow (il)=pa%hfl3hrow (il)+hflrol (il)*save3hr
+      pa%st3hrow(il)  =pa%st3hrow(il)  +sfctrow(il)*save3hr
+      pa%stda3hrow(il) =pa%stda3hrow(il) +sfctdrow(il)*save3hr
+      pa%su3hrow(il)  =pa%su3hrow(il)  +sfcurow(il)*save3hr
+      pa%sv3hrow(il)  =pa%sv3hrow(il)  +sfcvrow(il)*save3hr
+      pa%swa3hrow(il) =pa%swa3hrow(il)  +swmod*save3hr
+      pa%pmsl3hrow(il)=pa%pmsl3hrow(il)+pmsl(il)*save3hr
+      pa%wgl3hrow(il)=pa%wglrow(il,1)
+      pa%wgf3hrow(il)=pa%wgfrow(il,1)
+    end do
+  end if
+
+  if (phys_diag%extra_diag_6h) then
+      ! 6-hour output (averaged)
+    do il = il1,il2
+      pa%srh6hrow(il)  =pa%srh6hrow(il)   +sfchrow(il)*save6hr
+      pa%swa6hrow(il)  =pa%swa6hrow(il)   +swmod*save6hr
+      pa%st6hrow(il)   =pa%st6hrow(il)    +sfctrow(il)*save6hr
+      pa%gt6hrow(il)   =pa%gt6hrow(il)    +pa%gtrow(il)*save6hr
+      pa%su6hrow(il)   =pa%su6hrow(il)    +sfcurow(il)*save6hr
+      pa%sv6hrow(il)   =pa%sv6hrow(il)    +sfcvrow(il)*save6hr
+      pa%sq6hrow(il)   =pa%sq6hrow(il)    +sfcqrow(il)*save6hr
+      pa%srh6hrow(il)  =pa%srh6hrow(il)   +sfchrow(il)*save6hr
+
+      pa%gt6irol(il)   = pa%gtrow(il)
+      pa%su6irol(il)   = sfcurow(il)
+      pa%sv6irol(il)   = sfcvrow(il)
+    end do
+  end if
+
+  if (phys_diag%extra_diag_1h) then
+    ! 1-hour output (averaged)
+    do il = il1,il2
+      pa%hfs1hrow (il)=pa%hfs1hrow (il)+hfsrol (il)*save1hr
+      pa%hfl1hrow (il)=pa%hfl1hrow (il)+hflrol (il)*save1hr
+      pa%hfs1hrow (il)=pa%hfs1hrow (il)+hfsrol (il)*save1hr
+      pa%hfl1hrow (il)=pa%hfl1hrow (il)+hflrol (il)*save1hr
+      pa%srh1hrow(il) =pa%srh1hrow(il) +sfchrow(il)*save1hr
+      pa%sq1hrow(il)  =pa%sq1hrow(il)  +sfcqrow(il)*save1hr
+      pa%swa1hrow(il) =pa%swa1hrow(il) +swmod*save1hr
+      pa%st1hrow(il)  =pa%st1hrow(il)  +sfctrow(il)*save1hr
+      pa%gt1hrow(il)  =pa%gt1hrow(il)  +pa%gtrow(il)*save1hr
+      pa%su1hrow(il)  =pa%su1hrow(il)  +sfcurow(il)*save1hr
+      pa%sv1hrow(il)  =pa%sv1hrow(il)  +sfcvrow(il)*save1hr
+
+      pa%pmsl1irol(il) = pmsl(il)
+      pa%su1hrol(il)  = sfcurow(il)
+      pa%sv1hrol(il)  = sfcvrow(il)
+    end do
+  end if
 
   do mm  = 1, im
     do il = il1, il2

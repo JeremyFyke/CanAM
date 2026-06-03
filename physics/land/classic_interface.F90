@@ -1209,14 +1209,15 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
 
         pa%maxAnnualActLyrrow(ilk)=pa%maxAnnualActLyrrow(ilk)+clg%maxAnnualActLyrGAT(k)*fracland(k)*savectm
 
-        if (vgat%fcancmx(k,1)+vgat%fcancmx(k,2)+vgat%fcancmx(k,3)+vgat%fcancmx(k,4)+vgat%fcancmx(k,5) /= 0.0) then
+        factadd = vgat%fcancmx(k,1)+vgat%fcancmx(k,2)+vgat%fcancmx(k,3)+vgat%fcancmx(k,4)+vgat%fcancmx(k,5)
+        if ( factadd /= 0.0) then
             pa%cvegtreerow(ilk) = pa%cvegtreerow(ilk) + &
                 (((vgat%gleafmas(k,1)+vgat%stemmass(k,1)+vgat%rootmass(k,1)+vgat%bleafmas(k,1))* vgat%fcancmx(k,1) + &
                 (vgat%gleafmas(k,2)+vgat%stemmass(k,2)+vgat%rootmass(k,2)+vgat%bleafmas(k,2))* vgat%fcancmx(k,2) + &
                 (vgat%gleafmas(k,3)+vgat%stemmass(k,3)+vgat%rootmass(k,3)+vgat%bleafmas(k,3))* vgat%fcancmx(k,3) + &
                 (vgat%gleafmas(k,4)+vgat%stemmass(k,4)+vgat%rootmass(k,4)+vgat%bleafmas(k,4))* vgat%fcancmx(k,4) + &
                 (vgat%gleafmas(k,5)+vgat%stemmass(k,5)+vgat%rootmass(k,5)+vgat%bleafmas(k,5))* vgat%fcancmx(k,5)) / &
-                (vgat%fcancmx(k,1)+vgat%fcancmx(k,2)+vgat%fcancmx(k,3)+vgat%fcancmx(k,4)+vgat%fcancmx(k,5)))*fracland(k)*savectm                ! cveg tree
+                factadd) * fracland(k)*savectm                ! cveg tree
         else
             pa%cvegtreerow(ilk) = 0.0
         end if
@@ -1230,14 +1231,15 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
             pa%cveggrassrow(ilk) = 0.0
         end if
 
-        if (vgat%fcancmx(k,1)+vgat%fcancmx(k,2)+vgat%fcancmx(k,3)+vgat%fcancmx(k,4)+vgat%fcancmx(k,5) /= 0.0) then
+        factadd = vgat%fcancmx(k,1)+vgat%fcancmx(k,2)+vgat%fcancmx(k,3)+vgat%fcancmx(k,4)+vgat%fcancmx(k,5)
+        if ( factadd /= 0.0) then
             pa%vghtreerow(ilk)= pa%vghtreerow(ilk) +  &
                 (((vgat%veghght(k,1) * vgat%fcancmx(k,1)) + &
                 (vgat%veghght(k,2) * vgat%fcancmx(k,2)) + &
                 (vgat%veghght(k,3) * vgat%fcancmx(k,3)) + &
                 (vgat%veghght(k,4) * vgat%fcancmx(k,4)) + &
-                (vgat%veghght(k,5) * vgat%fcancmx(k,5))) / &
-                (vgat%fcancmx(k,1)+vgat%fcancmx(k,2)+vgat%fcancmx(k,3)+vgat%fcancmx(k,4)+vgat%fcancmx(k,5)))*fracland(k)*savectm                ! veg height tree
+                (vgat%veghght(k,5) * vgat%fcancmx(k,5))) / factadd) * &
+                fracland(k)*savectm                ! veg height tree
         else
             pa%vghtreerow(ilk) = 0.0
         end if
@@ -1613,6 +1615,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
       pa%bwglrol(ilk)=pa%bwglrol(ilk)+clg%rofgat(k) *fracland(k)*savebeg
       !
       pa%rof3hrol(ilk)=pa%rof3hrol(ilk)+clg%rofgat (k)*fracland(k)*save3hr
+      pa%rofo3hrol(ilk)=pa%rof3hrol(ilk)+clg%rofogat (k)*fracland(k)*save3hr
 
       pa%qfnrol (ilk)=pa%qfnrol (ilk)+clg%qfngat (k)*fracland(k)
       pa%qfvfrol(ilk)=pa%qfvfrol(ilk)+clg%qfcfgat(k)*fracland(k)

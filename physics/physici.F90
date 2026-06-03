@@ -595,13 +595,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
   use pam_driver_mod,   only : pam_driver
   use xtchem_mod,       only : xtchem
   use partition_mod
-  use pbl_diag_mod,     only : pbl_diag
-  use tropopause_mod,   only: wmo_tropopause
-  use interpolation,    only: lerp
-  use surface_index,    only : surface_index_diag
-  use grid_calc,    only : height_pressure_from_sigma, &
-                           vertical_integral_hydrostatic_mass_weighted
-  use diag_ver_int_transport, only : vert_int_transports_diag
+  use diagnostics_main_mod, only: diagnostics_main
   !
   implicit none
 
@@ -683,9 +677,6 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
   real :: sigdiff2
   real :: sigdiff3
   real :: x
-  integer :: trop_lower
-  real :: trop_index
-  real :: trop_height  
   !
   ! Local gas-phase chemistry variables
   real, dimension(ilg)        :: cszchem
@@ -787,8 +778,6 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
   real,   dimension(ilg)              :: zsnm !<
   real,   dimension(ilg)              :: smfrac !<
   real,   dimension(ilg)              :: cdm !< gridbox mean drag coefficient for momentum \f$[unitless]\f$
-  real,   dimension(ilg)              :: pwatrol !<
-  real,   dimension(ilg)              :: pwat_tmp !<
   real,   dimension(ilg)              :: hfsrol !<
   real,   dimension(ilg)              :: qfsrol !<
   real,   dimension(ilg)              :: gustrol !<
@@ -802,19 +791,12 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
   real,   dimension(ilg)              :: fgs !< fractions of bare ground with snow cover within a land tile \f$[unitless]\f$
   real,   dimension(ilg)              :: fwatrow !<
   real,   dimension(ilg,im)           :: cdmrot !< drag coefficient for momentum over each tile \f$[unitless]\f$
-  real,   dimension(ilg,im)           :: cdhrot !< drag coefficeint for heat over each tile \f$[unitless]\f$
   real,   dimension(ilg,im)           :: z0_momentum_rot !< surface roughness for momentum \f$[m]\f$
   real,   dimension(ilg,im)           :: z0_heat_rot !< surface roughness for heat \f$[m]\f$
   real,   dimension(ilg,im)           :: qgrot !< specific humidity of atmosphere directly above surface for each tile \f$[kg kg-1]\f$
   !
   real,   dimension(ilg,ilev,ntrac)   :: xprow !<
 
-  ! * internal arrays
-  real, dimension(ilg,ilev) :: p_therm_mid              !< Pressure on thermodynamic mid-levels \f$[Pa]\f$
-  real, dimension(ilg,ilev) :: z_therm_mid              !< Physical height of thermodynamic mid-levels \f$[m]\f$
-  real, dimension(ilg,ilev) :: p_therm_interface        !< Pressure on thermodynamic interface-levels \f$[Pa]\f$
-  real, dimension(ilg,ilev) :: z_therm_interface        !< Physical height of thermodynamic interface-levels \f$[m]\f$  
-  !
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -1096,8 +1078,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
   !     * perform land surface processes calculations.
   !       --------------------------------------------
   call surface(phys_arrays, throw, qrow, urow, vrow, xrow, sgj, shj, shxkj, &
-               pressg, hfsrol, qfsrol, cdmrot, cdhrot, z0_momentum_rot, &
-               z0_heat_rot, qgrot, &
+               pressg, hfsrol, qfsrol, cdmrot, z0_momentum_rot, z0_heat_rot, qgrot, &
                qgrow, cdm, cdml, cdmnl, fc, fg, fcs, fgs, bsfrac, smfrac, &
                fwatrow, fcanrow, rain, snow, gtrowl, snorowl, fnrol, &
                gustrol, zsnm, zspd, zspdso, zspdsbs, gtrowbs, ustarbs, &
@@ -1159,55 +1140,6 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
      xrow(il1:il2,ilev,ico2) = xrow(il1:il2,ilev,ico2) + offset_co2_mmr_lowlevp
   end if
   !====================================================================
-  !     * calculate the diagnostic vertically-integrated tracers.
-  !
-  do n=1,ntrac
-    do il=il1,il2
-      phys_arrays%xtviros(il,n) = 0.
-      do jk=1,ilev
-        phys_arrays%xtviros(il,n) = phys_arrays%xtviros(il,n) + &
-                              dpog(il,jk)*xrow(il,jk,n)
-        phys_arrays%xtvirow(il,n) = phys_arrays%xtvirow(il,n) + &
-                              dpog(il,jk)*xrow(il,jk,n)*saverad
-        phys_arrays%xtvirom(il,n) = phys_arrays%xtvirom(il,n) + &
-                              dpog(il,jk)*xrow(il,jk,n)*savemon
-      end do
-    end do ! loop 600
-  end do ! loop 620
-  !========================================================================
-  !     * calculation of precipitable water.
-  !
-  !pwatrol(il1:il2) = vertical_integral_hydrostatic_mass_weighted (qrow(il1:il2,:), &
-  !                                                                dpog(il1:il2,:), &
-  !                                                                ilev,ilg,il1,il2)
-  pwatrol(il1:il2) = 0.0
-  !
-  do l=1,ilev
-    do il=il1,il2
-      pwatrol(il) = pwatrol(il) + dpog(il,l)*qrow(il,l)
-    end do
-  end do ! loop 650
-  !=======================================================================
-  ! * Accumulate diagnostic output fields.
-
-  do il=il1,il2
-    phys_arrays%pwatrow(il)   = phys_arrays%pwatrow(il) + pwatrol(il) * saverad
-    phys_arrays%pwatrom(il)   = phys_arrays%pwatrom(il) + pwatrol(il) * savemon
-    phys_arrays%psarow (il)   = phys_arrays%psarow (il) + 0.01 * pressg (il) * saverad
-    phys_arrays%pwatirol(il)  = pwatrol(il)
-  end do ! loop 955
-
-  if (phys_diag%extra_diag_3h) then
-    do il=il1,il2
-      phys_arrays%pwat3hrow(il) = phys_arrays%pwat3hrow(il) + pwatrol(il) * save3hr
-    end do 
-  end if
-
-  if (phys_diag%extra_diag_6h) then
-    do il=il1,il2
-      phys_arrays%pwat6irol(il) = pwatrol(il)
-    end do 
-  end if
   !====================================================================
   ! * Accumulate the lowest model level ("SURFACE") tracer fields.
   !
@@ -1263,14 +1195,6 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
   endif
 
   !=======================================================================
-  !
-  ! * Calculate diagnostic human indices
-  !
-  if (phys_diag%switch_human_surface_index_cmip .or. phys_diag%switch_human_surface_index_eccc) then
-      call surface_index_diag(phys_arrays,pressg,ilg,il1,il2,saverad)
-  end if
-
-  !=======================================================================
   !     * calculate tendencies for temperature, specific humidity and
   !     * tracers. also output final specific humidity and tracer
   !     * mixing ratios.
@@ -1320,174 +1244,20 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
      end do
   end if
   ttg(il1:il2,1:ilev)  = ttg(il1:il2,1:ilev) + dtodt(il1:il2,1:ilev)
+
   if (phys_diag%tprhsc) then
      phys_arrays%ttpkrow(il1:il2,1:ilev) = phys_arrays%ttpkrow(il1:il2,1:ilev) + &
                                            dtodt(il1:il2,1:ilev) * saverad
   end if
-  !
-  !     * calculate PBL height.
-  !     * for now, pbl height is not accumulated. should it be in the
-  !     * future, the instantaneous calculation (pblhrol) is avaialable.
-  !     * Carsten: This is not done corretly. Should be evaluated as a column
-  !                integral before applying temperature tendencies
-  !
-  phys_arrays%pblhrol(il1:il2) = 0.0
-  !
-  do l=ilev,1,-1
-    do il=il1,il2
-!      dtodt_1       = - (ug(il,l) * utg(il,l) + vg(il,l) * vtg(il,l)) / cpres
-!      ttg(il,l)     = ttg(il,l) + dtodt_1
-      if (l >= nint(phys_arrays%pbltrow(il))) then
-        phys_arrays%pblhrol(il) = phys_arrays%pblhrol(il) + dz(il,l)
-      end if
-!      if (phys_diag%tprhsc) then
-!         phys_arrays%ttpkrow(il,l) = phys_arrays%ttpkrow(il,l) + dtodt_1*saverad
-!      end if
-    end do
-  end do ! loop 975
-  !
-  ! Accumulate boundary layer height and keep the maximum/minimum daily boundary layer height
-  !
-  do il=il1,il2
-    phys_arrays%pblhrow(il) = phys_arrays%pblhrow(il) + phys_arrays%pblhrol(il) * saverad
-    phys_arrays%pblhmaxrow(il) = max(phys_arrays%pblhmaxrow(il),phys_arrays%pblhrol(il))
-    phys_arrays%pblhminrow(il) = min(phys_arrays%pblhminrow(il),phys_arrays%pblhrol(il))
-  end do
-
-  if (phys_diag%extra_diag_1h) then
-    do il=il1,il2
-       phys_arrays%pblh1hrow(il) = phys_arrays%pblh1hrow(il) + phys_arrays%pblhrol(il) * save1hr
-    end do
-  end if
-
-  if (phys_diag%extra_diag_3h) then
-    phys_arrays%pblh3irol(il) = phys_arrays%pblhrol(il)
-  end if
-  ! =========================================================================
-  !      * Determine vertical integrated transports
-  !
-  if (phys_diag%switch_vert_int_transports) then
-
-      call height_pressure_from_sigma(z_therm_mid, p_therm_mid, &
-                                      z_therm_interface,p_therm_interface, &
-                                      throw, tfrow, pressg, phys_arrays%gtrow, &
-                                      shj, shtj, ilg, il1, il2, ilev)
-
-
-      call vert_int_transports_diag(phys_arrays,phys_diag,z_therm_mid,throw,urow,vrow,qrow,dpog,ilg,il1,il2,ilev,saverad)
-  end if
-  !=============================================================================
-  ! Determine information about the tropopause
-
-  if (phys_diag%wmo_tropopause) then
-    do il=il1,il2
-
-      ! start looking for trop above this level to avoid boundary layer inversions
-      do l=ilev,1,-1
-        if (shj(il, l) * pressg(il) < 50000.0) exit
-      end do
-
-      trop_index = wmo_tropopause(throw(il, :), phys_arrays%zgrol(il, :), l)
-
-      if (trop_index > 0) then
-
-        trop_lower = int(trop_index)  ! index at altitude above tropopause
-
-        ! linearly interpolate the geopotential height
-        phys_arrays%wmotrophgtrol(il) = lerp(phys_arrays%zgrol(il, trop_lower), phys_arrays%zgrol(il, trop_lower + 1), trop_index - trop_lower) / grav
-        phys_arrays%wmotrophgtrow(il) = phys_arrays%wmotrophgtrow(il) + phys_arrays%wmotrophgtrol(il) * saverad
-
-        ! linearly interpolate the pressure
-        phys_arrays%wmotroppresrow(il) = lerp(shj(il, trop_lower) * pressg(il), shj(il, trop_lower + 1) * pressg(il), trop_index - trop_lower)
-        phys_arrays%wmotroppresrow(il) = phys_arrays%wmotroppresrow(il) + phys_arrays%wmotroppresrol(il) * saverad
-
-        ! linearly interpolate the temperature
-        phys_arrays%wmotroptemprol(il) = lerp(throw(il, trop_lower), throw(il, trop_lower + 1), trop_index - trop_lower)
-        phys_arrays%wmotroptemprow(il) = phys_arrays%wmotroptemprow(il) + phys_arrays%wmotroptemprol(il) * saverad
-
-      else
-
-        ! if tropopause wasn't found, just use the current average to avoid saverad normalization issues.
-        ! This isn't strictly correct, but happend rarely and avoids masks or an additional count array that would need to be carried along
-
-        phys_arrays%wmotrophgtrow(il) = phys_arrays%wmotrophgtrow(il) + phys_arrays%wmotrophgtrol(il) * saverad
-        phys_arrays%wmotroppresrow(il) = phys_arrays%wmotroppresrow(il) + phys_arrays%wmotroppresrol(il) * saverad
-        phys_arrays%wmotroptemprow(il) = phys_arrays%wmotroptemprow(il) + phys_arrays%wmotroptemprol(il) * saverad
-
-      end if ! trop_index
-    end do ! il
-  end if 
 
   !=============================================================================
-  !=================== EXTRA BOUNDARY LAYER DIAGNOSTICS ========================
+  !=================== MISC. PHYSICS DIAGNOSTICS ===============================
   !=============================================================================
-  if (phys_diag%switch_pbl_diag) then
-    call pbl_diag(phys_arrays, qrow, throw, urow, vrow, tfrow, &
-                  pressg, shj, shtj, sgj, sgbj, shtxkj, shxkj, &
-                  ilev, il1, il2, ilg, im, save3hr, savehf, &
-                  ishf, lstag, cdmrot, z0_momentum_rot, &
-                  z0_heat_rot, qgrot)
-  end if
-  !=============================================================================
-  !
-  !     * accumulate temperature tendency.
-  !
-  if (phys_diag%tprhs) then
-     do l = 1, ilev
-        do il = il1, il2
-           phys_arrays%ttprow(il,l) = phys_arrays%ttprow(il,l) + ttg(il,l)*saverad
-        end do
-     end do ! loop 992
-  end if
-!
-!     * accumulate specific humidity tendency.
-!
-  if (phys_diag%qprhs) then
-     do l = 1, ilev
-        do il = il1, il2
-           phys_arrays%qtprow(il,l) = phys_arrays%qtprow(il,l) + qtg(il,l)*saverad
-        end do
-     end do ! loop 993
-  end if
-!
-!     * accumulate u-wind tendency.
-!
-  if (phys_diag%uprhs) then
-     do l = 1, ilev
-        do il = il1, il2
-           phys_arrays%utprow(il,l) = phys_arrays%utprow(il,l) + utg(il,l)*saverad
-        end do
-     end do ! loop 994
-  end if
-!
-!     * accumulate v-wind tendency.
-!
-  if (phys_diag%vprhs) then
-     do l = 1, ilev
-        do il = il1, il2
-           phys_arrays%vtprow(il,l) = phys_arrays%vtprow(il,l) + vtg(il,l)*saverad
-        end do
-     end do ! loop 995
-  end if
-!
-!     * accumulate tracer tendency.
-!
-  if (phys_diag%xprhs) then
-     do n = 1, ntrac
-        do l = 1, ilev
-           do il = il1, il2
-              phys_arrays%xtprow(il,l,n) = phys_arrays%xtprow(il,l,n) + xtg(il,l,n)*saverad
-           end do
-        end do
-     end do
-  end if
-  ! instantaneous samples for diagnostics
-  do l=1,ilev
-    do il=il1,il2
-      phys_arrays%ttprol(il,l) = ttg(il,l)
-      phys_arrays%qtprol(il,l) = qtg(il,l)
-    end do ! il
-  end do  ! l
+  call diagnostics_main(phys_arrays, xrow, qrow, throw, urow, vrow, tfrow, &
+                        xtg, ttg, qtg, utg, vtg, pressg, dpog, dz, &
+                        shj, shtj, sgj, sgbj, shtxkj, shxkj, &
+                        cdmrot, z0_momentum_rot, z0_heat_rot, qgrot, &
+                        il1, il2, lstag, save1hr, save3hr, savehf, saverad, savemon)
 
   return
 end subroutine physici

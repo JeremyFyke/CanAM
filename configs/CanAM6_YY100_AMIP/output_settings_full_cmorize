@@ -42,8 +42,10 @@
  sortie_p([CLD,RH,CLW,CIC,OMET,TROP,TBAS,CO2,
            GT,GTA,SNO,WSNO,ZPND,REF,BCSN,DEPB,AN,RHON,TV,TN,
            WVL,WVF,MV,TFX,QFX,CHFX,CQFX,CBML,PBLT,TCV,PBLH,TG,
-           WGL,WGF,VSXX,FTOX,FTOY,TDOX,TDOY,6I01,6I02,6I03,6I04,
-           6I05,6I07,6I08]                                       , grid, 1, levels, 1, steps, 7)
+           WGL,WGF,VSXX,TDOX,TDOY,6I01,6I02,6I03,6I04,
+           6I05,6I07,6I08]                                      , grid, 1, levels, 1, steps, 7)
+
+ sortie_p([TDOX,TDOY]                                           , grid, 1, levels, 3, steps, 7)
 
  sortie_p([DR,FSO,FSG,FSD,FSV,FSS,FSDC,FSSC,FDLC,OLR,OLRC,FLAM,
            FLAN,OFSG,HSEA,FDL,FLG,FSLO,CLDT,CLDO,CLDA,FSR,FSRC,
@@ -74,7 +76,7 @@
            CL4C,CL4M,CI1C,CI1M,CI2C,CI2M,CI3C,CI3M,CI4C,CI4M,CLCP,CLCM,
            CLPP,CLPM,CIPP,CIPM,CHMK,MDTC,MDWC,MDIC,MDHC,MDMC,MDLC,MDTT,
            MDWT,MDIT,MDGT,MDGW,MDGI,MDRE,MDRI,MDPT,MDWP,MDIP,MLN1,MLN2,
-           MDLQ]                                                   , grid, 1, levels, 1, steps, 2, accum)           
+           MDLQ]                                                , grid, 1, levels, 1, steps, 2, accum)
 
  sortie_p([CVEG,CDEB,CHUM,CLAI,CFNP,CFNE,CFRV,CFGP,CFNB,CFFV,CFFD,
            CFLV,CFLD,CFLH,CBRN,CFRH,CFHT,CFLF,CFRD,CFRG,CFRM,CVGL,
@@ -85,13 +87,11 @@
            NFFE,NFGN,NFGF,NFGA,NFNM,NFOX,NFUP,NFVS,NF2O,NFVO,NFLH,
            MALD,VMAX,SMFC,CH4N,CW2D]                              , grid, 1, levels, 1, steps, 2)
 
- sortie_p([PWM,QHM,QFM,QTM,VMXX]                                  , grid, 1, levels, 1, steps, 3, accum)
+ sortie_p([PWM,VMXX]                                              , grid, 1, levels, 1, steps, 3, accum)
 
- sortie_p([VTAU]                                                  , grid, 1, levels, 1, steps, 5, accum)
-
- sortie_p([3H01,3H02,3H03,3H04,3H05,3H06,3H07,3H08,3H09,3H10,3H11,
-           3H12,3H13,3H14,3H15,3H16,3H17,3H18,3H19,3H20,3H21,3H22,
-           3H23,3H24,3H25,3H26,3H27,3H28,3H29,3H30,3H31,3H32,3H33,
+ sortie_p([3H01,3H02,3H03,3H04,3H05,3H06,3H07,3H11,
+           3H12,3H14,3H15,3H16,3H17,3H18,3H19,3H20,3H21,3H22,
+           3H23,3H24,3H25,3H26,3H27,3H29,3H30,3H31,3H32,
            3H34,3H35,3H36,3H37]                                   , grid, 1, levels, 1, steps, 6, accum)
 
  sortie_p([6H01,6H02,6H03,6H04,6H05,6H06,6H07,6H08,6H09,6H10,6H11], grid, 1, levels, 1, steps, 7, accum)

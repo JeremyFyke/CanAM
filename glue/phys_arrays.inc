@@ -1229,6 +1229,7 @@ IF_BLOCK(diag_options%radforce .and. diag_options%rad_flux_profs)
   MKARR3DN(hrlrow_r,         hrlpak_r,             ILG,KLEV,NRFP         , HRLx, HRL  from diagnostic radiative transfer calculation [K/sec]                            ,  p, 0, 0, )
   MKARR3DN(hrscrow_r,        hrscpak_r,            ILG,KLEV,NRFP         , HSCx, HRSC from diagnostic radiative transfer calculation [K/sec]                            ,  p, 0, 0, )
   MKARR3DN(hrlcrow_r,        hrlcpak_r,            ILG,KLEV,NRFP         , HLCx, HRLC from diagnostic radiative transfer calculation [K/sec]                            ,  p, 0, 0, )
+IF_BLOCK_END
 IF_BLOCK(diag_options%radforce)
   MKARR2DN(fsgrol_r,         fsgpal_r,             ILG,NRFP              , FSGx, FSG  from diagnostic radiative transfer calculation [W/m2]                             ,  p, 0, 0, )
   MKARR2DN(csbrol_r,         csbpal_r,             ILG,NRFP              , FCSx, CSB  from diagnostic radiative transfer calculation [W/m2]                             ,  p, 0, 0, )

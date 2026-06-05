@@ -1615,7 +1615,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
       pa%bwglrol(ilk)=pa%bwglrol(ilk)+clg%rofgat(k) *fracland(k)*savebeg
       !
       pa%rof3hrol(ilk)=pa%rof3hrol(ilk)+clg%rofgat (k)*fracland(k)*save3hr
-      pa%rofo3hrol(ilk)=pa%rof3hrol(ilk)+clg%rofogat (k)*fracland(k)*save3hr
+      pa%rofo3hrol(ilk)=pa%rofo3hrol(ilk)+clg%rofogat (k)*fracland(k)*save3hr
 
       pa%qfnrol (ilk)=pa%qfnrol (ilk)+clg%qfngat (k)*fracland(k)
       pa%qfvfrol(ilk)=pa%qfvfrol(ilk)+clg%qfcfgat(k)*fracland(k)

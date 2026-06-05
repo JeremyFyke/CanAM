@@ -268,19 +268,19 @@
   end if
 
   if (phys_diag%xtraconv) then
-     pa%bcdrol (il1:il2) = bcdrox (il1:il2)
-     pa%cdcbrol(il1:il2) = cdcbrox(il1:il2)
-     pa%cscbrol(il1:il2) = cscbrox(il1:il2)
-     pa%tcdrol (il1:il2) = tcdrox (il1:il2)
-     pa%bcdrow (il1:il2) = pa%bcdrow (il1:il2) + pa%bcdrol (il1:il2) * saverad
-     pa%cdcbrow(il1:il2) = pa%cdcbrow(il1:il2) + pa%cdcbrol(il1:il2) * saverad
-     pa%cscbrow(il1:il2) = pa%cscbrow(il1:il2) + pa%cscbrol(il1:il2) * saverad
-     pa%tcdrow (il1:il2) = pa%tcdrow (il1:il2) + pa%tcdrol (il1:il2) * saverad
+!     pa%bcdrol (il1:il2) = bcdrox (il1:il2)
+!     pa%cdcbrol(il1:il2) = cdcbrox(il1:il2)
+!     pa%cscbrol(il1:il2) = cscbrox(il1:il2)
+!     pa%tcdrol (il1:il2) = tcdrox (il1:il2)
+     pa%bcdrow (il1:il2) = pa%bcdrow (il1:il2) + bcdrox (il1:il2) * saverad
+     pa%cdcbrow(il1:il2) = pa%cdcbrow(il1:il2) + cdcbrox(il1:il2) * saverad
+     pa%cscbrow(il1:il2) = pa%cscbrow(il1:il2) + cscbrox(il1:il2) * saverad
+     pa%tcdrow (il1:il2) = pa%tcdrow (il1:il2) + tcdrox (il1:il2) * saverad
 
      pa%bcsrow(il1:il2)  = pa%bcsrow(il1:il2)  + bcsrox(il1:il2)  * saverad
      pa%tcsrow(il1:il2)  = pa%tcsrow(il1:il2)  + tcsrox(il1:il2)  * saverad
 
-     pa%dmcrol (il1:il2, 1:ilev) = dmcrox (il1:il2, 1:ilev)
+!     pa%dmcrol (il1:il2, 1:ilev) = dmcrox (il1:il2, 1:ilev)
      pa%smcrow (il1:il2, 1:ilev) = pa%smcrow (il1:il2, 1:ilev) + smcrox (il1:il2, 1:ilev) * saverad
      pa%dmcurow(il1:il2, 1:ilev) = pa%dmcurow(il1:il2, 1:ilev) + dmcurox(il1:il2, 1:ilev) * saverad
      pa%dmcdrow(il1:il2, 1:ilev) = pa%dmcdrow(il1:il2, 1:ilev) + dmcdrox(il1:il2, 1:ilev) * saverad
@@ -400,27 +400,11 @@
     pa%pcprow (il) = pa%pcprow (il) + prerow(il)*saverad
     pa%pcpcrow(il) = pa%pcpcrow(il) + raindc(il)*saverad
     pa%pcpsrow(il) = pa%pcpsrow(il) + rainsc(il)*saverad
-    if (phys_diag%extra_diag_1h) then
-      pa%pcpc1hrow(il)    = pa%pcpc1hrow(il) + raindc(il)*save1hr
-      pa%pcpl1hrow(il)    = pa%pcpl1hrow(il) + rainls(il)*save1hr
-      pa%pcps1hrow(il)    = pa%pcps1hrow(il) + rainsc(il)*save1hr
-    end if
-    if (phys_diag%extra_diag_3h) then
-      pa%pcp3hrow (il) = pa%pcp3hrow (il) + prerow(il)*save3hr
-      pa%pcpc3hrow(il) = pa%pcpc3hrow(il) + raindc(il)*save3hr
-      pa%pcpl3hrow(il) = pa%pcpl3hrow(il) + rainls(il)*save3hr
-      pa%pcps3hrow(il) = pa%pcps3hrow(il) + rainsc(il)*save3hr
-    end if
-    if (phys_diag%extra_diag_6h) then
-      pa%pcpr6hrow (il) = pa%pcpr6hrow (il) + rain(il)*save6hr
-      pa%pcpn6hrow (il) = pa%pcpn6hrow (il) + snow(il)*save6hr
-      pa%pcp6irol (il)  = prerow(il)
-    end if
 
     !         * sample the precipitation
 
     pa%pcprol(il)  = prerow(il)
-    pa%pcpcrol(il) = raindc(il)
+!    pa%pcpcrol(il) = raindc(il)
     !
     !         * surface wind speed with gustiness factor (now only
     !         * done once and used else where consistently).
@@ -431,6 +415,19 @@
     gustfac=gust1**2+gust2**2
     gustrol(il)=sqrt(gustfac)
   end do
+  if (phys_diag%extra_diag_1h) then
+     pa%pcpr1hrow(il1:il2)  = pa%pcpr1hrow(il1:il2) + rain(il1:il2) * save1hr
+!     pa%pcpc1hrow(il1:il2)  = pa%pcpc1hrow(il1:il2) + raindc(il1:il2)*save1hr
+!     pa%pcpl1hrow(il1:il2)  = pa%pcpl1hrow(il1:il2) + rainls(il1:il2)*save1hr
+!     pa%pcps1hrow(il1:il2)  = pa%pcps1hrow(il1:il2) + rainsc(il1:il2)*save1hr
+  end if
+  if (phys_diag%extra_diag_3h) then
+     pa%pcp3hrow(il1:il2)   = pa%pcp3hrow (il1:il2) + prerow(il1:il2)*save3hr
+  end if
+  if (phys_diag%extra_diag_6h) then
+     pa%pcpr6hrow (il1:il2) = pa%pcpr6hrow (il1:il2) + rain(il1:il2)*save6hr
+     pa%pcpn6hrow (il1:il2) = pa%pcpn6hrow (il1:il2) + snow(il1:il2)*save6hr
+  end if
   !
   if (ishf/=0) then
     do il=il1,il2

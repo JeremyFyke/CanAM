@@ -34,6 +34,7 @@ contains
     
     use agcm_types_mod,  only: phys_arrays_type  !> derived type of physics variables
     use agcm_types_mod,  only: phys_diag         !> derived type for physical diagnostics
+    use intervals,       only: lsday_prev        !> logical for start of 24hr- interval
 
     implicit none 
     class(phys_arrays_type), intent(inout) :: pa    !> derived type for physical arrays
@@ -60,7 +61,11 @@ contains
 
 
     ! Surface index calculations requested according with the formulas for CMIP7
-    if (phys_diag%switch_human_surface_index_cmip) then 
+    if (phys_diag%switch_human_surface_index_cmip) then
+      if (lsday_prev) then
+         pa%srfcindex01row(il1:il2) = -9999.0
+         pa%srfcindex03row(il1:il2) = -9999.0
+      end if
       do i=il1,il2
         ! Calculting the wet bulb globe temperature at 2m 
         tmp_wet_bulb_globe_temp_2m = wet_bulb_globe_temp_2m(pa%strol(i), pa%sqrol(i), surface_pressure(i))
@@ -75,6 +80,10 @@ contains
 
     ! Surface index calculations requested according with the formulas for ECCC
     if (phys_diag%switch_human_surface_index_eccc) then 
+      if (lsday_prev) then
+         pa%srfcindex04row(il1:il2) = -9999.0
+         pa%srfcindex05row(il1:il2) = 9999.0
+      end if
       do i=il1,il2
         ! Calculting the ECCC HUMIDX
         tmp_eccc_humidx = humidex_index(pa%strol(i),pa%stdarol(i))

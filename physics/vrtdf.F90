@@ -161,8 +161,8 @@
     pa%vfsrow(il) = pa%vfsrow(il) + (vgwts(il) + vcvts(il)) * saverad
     pa%ufsrol(il) = pa%ufsrol(il) + ucvts(il) * savebeg
     pa%vfsrol(il) = pa%vfsrol(il) + vcvts(il) * savebeg
-    pa%ufsinstrol(il) = ucvts(il)
-    pa%vfsinstrol(il) = vcvts(il)
+!    pa%ufsinstrol(il) = ucvts(il)
+!    pa%vfsinstrol(il) = vcvts(il)
   end do
   !
   if (phys_options%use_tke) then
@@ -232,11 +232,11 @@
       if (pa%farerot(il, nn) > 0.) then
         pa%ufsrow(il) = pa%ufsrow(il) + pa%farerot(il, nn) * uvdts(il, nn) * saverad
         pa%ufsrol(il) = pa%ufsrol(il) + pa%farerot(il, nn) * uvdts(il, nn) * savebeg
-        pa%ufsinstrol(il) = pa%ufsinstrol(il) + pa%farerot(il, nn) * uvdts(il, nn)
+!        pa%ufsinstrol(il) = pa%ufsinstrol(il) + pa%farerot(il, nn) * uvdts(il, nn)
 
         pa%vfsrow(il) = pa%vfsrow(il) + pa%farerot(il, nn) * vvdts(il, nn) * saverad
         pa%vfsrol(il) = pa%vfsrol(il) + pa%farerot(il, nn) * vvdts(il, nn) * savebeg
-        pa%vfsinstrol(il) = pa%vfsinstrol(il) + pa%farerot(il, nn) * vvdts(il, nn)
+!        pa%vfsinstrol(il) = pa%vfsinstrol(il) + pa%farerot(il, nn) * vvdts(il, nn)
       end if
     end do
   end do

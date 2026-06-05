@@ -34,7 +34,7 @@
 
  sortie_p([CLD,RH,CLW,CIC,OMET,TROP,TBAS,CO2,
            GT,GTA,SNO,WSNO,ZPND,REF,BCSN,DEPB,AN,RHON,TV,TN,
-           WVL,WVF,MV,TFX,QFX,CHFX,CQFX,CBML,PBLT,TCV,PBLH,TG,
+           WVL,WVF,MV,TFX,QFX,CHFX,CQFX,CBML,PBLT,TCV,TG,
            WGL,WGF,VSXX,TDOX,TDOY,6I01,6I02,6I03,6I04,
            6I05,6I07,6I08]                                      , grid, 1, levels, 1, steps, 7)
  sortie_p([TDOX,TDOY]                                           , grid, 1, levels, 3, steps, 7)
@@ -50,7 +50,7 @@
            PET,ROFB,ROFS,UE,HFCG,GFLX,QFVG,HMFG,XFXX,XLXX,XKXX,
            VIXX,ALTI,TBND,EA55,RKM,RKH,RKQ,CAPE,CINH,BCD,BCS,TCD,
            TCS,CDCB,CSCB,DMC,SMC,DMCD,DMCU,DD4,DOX4,DOXD,
-           EAB4,EABB,EABO,EDSL]                                 , grid, 1, levels, 1, steps, 2, accum)
+           EAB4,EABB,EABO,EDSL,PBLH]                            , grid, 1, levels, 1, steps, 2, accum)
 
  sortie_p([DD6,DDD,DDO,DDA,DDC,DDB,DDS,EDSO,ESVC,ESVE,NOXD,
            SDHP,SDO3,SLO3,SLHP,SSHP,SSO3,WDD4,WDS4,

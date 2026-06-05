@@ -34,14 +34,13 @@
  sortie_p([SICN,SIC,FARE,GTT,SNOT,ANT,FNT,TNT,RHNT,
            BCNT,REFT,ECO2,GR,FCOO,PHIS]                         , grid, 1, levels, 1, steps, 5)
 
- sortie_p([SWI,SRHI,PCPI,PCNI,PCCI,QFSI,QFNI,QFVI,UFII,VFII,HFLI,
-           HFSI,FDLL,FLGI,FSSI,FSIG,FSCI,FGCI,FLCI,FSOI,FSRI,OLRI,
-           OLCI,FRCI,PWTI,CLTI,CLWI,CICI,BLTI,PSMI,CDCI,CSCI,GTL,
-           TCDI,BCDI,STL,STDL,SUL,SVL,3I01]                      , grid, 1, levels, 1, steps, 6)
+ sortie_p([SRHI,PCPI,FDLL,FSSI,FSCI,FLCI,FSRI,OLRI,
+           OLCI,FRCI,PWTI,CLTI,CLWI,CICI,BLTI,PBLI,
+           GTL,ISQ,STL,SUL,SVL]                                 , grid, 1, levels, 1, steps, 6)
 
  sortie_p([CLD,RH,CLW,CIC,OMET,TROP,TBAS,CO2,
            GT,GTA,SNO,WSNO,ZPND,REF,BCSN,DEPB,AN,RHON,TV,TN,
-           WVL,WVF,MV,TFX,QFX,CHFX,CQFX,CBML,PBLT,TCV,PBLH,TG,
+           WVL,WVF,MV,TFX,QFX,CHFX,CQFX,CBML,PBLT,TCV,TG,
            WGL,WGF,VSXX,TDOX,TDOY,6I01,6I02,6I03,6I04,
            6I05,6I07,6I08]                                      , grid, 1, levels, 1, steps, 7)
 
@@ -58,7 +57,7 @@
            PET,ROFB,ROFS,UE,HFCG,GFLX,QFVG,HMFG,XFXX,XLXX,XKXX,
            VIXX,ALTI,TBND,EA55,RKM,RKH,RKQ,CAPE,CINH,BCD,BCS,TCD,
            TCS,CDCB,CSCB,DMC,SMC,DMCD,DMCU,DD4,DOX4,DOXD,
-           EAB4,EABB,EABO,EDSL]                                 , grid, 1, levels, 1, steps, 2, accum)
+           EAB4,EABB,EABO,EDSL,PBLH]                           , grid, 1, levels, 1, steps, 2, accum)
 
  sortie_p([DD6,DDD,DDO,DDA,DDC,DDB,DDS,EDSO,ESVC,ESVE,NOXD,
            SDHP,SDO3,SLO3,SLHP,SSHP,SSO3,WDD4,WDS4,
@@ -89,14 +88,14 @@
 
  sortie_p([PWM,VMXX]                                              , grid, 1, levels, 1, steps, 3, accum)
 
- sortie_p([3H01,3H02,3H03,3H04,3H05,3H06,3H07,3H11,
-           3H12,3H14,3H15,3H16,3H17,3H18,3H19,3H20,3H21,3H22,
-           3H23,3H24,3H25,3H26,3H27,3H29,3H30,3H31,3H32,
-           3H34,3H35,3H36,3H37]                                   , grid, 1, levels, 1, steps, 6, accum)
+ sortie_p([3H01,3H02,3H03,3H04,3H05,3H06,3H07,3H11,3H12,
+           3H14,3H15,3H16,3H17,3H18,3H19,3H24,3H25,3H26,
+           3H27,3H29,3H30,3H31,3H32,3H34,3H35,3H36,3H37]          , grid, 1, levels, 1, steps, 6, accum)
 
- sortie_p([6H01,6H02,6H03,6H04,6H05,6H06,6H07,6H08,6H09,6H10,6H11], grid, 1, levels, 1, steps, 7, accum)
+ sortie_p([6H01,6H02,6H03,6H04,6H05,6H06,6H07,6H08,6H09,6H10,
+           6H11,6H12]                                             , grid, 1, levels, 1, steps, 7, accum)
 
- sortie_p([1H01,1H02,1H03,1H04,1H05,1H06,1H07,1H08,1H09,1H10,1H11,
+ sortie_p([PC1H,PS1H,1H04,1H05,1H06,1H08,1H09,1H10,1H11,
            1H12,1H13,1H14,1H15,1H16,1H17,1H18]                   , grid, 1, levels, 1, steps, 8, accum)
 
-sortie_p([1I01,1I02,1I03,1I04,1I05]                              , grid, 1, levels, 1, steps, 8)
+sortie_p([1I01,1I02,1I03,1I04,1I05,1I06]                         , grid, 1, levels, 1, steps, 8)

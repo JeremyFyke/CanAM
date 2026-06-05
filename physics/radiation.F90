@@ -1156,46 +1156,6 @@
     pa%fsdcrow(il)= pa%fsdcrow(il) + (max(pa%csdrol(il), zero)) * saverad
     pa%fdlcrow(il)= pa%fdlcrow(il) + pa%fdlcrol(il) * saverad
     !
-    if (phys_diag%extra_diag_3h) then    
-      pa%cldt3hrow(il)=pa%cldt3hrow(il) + pa%cldtrol(il)*save3hr
-      pa%fdl3hrow (il)=pa%fdl3hrow (il) + pa%fdlrol (il)*save3hr
-      pa%fdlc3hrow(il)=pa%fdlc3hrow(il) + pa%fdlcrol(il)*save3hr
-      pa%flg3hrow (il)=pa%flg3hrow (il) + pa%flgrol (il)*save3hr
-      pa%fss3hrow (il)=pa%fss3hrow (il) + fssfact    *save3hr
-      pa%fssc3hrow(il)=pa%fssc3hrow(il) + (max(csdf, zero))      * save3hr
-      pa%fsd3hrow (il)=pa%fsd3hrow (il) + (max(pa%fsdrol(il), zero))* save3hr
-      pa%fsg3hrow (il)=pa%fsg3hrow (il) + fsgfact    *save3hr
-      pa%fsgc3hrow(il)=pa%fsgc3hrow(il) + fsgcfact   *save3hr
-
-      pa%olr3hrow(il)  = pa%olr3hrow (il)  + pa%olrrol(il)*save3hr
-      pa%fsr3hrow(il)  = pa%fsr3hrow (il) &
-                           + (max(pa%fsrrol (il), zero))*save3hr
-      pa%olrc3hrow(il) = pa%olrc3hrow (il) + pa%olrcrol(il) * save3hr
-      pa%fsrc3hrow(il) = pa%fsrc3hrow(il) &
-                           + (max(pa%fsrcrol(il), zero))*save3hr
-      pa%fso3hrow(il)  = pa%fso3hrow(il) + (max(pa%fsorol(il), zero)) * save3hr
-      pa%clwt3hrow(il) = pa%clwt3hrow(il) + pa%clwtrol(il) * save3hr
-      pa%cict3hrow(il) = pa%cict3hrow(il) + pa%cictrol(il) * save3hr
-    end if
-
-    if (phys_diag%extra_diag_6h) then
-      !
-      ! 6-hour output
-      !
-      pa%fss6hrow (il)=pa%fss6hrow (il) + fssfact       *save6hr
-      pa%fdl6hrow (il)=pa%fdl6hrow (il) + pa%fdlrol (il)*save6hr
-    end if
-
-    if (phys_diag%extra_diag_1h) then
-      !
-      ! 1-hour output
-      !
-         pa%flg1hrow (il)=pa%flg1hrow (il) + pa%flgrol (il)*save1hr
-         pa%fss1hrow (il)=pa%fss1hrow (il) + fssfact *save1hr
-         pa%fsg1hrow (il)=pa%fsg1hrow (il) + fsgfact *save1hr
-         pa%fsd1hrow (il)=pa%fsd1hrow (il) + (max(pa%fsdrol(il), zero))* save1hr
-    end if
-
     pa%fssrol (il)    = fssfact
     pa%fsscrol(il)    = max(csdf, zero)
     pa%fsgcrol(il)    = fsgcfact
@@ -1203,6 +1163,48 @@
     pa%baltrol(il)    = max(pa%fsorol(il)-pa%fsrrol(il)-pa%olrrol(il), zero)
 
   end do
+
+  if (phys_diag%extra_diag_3h) then
+    do il = il1, il2
+      pa%cldt3hrow(il)=pa%cldt3hrow(il) + pa%cldtrol(il)*save3hr
+      pa%fdl3hrow (il)=pa%fdl3hrow (il) + pa%fdlrol (il)*save3hr
+      pa%flg3hrow (il)=pa%flg3hrow (il) + pa%flgrol (il)*save3hr
+      pa%fss3hrow (il)=pa%fss3hrow (il) + (max((pa%fsvrol(il)+pa%fsirol(il)), zero)) * save3hr
+      pa%fssc3hrow(il)=pa%fssc3hrow(il) + (max(pa%csdrol(il) + pa%csfrol(il), zero)) * save3hr
+      pa%fsd3hrow (il)=pa%fsd3hrow (il) + (max(pa%fsdrol(il), zero))* save3hr
+      pa%fsg3hrow (il)=pa%fsg3hrow (il) + max(pa%fsgrol(il), zero) * save3hr
+      pa%fsgc3hrow(il)=pa%fsgc3hrow(il) + max(pa%csbrol(il), zero) * save3hr
+
+      pa%olr3hrow(il)  = pa%olr3hrow (il)  + pa%olrrol(il)*save3hr
+      pa%fsr3hrow(il)  = pa%fsr3hrow (il) &
+                           + (max(pa%fsrrol (il), zero))*save3hr
+      pa%olrc3hrow(il) = pa%olrc3hrow (il) + pa%olrcrol(il) * save3hr
+      pa%fsrc3hrow(il) = pa%fsrc3hrow(il) &
+                           + (max(pa%fsrcrol(il), zero))*save3hr
+      pa%clwt3hrow(il) = pa%clwt3hrow(il) + pa%clwtrol(il) * save3hr
+      pa%cict3hrow(il) = pa%cict3hrow(il) + pa%cictrol(il) * save3hr
+    end do
+  end if
+  !
+  ! 6-hour output
+  !
+  if (phys_diag%extra_diag_6h) then
+    do il = il1, il2
+      pa%fss6hrow (il)=pa%fss6hrow (il) + max((pa%fsvrol(il)+pa%fsirol(il)), zero) * save6hr
+      pa%fdl6hrow (il)=pa%fdl6hrow (il) + pa%fdlrol(il) * save6hr
+    end do
+  end if
+  !
+  ! 1-hour output
+  !
+  if (phys_diag%extra_diag_1h) then
+    do il = il1, il2
+         pa%flg1hrow (il)=pa%flg1hrow (il) + pa%flgrol(il)*save1hr
+         pa%fss1hrow (il)=pa%fss1hrow (il) + max((pa%fsvrol(il)+pa%fsirol(il)), zero) * save1hr
+         pa%fsg1hrow (il)=pa%fsg1hrow (il) + max(pa%fsgrol(il), zero) * save1hr
+         pa%fsd1hrow (il)=pa%fsd1hrow (il) + (max(pa%fsdrol(il), zero)) * save1hr
+    end do
+  end if
 
   if (phys_diag%rad_flux_profs) then
 ! accumulate radiative flux profiles

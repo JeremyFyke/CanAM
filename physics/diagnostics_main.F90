@@ -122,12 +122,6 @@ module diagnostics_main_mod
       end do
    end if
 
-   if (phys_diag%extra_diag_6h) then
-     do il=il1,il2
-        pa%pwat6irol(il) = pwatrol(il)
-     end do
-   end if
-
    !=======================================================================
    !
    ! * Calculate diagnostic human indices

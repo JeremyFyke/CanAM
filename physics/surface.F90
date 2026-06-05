@@ -105,6 +105,7 @@
   real,   dimension(ilg) :: cdh !<
   real,   dimension(ilg) :: depbrox !<
   real,   dimension(ilg) :: hflrol !<
+  real,   dimension(ilg) :: pcpnrol !<
   real,   dimension(ilg) :: sfctrow !< 2m temperature
   real,   dimension(ilg) :: sfctdrow !< 2m dew point temperature
   real,   dimension(ilg) :: sfcqrow !< 2m specific humidity 
@@ -402,8 +403,8 @@
   !     * rate from classi.
   !
   do il=il1, il2
-    pa%pcpnrol(il)  = spcprow(il) * rhsirow(il)
-    pa%pcpnrow(il)  = pa%pcpnrow(il)   + pa%pcpnrol(il) * saverad
+    pcpnrol(il)  = spcprow(il) * rhsirow(il)
+    pa%pcpnrow(il)  = pa%pcpnrow(il) + pcpnrol(il) * saverad
   end do
 
   if(phys_diag%extra_diag_3h) then
@@ -514,16 +515,12 @@
     pa%stdarol(il)=sfctdrow(il)
     pa%surol(il)=sfcurow(il)
     pa%svrol(il)=sfcvrow(il)
-    pa%sq3hrow(il)=sfcqrow(il)
+    pa%sqrol(il)=sfcqrow(il)
 
     pa%swrol(il)   = swmod
     pa%srhrol(il)  = sfchrow(il)
 
-    pa%qfsirol(il)  = qfsrol(il)
-    pa%hflirol (il) = hflrol(il)
-    pa%hfsirol (il) = hfsrol(il)
-    pa%pmslirol(il) = pmsl(il)
-    pa%gtrol(il)    = pa%gtrow(il)
+    pa%gtrol(il)   = pa%gtrow(il)
   end do
 
   if (kount==kstart) then
@@ -559,12 +556,7 @@
     do il = il1,il2
       pa%hfs3hrow (il)=pa%hfs3hrow (il)+hfsrol (il)*save3hr
       pa%hfl3hrow (il)=pa%hfl3hrow (il)+hflrol (il)*save3hr
-      pa%st3hrow(il)  =pa%st3hrow(il)  +sfctrow(il)*save3hr
-      pa%stda3hrow(il) =pa%stda3hrow(il) +sfctdrow(il)*save3hr
-      pa%su3hrow(il)  =pa%su3hrow(il)  +sfcurow(il)*save3hr
-      pa%sv3hrow(il)  =pa%sv3hrow(il)  +sfcvrow(il)*save3hr
       pa%swa3hrow(il) =pa%swa3hrow(il)  +swmod*save3hr
-      pa%pmsl3hrow(il)=pa%pmsl3hrow(il)+pmsl(il)*save3hr
       pa%wgl3hrow(il)=pa%wglrow(il,1)
       pa%wgf3hrow(il)=pa%wgfrow(il,1)
     end do
@@ -580,11 +572,7 @@
       pa%su6hrow(il)   =pa%su6hrow(il)    +sfcurow(il)*save6hr
       pa%sv6hrow(il)   =pa%sv6hrow(il)    +sfcvrow(il)*save6hr
       pa%sq6hrow(il)   =pa%sq6hrow(il)    +sfcqrow(il)*save6hr
-      pa%srh6hrow(il)  =pa%srh6hrow(il)   +sfchrow(il)*save6hr
-
-      pa%gt6irol(il)   = pa%gtrow(il)
-      pa%su6irol(il)   = sfcurow(il)
-      pa%sv6irol(il)   = sfcvrow(il)
+      pa%pmsl6hrow(il) =pa%pmsl6hrow(il)  +pmsl(il)*save6hr
     end do
   end if
 
@@ -596,16 +584,15 @@
       pa%hfs1hrow (il)=pa%hfs1hrow (il)+hfsrol (il)*save1hr
       pa%hfl1hrow (il)=pa%hfl1hrow (il)+hflrol (il)*save1hr
       pa%srh1hrow(il) =pa%srh1hrow(il) +sfchrow(il)*save1hr
-      pa%sq1hrow(il)  =pa%sq1hrow(il)  +sfcqrow(il)*save1hr
       pa%swa1hrow(il) =pa%swa1hrow(il) +swmod*save1hr
       pa%st1hrow(il)  =pa%st1hrow(il)  +sfctrow(il)*save1hr
       pa%gt1hrow(il)  =pa%gt1hrow(il)  +pa%gtrow(il)*save1hr
-      pa%su1hrow(il)  =pa%su1hrow(il)  +sfcurow(il)*save1hr
-      pa%sv1hrow(il)  =pa%sv1hrow(il)  +sfcvrow(il)*save1hr
+      pa%ps1hrow(il)  =pa%ps1hrow(il)  + pressg(il)*save1hr
 
       pa%pmsl1irol(il) = pmsl(il)
-      pa%su1hrol(il)  = sfcurow(il)
-      pa%sv1hrol(il)  = sfcvrow(il)
+      pa%su1hrol(il)   = sfcurow(il)
+      pa%sv1hrol(il)   = sfcvrow(il)
+      pa%sq1hrol(il)   = sfcqrow(il)
     end do
   end if
 

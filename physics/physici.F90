@@ -922,18 +922,19 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
   xrow(il1:il2, 1:ilev, :) = xg(il1:il2, 1:ilev, :)
   !
   ! save an instantaneous sample of fields for diagnostics
-  phys_arrays%tarol(il1:il2,1:ilev) = throw(il1:il2,1:ilev)
-  phys_arrays%qarol(il1:il2,1:ilev) = qrow(il1:il2,1:ilev)
-  phys_arrays%uarol(il1:il2,1:ilev) = urow(il1:il2,1:ilev)
-  phys_arrays%varol(il1:il2,1:ilev) = vrow(il1:il2,1:ilev)
+  if (phys_diag%phys_state_vars) then
+     phys_arrays%tarol(il1:il2,1:ilev) = throw(il1:il2,1:ilev)
+     phys_arrays%qarol(il1:il2,1:ilev) = qrow(il1:il2,1:ilev)
+     phys_arrays%uarol(il1:il2,1:ilev) = urow(il1:il2,1:ilev)
+     phys_arrays%varol(il1:il2,1:ilev) = vrow(il1:il2,1:ilev)
 
+     ! relative humidity (computed as in diagnostics)
+     call layer_rh_diag(phys_arrays%rhrol, throw, qrow, pressg, ilg, ilev, klev, il1, il2)
+  end if
+  !
   ! geopotential
-
-  call calc_gph(phys_arrays%zgrol, throw, shtj, pressg, phys_arrays%phisrow, rgas, ilg, &
-                klev, ilev, lev, il1, il2)
-
-  ! relative humidity (computed as in diagnostics)
-  call layer_rh_diag(phys_arrays%rhrol, throw, qrow, pressg, ilg, ilev, klev, il1, il2)
+   call calc_gph(phys_arrays%zgrol, throw, shtj, pressg, phys_arrays%phisrow, rgas, ilg, &
+                 klev, ilev, lev, il1, il2)
   !
   !* calculate pressure.
   do l = 1,ilev

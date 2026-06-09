@@ -353,10 +353,14 @@
   do jk=1,ilev
     do il=il1,il2
        if (phys_diag%tprhsc) then
+          pa%ttpmrol(il,jk) = tprow(il,jk)
+          pa%ttpcrol(il,jk) = tcrow(il,jk)
           pa%ttpmrow(il,jk) = pa%ttpmrow(il,jk) + tprow(il,jk)*saverad
           pa%ttpcrow(il,jk) = pa%ttpcrow(il,jk) + tcrow(il,jk)*saverad
        end if
        if (phys_diag%qprhsc) then
+          pa%qtpmrol(il,jk) = qprow(il,jk)
+          pa%qtpcrol(il,jk) = qcrow(il,jk)
           pa%qtpmrow(il,jk) = pa%qtpmrow(il,jk) + qprow(il,jk)*saverad
           pa%qtpcrow(il,jk) = pa%qtpcrow(il,jk) + qcrow(il,jk)*saverad
        end if
@@ -368,10 +372,6 @@
           dvodt         = ( vrow(il,jk)-vcrow(il,jk))*rcdt
           pa%vtpcrow(il,jk) = pa%vtpcrow(il,jk) + dvodt*saverad
        end if
-       pa%ttpmrol(il,jk) = tprow(il,jk)
-       pa%ttpcrol(il,jk) = tcrow(il,jk)
-       pa%qtpmrol(il,jk) = qprow(il,jk)
-       pa%qtpcrol(il,jk) = qcrow(il,jk)
     end do
   end do
   !

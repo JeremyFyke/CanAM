@@ -114,11 +114,6 @@ function split_ccc_field {
     echo "C*  NEWNAM OMEG"|ccc newnam WW OMEG
     rm -f WW
   fi
-  # Rename TTPAK label for CanDIAG deck
-  if [[ -f GR ]]; then
-    echo "C*  NEWNAM   TT"|ccc newnam GR TT
-    rm -f GR
-  fi
 
   #Split up single-level tracer diagnostic fields into component vectors
   source TRACERS_INFO

@@ -87,6 +87,9 @@
   real, dimension(ilg)            :: vgwts !<
   real, dimension(ilg,im)         :: uvdts !<
   real, dimension(ilg,im)         :: vvdts !<
+  real, dimension(ilg,ilev)       :: rkhrol !<
+  real, dimension(ilg,ilev)       :: rkmrol !<
+  real, dimension(ilg,ilev)       :: rkqrol !<
   real, dimension(ilg,ilev)       :: txrow !<
   real, dimension(ilg,ilev)       :: qxrow !<
   real, dimension(ilg,ilev)       :: uxrow !<
@@ -177,10 +180,10 @@
   !
      if (itilvrt /= 1) call xit('VRTDF', -1)
   !
-     call vrtdftke(throw, qrow, urow, vrow, xrow, utg, vtg,        &
-                   pa%pbltrow, uerox, ilmorox, cndrox,             &
-                   deprox, wsub, pa%rkmrol, pa%rkhrol, pa%rkqrol,  &
-                   pa%xlmrow, pa%svarrow, tkemrox, pa%xlmrot,      &
+     call vrtdftke(throw, qrow, urow, vrow, xrow, utg, vtg,    &
+                   pa%pbltrow, uerox, ilmorox, cndrox,         &
+                   deprox, wsub, rkmrol, rkhrol, rkqrol,       &
+                   pa%xlmrow, pa%svarrow, tkemrox, pa%xlmrot,  &
                    uvdts,   vvdts,  &
 
       !-------- outputs or updated inputs are above this line,
@@ -191,7 +194,7 @@
                    pa%farerot, pressg, zspd, pa%flndrow, tsgb,    &
                    tfrow, sgj, sgbj, shtxkj, shxkj, shtj, shj,    &
                    dsgj, dshj, pa%cvsgrow,                        &
-                   dtadv, delt, ilg, il1, il2, im, ilev, klev, ntrac,   &
+                   dtadv, delt, ilg, il1, il2, im, ilev, klev, ntrac, &
                    itkep, phys_diag%xtrals, phys_diag%canam_mach)
 !
      if (itkep == 0) then
@@ -208,15 +211,15 @@
         call xit('VRTDF', -2)
      end if
 
-     call vrtdf22(throw, qrow, urow, vrow, xrow, utg, vtg,               &
-                  pa%almxrow, pa%almcrow, pa%pbltrow, uerox, ilmorox,    &
-                  cndrox, deprox, wsub, pa%rkmrol, pa%rkhrol, pa%rkqrol, &
+     call vrtdf22(throw, qrow, urow, vrow, xrow, utg, vtg,            &
+                  pa%almxrow, pa%almcrow, pa%pbltrow, uerox, ilmorox, &
+                  cndrox, deprox, wsub, rkmrol, rkhrol, rkqrol,       &
                   uvdts,   vvdts, &
 
      !-------- outputs or updated inputs are above this line,
      !-------- inputs are below.
 
-                  pa%gtrot, qgrot, cdmrot, pa%qfsrot, pa%hfsrot,         &
+                  pa%gtrot, qgrot, cdmrot, pa%qfsrot, pa%hfsrot,      &
                   pa%gtrow, qgrow, cdm, qfsrol, hfsrol,       &
                   pa%farerot, pressg, zspd, pa%flndrow,       &
                   pa%cqfxrow, pa%chfxrow, tsgb, tfrow,        &
@@ -293,27 +296,27 @@
 
   do jk = 1, ilev
     do il = il1, il2
-      pa%rkmrow(il,jk)  = pa%rkmrow(il,jk) + pa%rkmrol(il,jk)*saverad
-      pa%rkhrow(il,jk)  = pa%rkhrow(il,jk) + pa%rkhrol(il,jk)*saverad
-      pa%rkqrow(il,jk)  = pa%rkqrow(il,jk) + pa%rkqrol(il,jk)*saverad
-      dtodt         = (throw(il,jk) - txrow(il,jk)) * rcdt
-      dqodt         = (qrow(il,jk) - qxrow(il,jk)) * rcdt
+      pa%rkmrow(il,jk)  = pa%rkmrow(il,jk) + rkmrol(il,jk)*saverad
+      pa%rkhrow(il,jk)  = pa%rkhrow(il,jk) + rkhrol(il,jk)*saverad
+      pa%rkqrow(il,jk)  = pa%rkqrow(il,jk) + rkqrol(il,jk)*saverad
       if (phys_diag%tprhsc) then
-             pa%ttpvrow(il,jk) = pa%ttpvrow(il,jk) + dtodt * saverad
+         dtodt         = (throw(il,jk) - txrow(il,jk)) * rcdt
+         pa%ttpvrow(il,jk) = pa%ttpvrow(il,jk) + dtodt * saverad
+         pa%ttpvrol(il,jk) = dtodt
       end if
       if (phys_diag%qprhsc) then
-             pa%qtpvrow(il,jk) = pa%qtpvrow(il,jk) + dqodt * saverad
+         dqodt         = (qrow(il,jk) - qxrow(il,jk)) * rcdt
+         pa%qtpvrow(il,jk) = pa%qtpvrow(il,jk) + dqodt * saverad
+         pa%qtpvrol(il,jk) = dqodt
       end if
       if (phys_diag%uprhsc) then
-             duodt         = (urow(il,jk) - uxrow(il,jk)) * rcdt
-             pa%utpvrow(il,jk) = pa%utpvrow(il,jk) + duodt * saverad
+         duodt         = (urow(il,jk) - uxrow(il,jk)) * rcdt
+         pa%utpvrow(il,jk) = pa%utpvrow(il,jk) + duodt * saverad
       end if
       if (phys_diag%vprhsc) then
-             dvodt         = (vrow(il,jk) - vxrow(il,jk)) * rcdt
-             pa%vtpvrow(il,jk) = pa%vtpvrow(il,jk) + dvodt * saverad
+         dvodt         = (vrow(il,jk) - vxrow(il,jk)) * rcdt
+         pa%vtpvrow(il,jk) = pa%vtpvrow(il,jk) + dvodt * saverad
       end if
-      pa%ttpvrol(il,jk) = dtodt
-      pa%qtpvrol(il,jk) = dqodt
     end do
   end do ! loop 520
   !

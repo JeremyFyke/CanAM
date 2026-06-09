@@ -96,8 +96,6 @@
   integer :: il
   integer :: jk
   integer :: nt
-  real    :: dtodt
-  real    :: dqodt
   real    :: rcdt
   !
   !     * there must be no cloud within first "LEV1" layers for radiation
@@ -109,14 +107,10 @@
 ! are set which will cause problems for accumulation of these variables.
   if (phys_diag%tprhsc) then
       tprow(il1:il2, 1:ilev) = throw(il1:il2, 1:ilev)
-  else
-      tprow(il1:il2, 1:ilev) = 0.0
   end if
 !
   if (phys_diag%qprhsc) then
       qprow(il1:il2, 1:ilev) =  qrow(il1:il2, 1:ilev)
-  else
-      qprow(il1:il2, 1:ilev) = 0.0
   end if
 !
   if (phys_diag%switch_cosp_diag) then
@@ -239,16 +233,14 @@
   rcdt  = 1./dtadv
   do jk = 1, ilev
     do il = il1, il2
-      dtodt = (throw(il,jk)-tprow(il,jk))*rcdt
-      dqodt = ( qrow(il,jk)-qprow(il,jk))*rcdt
       if (phys_diag%tprhsc) then
-         pa%ttpprow(il,jk) = pa%ttpprow(il,jk) + dtodt*saverad
+         pa%ttpprol(il,jk) = (throw(il,jk)-tprow(il,jk))*rcdt
+         pa%ttpprow(il,jk) = pa%ttpprow(il,jk) + pa%ttpprol(il,jk)*saverad
       end if
       if (phys_diag%qprhsc) then
-          pa%qtpprow(il,jk) = pa%qtpprow(il,jk) + dqodt*saverad
+          pa%qtpprol(il,jk) = ( qrow(il,jk)-qprow(il,jk))*rcdt
+          pa%qtpprow(il,jk) = pa%qtpprow(il,jk) + pa%qtpprol(il,jk)*saverad
       end if
-      pa%ttpprol(il,jk) = dtodt
-      pa%qtpprol(il,jk) = dqodt
     end do
   end do
   !

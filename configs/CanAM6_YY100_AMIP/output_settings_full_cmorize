@@ -31,16 +31,15 @@
            RAIL,SNOL,BWGO,BWGI,SLIM,SWAL,PSLL,CO2L,
            QFSL,BEGL,BWGL,QFSO,BEGK,BWGK]                       , grid, 1, levels, 1, steps, 4, accum)
 
- sortie_p([SICN,SIC,FARE,GTT,SNOT,ANT,FNT,TNT,RHNT,
-           BCNT,REFT,ECO2,GR,FCOO,PHIS]                         , grid, 1, levels, 1, steps, 5)
+ sortie_p([SICN,SIC,FARE,GTT,SNOT,FNT,FCOO,PHIS]                , grid, 1, levels, 1, steps, 5)
 
  sortie_p([SRHI,PCPI,FDLL,FSSI,FSCI,FLCI,FSRI,OLRI,
            OLCI,FRCI,PWTI,CLTI,CLWI,CICI,BLTI,PBLI,
            GTL,ISQ,STL,SUL,SVL]                                 , grid, 1, levels, 1, steps, 6)
 
- sortie_p([CLD,RH,CLW,CIC,OMET,TROP,TBAS,CO2,
+ sortie_p([CLD,RH,CLW,CIC,OMET,TROP,TBAS,ECO2,CO2,
            GT,GTA,SNO,WSNO,ZPND,REF,BCSN,DEPB,AN,RHON,TV,TN,
-           WVL,WVF,MV,TFX,QFX,CHFX,CQFX,CBML,PBLT,TCV,TG,
+           WVL,WVF,TFX,QFX,CHFX,CQFX,CBML,PBLT,TCV,TG,
            WGL,WGF,VSXX,TDOX,TDOY,6I01,6I02,6I03,6I04,
            6I05,6I07,6I08]                                      , grid, 1, levels, 1, steps, 7)
 

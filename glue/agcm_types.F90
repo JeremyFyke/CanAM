@@ -120,6 +120,7 @@ module agcm_types_mod
    logical :: switch_pbl_diag               ! Switch for boundary layer diagnostics
 
    logical :: radforce
+   logical :: phys_state_vars
    logical :: tprhs
    logical :: qprhs
    logical :: uprhs
@@ -572,6 +573,7 @@ subroutine initialize_phys_diag( self, nml_unit, mynode )
   logical :: switch_vert_int_transports = .false.        !> vertical integrals of transports
 
   logical :: radforce = .false.
+  logical :: phys_state_vars = .false.
   logical :: tprhs = .false.
   logical :: qprhs = .false.
   logical :: uprhs = .false.
@@ -823,6 +825,7 @@ subroutine initialize_phys_diag( self, nml_unit, mynode )
   self%radforce = radforce
   self%radforce_scenario = radforce_scenario
   self%radforce_trop_idx = radforce_trop_idx
+  self%phys_state_vars = phys_state_vars
   self%tprhs = tprhs
   self%qprhs = qprhs
   self%uprhs = uprhs

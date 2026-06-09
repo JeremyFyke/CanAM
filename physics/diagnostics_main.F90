@@ -229,21 +229,23 @@ module diagnostics_main_mod
    end if
    !=============================================================================
    !
-   !     * accumulate temperature tendency.
+   !     * instantaneous and accumulated temperature tendency.
    !
    if (phys_diag%tprhs) then
       do l = 1, ilev
          do il = il1, il2
+            pa%ttprol(il,l) = ttg(il,l)
             pa%ttprow(il,l) = pa%ttprow(il,l) + ttg(il,l)*saverad
          end do
       end do ! loop 992
    end if
  !
- !     * accumulate specific humidity tendency.
+ !     * instantaneous and accumulated specific humidity tendency.
  !
    if (phys_diag%qprhs) then
       do l = 1, ilev
          do il = il1, il2
+            pa%qtprol(il,l) = qtg(il,l)
             pa%qtprow(il,l) = pa%qtprow(il,l) + qtg(il,l)*saverad
          end do
       end do ! loop 993
@@ -280,13 +282,6 @@ module diagnostics_main_mod
          end do
       end do
    end if
-   ! instantaneous samples for diagnostics
-   do l=1,ilev
-     do il=il1,il2
-       pa%ttprol(il,l) = ttg(il,l)
-       pa%qtprol(il,l) = qtg(il,l)
-     end do ! il
-   end do  ! l
 
    return
  end subroutine diagnostics_main

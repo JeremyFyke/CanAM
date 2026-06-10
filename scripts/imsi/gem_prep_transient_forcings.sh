@@ -9,6 +9,7 @@ set -x
 [[ -z "$job_start_year" ]]      && { >&2 echo "job_start_year must be defined!"; exit 1; }
 [[ -z "$model_config" ]]        && { >&2 echo "model_config must be defined!"; exit 1; }
 [[ -z "$em_aerosol_scn_mode" ]] && { >&2 echo "em_aerosol_scn_mode must be defined!"; exit 1; }
+[[ -z "$em_co2_scn_mode" ]]     && { >&2 echo "em_co2_scn_mode must be defined!"; exit 1; }
 [[ -z "$conc_ozone_scn_mode" ]] && { >&2 echo "conc_ozone_scn_mode must be defined!"; exit 1; }
 [[ -z "$vtau_scn_mode" ]]       && { >&2 echo "vtau_scn_mode must be defined!"; exit 1; }
 [[ -z "$em_co2_scn_mode" ]]     && { >&2 echo "em_co2_scn_mode must be defined!"; exit 1; }

@@ -179,6 +179,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
   real :: savectm
   real :: smf
   real :: vmodsbsk
+  real :: sum_fcancgat
   !
 
   real, dimension(ilg, ntld) :: fare_land !<
@@ -1241,9 +1242,16 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
             pa%vghtgrassrow(ilk) = 0.0
         end if
 
-          do l=1,ictem
-            pa%veghrow(ilk)= pa%veghrow(ilk) + (vgat%veghght(k,l) * vgat%fcancmx(k,l) ) *fracland(k)*savectm ! veg height
-          end do
+        sum_fcancgat = 0.0
+        do l=1,ictem
+          pa%veghrow(ilk)= pa%veghrow(ilk) + (vgat%veghght(k,l) * vgat%fcancmx(k,l) ) *fracland(k)*savectm ! veg height
+          sum_fcancgat = sum_fcancgat + vgat%fcancmx(k,l)
+        end do
+        if (sum_fcancgat /= 0.0) then
+          pa%veghrow(ilk) = pa%veghrow(ilk)/sum_fcancgat
+        else
+          pa%veghrow(ilk) = 0.0
+        end if
 
         do l=1,ictem
           factadd = fracland(k) * savectm * vgat%fcancmx(k,l)

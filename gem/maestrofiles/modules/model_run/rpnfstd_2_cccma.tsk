@@ -80,11 +80,6 @@ function split_ccc_field {
     echo "C*  NEWNAM OMEG"|${TASK_BIN}/ccc newnam WW OMEG
     rm -f WW
   fi
-  # Rename TTPAK label for CanDIAG deck
-  if [[ -f GR ]]; then
-    echo "C*  NEWNAM   TT"|${TASK_BIN}/ccc newnam GR TT
-    rm -f GR
-  fi
 
   #Split up single-level tracer diagnostic fields into component vectors
   source ${CANAM_GEM_xfer}/TRACERS_INFO

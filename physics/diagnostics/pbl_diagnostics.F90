@@ -15,7 +15,7 @@ module pbl_diag_mod
 
        subroutine pbl_diag(pa, qq, tt, uu, vv, temp_therm_interface,           &
                            p_surf, shj, shtj, sgj, sgbj, shtxkj, shxkj,        &
-                           ilev, il1, il2, ilg, ntile, ishf, switch_staggered, &
+                           ilev, il1, il2, ilg, ntile, save3hr, savehf, ishf, switch_staggered, &
                            cdm_surf_lay_ntile, z0_momentum_rot, z0_heat_rot,   &
                            q_surf_ntile)
 
@@ -34,6 +34,8 @@ module pbl_diag_mod
            integer, intent(in) :: ilev  !< Total number of atmospheric levels \f$[unitless]\f$
            integer, intent(in) :: ntile !< Number of surface tiles \f$[unitless]\f$
            integer, intent(in) :: ishf  !< Timestep interval to save high frequency output \f$[unitless]\f$
+           real, intent(in) :: savehf   !< Reciprocal of timestep interval to save high frequency output \f$[unitless]\f$
+           real, intent(in) :: save3hr  !< Reciprocal of timestep interval to save 3-hour output \f$[unitless]\f$
 
            ! Logical switches
            logical, intent(in) :: switch_staggered  !< Switch to indicate whether it is staggared or not (false = unstaggered; true = staggered)
@@ -72,14 +74,12 @@ module pbl_diag_mod
            real, dimension(phys_diag%iz_pbl_thermo_state)       :: z_pbl_t  !< heights of thermodynamic diagnostics within the boundary layer
            real, dimension(phys_diag%iz_pbl_momentum_state)     :: z_pbl_m  !< heights of momentum diagnostics within the boundary layer
 
-           real :: savehf  !< factor for aggregating variables to high-frequency output
-
            ! Loop - indexing variables
            integer :: il   !< loop-index for longitudes
            integer :: l    !< loop-index for atmospheric levels
            integer :: ipbl_t !< Number of diagnostic thermodynamic levels in the atmospheric boundary layer
            integer :: ipbl_m !< Number of diagnostic momentum levels in the atmospheric boundary layer
-
+           integer :: l_100m(1) !< index of 100m level (1 element array due to how minloc works)
 
             ! Model level temperatues "tt" are also  temperature at thermodynamic level midpoints
 
@@ -117,8 +117,21 @@ module pbl_diag_mod
                      pa%qpblrol(il,l) = pbl_q(il,l)
                   end do
                end do
+
+               ! For CMIP7 data request we need the winds at 100m.  Find the
+               ! level with 100m winds, and sample for 1-hour output and
+               ! accumulate for 3-hour average
+               l_100m = minloc(abs(z_pbl_m-100.0))
+               ! Check that array element is indeed close to 100 m (10 m difference threshold)
+               if (abs(z_pbl_m(l_100m(1))-100.0) > 10.0) WRITE(6,*) 'Issue find 100m PBL level'
+               do il=il1,il2
+                  pa%upbl3hrow(il) = pa%upbl3hrow(il) + pbl_u(il,l_100m(1)) * save3hr
+                  pa%vpbl3hrow(il) = pa%vpbl3hrow(il) + pbl_v(il,l_100m(1)) * save3hr
+                  pa%upbl1irol(il) = pbl_u(il,l_100m(1))
+                  pa%vpbl1irol(il) = pbl_v(il,l_100m(1))
+               end do
+              
                if (ishf/=0) then
-                  savehf         = 1./real(ishf)
                   do il=il1,il2
                     do l=1,ipbl_m
                         pa%upblrow(il,l) = pa%upblrow(il,l) + pbl_u(il,l) * savehf

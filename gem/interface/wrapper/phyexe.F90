@@ -390,12 +390,12 @@ subroutine phyexe1(dbus, fbus, vbus, trnch, kount, ni, nk)
 
   do i=1,ni
      dbus(tplus+ik(i, nk))  = vbus(n_strol + i -1)
-     dbus(huplus+ik(i, nk)) = vbus(n_sq3hrow + i -1)
+     dbus(huplus+ik(i, nk)) = vbus(n_sqrol + i -1)
      dbus(uplus+ik(i, nk))  = vbus(n_surol + i -1)
      dbus(vplus+ik(i, nk))  = vbus(n_svrol + i -1)
 
      fbus(tdiag + i - 1) = vbus(n_strol + i -1)
-     fbus(qdiag + i - 1) = vbus(n_sq3hrow + i -1)
+     fbus(qdiag + i - 1) = vbus(n_sqrol + i -1)
      fbus(udiag + i - 1) = vbus(n_surol + i -1)
      fbus(vdiag + i - 1) = vbus(n_svrol + i -1)
   end do

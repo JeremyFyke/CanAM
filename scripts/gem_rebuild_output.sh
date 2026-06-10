@@ -148,6 +148,96 @@ function rebuild_by_laststep_dirs(){
         echo "$script_name: Found $num_stamps unique output step counters within $gem_date_string"
     fi
 
+    #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    # Build a history file for each unique time-step
+    #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    # Define function so we can parallelize it cleanly
+    function rebuild_output_step(){
+        set -x
+        # For the given datestring/output step combo:
+        #   1. Find all files associated with it
+        #   2. Use editfst to combine them into one file
+        #
+        #   NOTES:
+        #       - editfst can only handle a certain amount of files at once.
+        #           As such, we limit the amount of files we send in at once
+        #           via 'max_files_at_once'
+        local date_string
+        local output_step
+        local input_dir
+        local output_dir
+        local file_list
+        local sub_list
+        local file_array
+        local dest_file
+        local num_files
+        local max_files_at_once=100
+        local f
+        local i
+        local vertyp
+        local no_date_string_file
+
+        # set args and downstream vars
+        date_string=$1
+        output_step=$2
+        input_dir=$3
+        output_dir_base=$4
+        dest_file=${date_string}_${output_step}
+
+        # get file list and report it
+        no_date_string_file=0
+        for vertyp in model pres ; do
+           if [[ "$vertyp" == "model" ]] ; then
+              file_list=$(find ${input_dir}/ -name "dm${date_string}-*_${output_step}" -or -name "pm${date_string}-*_${output_step}")
+              output_dir=${output_dir_base}/model
+           else
+              file_list=$(find ${input_dir}/ -name "dp${date_string}-*_${output_step}" -or -name "pp${date_string}-*_${output_step}")
+              output_dir=${output_dir_base}/pres
+           fi
+
+           # make output dir and move into it
+           #   NOTE: editfst seems to struggle with the output file existing in
+           #       another directory
+           mkdir -p $output_dir
+           cd $output_dir
+
+           if [[ -z $file_list ]]; then
+               >&2 echo "Failed to find any input files for ${date_string}/${output_step} on $vertyp level in $input_dir!"
+               no_date_string_file=$(( no_date_string_file + 1 ))
+               continue
+           fi
+           num_files=$(echo $file_list | wc -w)
+
+           set +x
+           echo "Rebuilding output on $vertyp level for $date_string at output step $output_step"
+           echo "  into $dest_file"
+           echo "Including the following ${num_files} files.."
+#           for f in $file_list; do
+#               echo "  $f"
+#           done
+           set -x
+
+           # rebuild!
+           #   TODO: get some documentation on how the below editfst commands work..
+           file_array=( $file_list )
+           for (( i = 0; i < ${#file_array[@]}; i += max_files_at_once )); do
+               sub_list="${file_array[@]:i:max_files_at_once}"
+               editfst -s ${sub_list} -d ${dest_file} -m errors -i <<EOF
+exclure (-1,[">>","^^","^>","!!"])
+EOF
+               editfst -s ${sub_list} -d ${dest_file} -m errors -e -i <<EOF
+desire (-1,[">>","^^","^>","!!"])
+EOF
+           done
+           cd -
+        done
+
+        if [[ ${no_date_string_file} -gt 1 ]]; then
+           >&2 echo "Failed to find any input files for ${date_string}/${output_step} in $input_dir!"
+           exit 1
+        fi
+    }
+
     # launch the rebuild function for all stamps, storing the pid so we can check its exit status explicitly
     echo "Launching rebuild tasks..."
     echo "  If you wish to monitor them while they proceed, go to $(pwd)"

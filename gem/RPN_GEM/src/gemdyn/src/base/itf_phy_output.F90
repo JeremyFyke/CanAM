@@ -114,9 +114,9 @@
          accum_L  = (Outp_avg_L(kk).or.Outp_accum_L(kk))
          avgfact  = 1.d0/dble(max(1,lctl_step-Outp_lasstep(kk,stepno)))
          last_timestep= -1
-         if (accum_L) then
-            last_timestep= max(0,Outp_lasstep(kk,stepno))
-         end if
+         !if (accum_L) then
+         !   last_timestep= max(0,Outp_lasstep(kk,stepno))
+         !end if
          allocate ( indo( min(Level_max(levset),Level_momentum ) ) )
 
          call out_slev (Level(1,levset), Level_max(levset), &

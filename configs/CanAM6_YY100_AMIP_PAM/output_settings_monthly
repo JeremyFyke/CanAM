@@ -82,3 +82,9 @@
  sortie_p([PWM,QHM,QFM,QTM,VMXX]                                , grid, 1, levels, 1, steps, 4, accum)
 
  sortie_p([VTAU]                                                , grid, 1, levels, 1, steps, 6, accum)
+
+  sortie_p([SDHP,SDO3,DLHP,SLO3,SSHP,SSO3,DD6,WDD6,WDL6,WDS6,
+           DDD,WDDD,WDSD,WDLD,DDA,WDDA,WDLA,WDSA,DDC,WDDC,WDLC,WDSC,
+           DDB,WDDB,WDLB,WDSB,DDO,WDDO,WDLO,WDSO,DDS,WDDS,WDLS,WDSS,
+           SSLD,RESS,VESS,DSLD,REDS,VEDS,BCLD,REBC,VEBC,OCLD,REOC,VEOC,
+           AMLD,REAM,VEAM,FR1,FR2,BCIC]                                 , grid, 1, levels, 1, steps, 2, accum)

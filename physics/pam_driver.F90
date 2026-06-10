@@ -238,6 +238,10 @@
   real, dimension(ilg)             :: tmocrox
   real, dimension(ilg)             :: tmbcrox
   real, dimension(ilg)             :: tmsprox
+  real, dimension(ilg,ilev)        :: mr25rox
+  real, dimension(ilg,ilev)        :: mr10rox
+  real, dimension(ilg,ilev)        :: dr25rox
+  real, dimension(ilg,ilev)        :: dr10rox
   real, dimension(ilg,ilev)        :: pm25rox
   real, dimension(ilg,ilev)        :: pm10rox
   real, dimension(ilg,ilev)        :: dm25rox
@@ -409,13 +413,21 @@
                sdvlrox, sdnurox, sdmarox, sdacrox, sdcorox, sssnrox, smdnrox, sianrox, &
                sssmrox, smdmrox, sewmrox, ssumrox, socmrox, sbcmrox, siwmrox, tnssrox, &
                tnmdrox, tniarox, tmssrox, tmmdrox, tmocrox, tmbcrox, tmsprox, snssrox, &
-               snmdrox, sniarox, smssrox, smmdrox, smocrox, smbcrox, smsprox, siwhrox, &
-               sewhrox, pm25rox, pm10rox, dm25rox, dm10rox, &
+               snmdrox, sniarox, smssrox, smmdrox, smocrox, smbcrox, smsprox, siwhrox, sewhrox, &
+               mr25rox, mr10rox, dr25rox, dr10rox, pm25rox, pm10rox, dm25rox, dm10rox, &
                xfrcrox, dtadv, rtstep, radfrc)
 
   if (phys_diag%xtrapla1) then
+     ! wet PM mass mixing ratios
+     pa%mr25row(il1:il2, 1:ilev) = pa%mr25row(il1:il2, 1:ilev) + mr25rox(il1:il2, 1:ilev) * savepam
+     pa%mr10row(il1:il2, 1:ilev) = pa%mr10row(il1:il2, 1:ilev) + mr10rox(il1:il2, 1:ilev) * savepam
+     ! dry PM mass mixing ratios
+     pa%dr25row(il1:il2, 1:ilev) = pa%dr25row(il1:il2, 1:ilev) + dr25rox(il1:il2, 1:ilev) * savepam
+     pa%dr10row(il1:il2, 1:ilev) = pa%dr10row(il1:il2, 1:ilev) + dr10rox(il1:il2, 1:ilev) * savepam
+     ! wet PM mass concentrations
      pa%pm25row(il1:il2, 1:ilev) = pa%pm25row(il1:il2, 1:ilev) + pm25rox(il1:il2, 1:ilev) * savepam
      pa%pm10row(il1:il2, 1:ilev) = pa%pm10row(il1:il2, 1:ilev) + pm10rox(il1:il2, 1:ilev) * savepam
+     ! dry PM mass concentrations
      pa%dm25row(il1:il2, 1:ilev) = pa%dm25row(il1:il2, 1:ilev) + dm25rox(il1:il2, 1:ilev) * savepam
      pa%dm10row(il1:il2, 1:ilev) = pa%dm10row(il1:il2, 1:ilev) + dm10rox(il1:il2, 1:ilev) * savepam
      if (isaint >= 3) then

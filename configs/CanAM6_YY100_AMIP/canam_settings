@@ -509,6 +509,9 @@
     !--- Switches to turn on diagnostics within CanAM
     switch_cosp_diag  = .false.       ! Switch to turn on COSP diagnostics
     switch_pbl_diag   = .false.       ! Switch to turn on planetary boundary layer diagnostics
+    switch_human_surface_index_cmip = .false. ! Switch to turn on surface index calculations for human comfort (CMIP7)
+    switch_human_surface_index_eccc = .false. ! Swithc to turn on surface index calculations for human comfort (ECCC)
+    switch_vert_int_transports = .false. ! Switch to turn on vertical integrals of transport terms    
     xtraconv          = .true.        ! Switch to turn on convective diagnostics
     xtrachem          = .true.        ! Switch to turn on chemistry diagnostics
     xtrals            = .false.       ! Switch to turn on cloud microphysics diagnostics
@@ -516,10 +519,14 @@
     aodpth            = .true.        ! Switch to turn on aerosol optical depth diagnostics
     aodpth_masked     = .false.       ! Switch to turn on cleak-sky and daytime masked dust and total aerosol optical depth diagnostics
     canam_mach        = .false.       ! Switch to turn on diagnostics for MACH code
-
+    wmo_tropopause    = .false.       ! Switch to turn on WMO lapse rate tropopause calculation
+    extra_diag_1h     = .false.       ! Switch to save extra 1-hour diagnostic output
+    extra_diag_3h     = .false.       ! Switch to save extra 3-hour diagnostic output
+    extra_diag_6h     = .false.       ! Switch to save extra 6-hour diagnostic output
+    
     !--- Switches to control diagnostics from radiative transfer routine
     radforce = .false.                       ! Perform diagnostic instantaneous radiative transfer calculations (.true.)
-    radforce_scenario = ' '                  ! character variable for radiative forcing scenario
+    radforce_scenario = ''                  ! character variable for radiative forcing scenario
   !--- trop_idx is the model level index at which the tropopause is
   !--- assumed to exist. trop_idx .eq.0 means use instantaneous radiative
   !--- forcing while trop_idx>0 means use adjusted radiative forcing
@@ -618,7 +625,7 @@
   Lclmcalipsoun=.false.
   Lclhcalipsoun=.false.
   Lcltcalipsoun=.false.
-  LparasolRefl=.false.    ! Parasol reflectances at 5 angles
+  LparasolRefl=.true.    ! Parasol reflectances at 5 angles
   LcfadLidarsr532=.false. ! Backscatter-height histogram
 
 ! CloudSat
@@ -636,7 +643,7 @@
 
 ! MODIS
 ! By default the MODIS simulator is turned off
-  Lmodis_sim=.true.
+  Lmodis_sim=.false.
   Lcltmodis=.true.        ! Total cloud fraction
   Lclwmodis=.true.        ! Water cloud fraction
   Lclimodis=.true.        ! Ice cloud fraction
@@ -654,12 +661,12 @@
   Lpctmodis=.true.        ! Cloud top pressure
   Llwpmodis=.true.        ! Liquid water path
   Liwpmodis=.true.        ! Ice water path
-  Lclmodis=.false.         ! Pressure-tau histogram
-  Lcrimodis=.false.        ! Tau-ice particle radius histogram
-  Lcrlmodis=.false.        ! Tau-liquid particle radius histogram
+  Lclmodis=.true.         ! Pressure-tau histogram
+  Lcrimodis=.true.        ! Tau-ice particle radius histogram
+  Lcrlmodis=.true.        ! Tau-liquid particle radius histogram
 
   Llcdncmodis=.true.      ! Liquid cloud droplet number concentration
-  Lsimplereffmodis=.false. ! How to compute effective radii in the MODIS simulator
+  Lsimplereffmodis=.true. ! How to compute effective radii in the MODIS simulator
   Ltwotaumodis=.true.     ! How optical thicknesses are passed to the MODIS simulator
 
 ! CERES simulator

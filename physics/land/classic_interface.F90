@@ -4,6 +4,7 @@
 !! @author E. Chan
 !
 subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
+                             cdhrot, z0_momentum_rot, z0_heat_rot,            &
                              qgrot, qgrow, cdhrow, cdmrow,                    &
                              fcrol, fgrol, fcsrol, fgsrol,                    &
                              sfctrow, sfctdrow, sfcqrow, sfcurow, sfcvrow, sfchrow,     &
@@ -118,6 +119,9 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
   type(phys_arrays_type), intent(inout) :: pa
   !
   real, intent(inout), dimension(ilg,im) :: cdmrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,im) :: cdhrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,im) :: z0_heat_rot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,im) :: z0_momentum_rot !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,im) :: qgrot  !< Variable description\f$[units]\f$
   !
   !     * land surface diagnostic variables.
@@ -179,6 +183,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
   real :: savectm
   real :: smf
   real :: vmodsbsk
+  real :: sum_fcancgat
   !
 
   real, dimension(ilg, ntld) :: fare_land !<
@@ -421,6 +426,9 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     clr%farerot(il1:il2,1:ntld)  = pa%farerot(il1:il2,1:ntld)    !< real, dimension(:,:) : fractional coverage of mosaic tile on modelled area 
   
     clr%cdmrot(il1:il2,1:ntld)   = cdmrot(il1:il2,1:ntld)        !< real, dimension(:,:) : 
+    clr%cdhrot(il1:il2,1:ntld)   = cdhrot(il1:il2,1:ntld)        !< real, dimension(:,:) : 
+    clr%z0_momentum_rot(il1:il2,1:ntld)   = z0_momentum_rot(il1:il2,1:ntld)        !< real, dimension(:,:) : 
+    clr%z0_heat_rot(il1:il2,1:ntld)   = z0_heat_rot(il1:il2,1:ntld)        !< real, dimension(:,:) : 
     clr%fsnorot(il1:il2,1:ntld)  = pa%fnrot(il1:il2,1:ntld)      !< real, dimension(:,:) : 
     clr%gtrot(il1:il2,1:ntld)    = pa%gtrot(il1:il2,1:ntld)      !< real, dimension(:,:) : diagnosed effective surface black-body temperature [k] 
     clr%qgrot(il1:il2,1:ntld)    = qgrot(il1:il2,1:ntld)         !< real, dimension(:,:) : 
@@ -865,6 +873,9 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
     end do
 
     cdmrot(il1:il2,1:ntld)     = clr%cdmrot (il1:il2,1:ntld)  
+    cdhrot(il1:il2,1:ntld)     = clr%cdhrot (il1:il2,1:ntld)  
+    z0_momentum_rot(il1:il2,1:ntld) = clr%z0_momentum_rot (il1:il2,1:ntld)  
+    z0_heat_rot(il1:il2,1:ntld)     = clr%z0_heat_rot (il1:il2,1:ntld) 
     qgrot(il1:il2,1:ntld)      = clr%qgrot  (il1:il2,1:ntld)  
     pa%hfsrot(il1:il2,1:ntld)  = clr%hfsrot (il1:il2,1:ntld)  
     pa%qfsrot(il1:il2,1:ntld)  = clr%qfsrot (il1:il2,1:ntld)  
@@ -1199,14 +1210,15 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
 
         pa%maxAnnualActLyrrow(ilk)=pa%maxAnnualActLyrrow(ilk)+clg%maxAnnualActLyrGAT(k)*fracland(k)*savectm
 
-        if (vgat%fcancmx(k,1)+vgat%fcancmx(k,2)+vgat%fcancmx(k,3)+vgat%fcancmx(k,4)+vgat%fcancmx(k,5) /= 0.0) then
+        factadd = vgat%fcancmx(k,1)+vgat%fcancmx(k,2)+vgat%fcancmx(k,3)+vgat%fcancmx(k,4)+vgat%fcancmx(k,5)
+        if ( factadd /= 0.0) then
             pa%cvegtreerow(ilk) = pa%cvegtreerow(ilk) + &
                 (((vgat%gleafmas(k,1)+vgat%stemmass(k,1)+vgat%rootmass(k,1)+vgat%bleafmas(k,1))* vgat%fcancmx(k,1) + &
                 (vgat%gleafmas(k,2)+vgat%stemmass(k,2)+vgat%rootmass(k,2)+vgat%bleafmas(k,2))* vgat%fcancmx(k,2) + &
                 (vgat%gleafmas(k,3)+vgat%stemmass(k,3)+vgat%rootmass(k,3)+vgat%bleafmas(k,3))* vgat%fcancmx(k,3) + &
                 (vgat%gleafmas(k,4)+vgat%stemmass(k,4)+vgat%rootmass(k,4)+vgat%bleafmas(k,4))* vgat%fcancmx(k,4) + &
                 (vgat%gleafmas(k,5)+vgat%stemmass(k,5)+vgat%rootmass(k,5)+vgat%bleafmas(k,5))* vgat%fcancmx(k,5)) / &
-                (vgat%fcancmx(k,1)+vgat%fcancmx(k,2)+vgat%fcancmx(k,3)+vgat%fcancmx(k,4)+vgat%fcancmx(k,5)))*fracland(k)*savectm                ! cveg tree
+                factadd) * fracland(k)*savectm                ! cveg tree
         else
             pa%cvegtreerow(ilk) = 0.0
         end if
@@ -1220,14 +1232,15 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
             pa%cveggrassrow(ilk) = 0.0
         end if
 
-        if (vgat%fcancmx(k,1)+vgat%fcancmx(k,2)+vgat%fcancmx(k,3)+vgat%fcancmx(k,4)+vgat%fcancmx(k,5) /= 0.0) then
+        factadd = vgat%fcancmx(k,1)+vgat%fcancmx(k,2)+vgat%fcancmx(k,3)+vgat%fcancmx(k,4)+vgat%fcancmx(k,5)
+        if ( factadd /= 0.0) then
             pa%vghtreerow(ilk)= pa%vghtreerow(ilk) +  &
                 (((vgat%veghght(k,1) * vgat%fcancmx(k,1)) + &
                 (vgat%veghght(k,2) * vgat%fcancmx(k,2)) + &
                 (vgat%veghght(k,3) * vgat%fcancmx(k,3)) + &
                 (vgat%veghght(k,4) * vgat%fcancmx(k,4)) + &
-                (vgat%veghght(k,5) * vgat%fcancmx(k,5))) / &
-                (vgat%fcancmx(k,1)+vgat%fcancmx(k,2)+vgat%fcancmx(k,3)+vgat%fcancmx(k,4)+vgat%fcancmx(k,5)))*fracland(k)*savectm                ! veg height tree
+                (vgat%veghght(k,5) * vgat%fcancmx(k,5))) / factadd) * &
+                fracland(k)*savectm                ! veg height tree
         else
             pa%vghtreerow(ilk) = 0.0
         end if
@@ -1241,9 +1254,16 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
             pa%vghtgrassrow(ilk) = 0.0
         end if
 
-          do l=1,ictem
-            pa%veghrow(ilk)= pa%veghrow(ilk) + (vgat%veghght(k,l) * vgat%fcancmx(k,l) ) *fracland(k)*savectm ! veg height
-          end do
+        sum_fcancgat = 0.0
+        do l=1,ictem
+          pa%veghrow(ilk)= pa%veghrow(ilk) + (vgat%veghght(k,l) * vgat%fcancmx(k,l) ) *fracland(k)*savectm ! veg height
+          sum_fcancgat = sum_fcancgat + vgat%fcancmx(k,l)
+        end do
+        if (sum_fcancgat /= 0.0) then
+          pa%veghrow(ilk) = pa%veghrow(ilk)/sum_fcancgat
+        else
+          pa%veghrow(ilk) = 0.0
+        end if
 
         do l=1,ictem
           factadd = fracland(k) * savectm * vgat%fcancmx(k,l)
@@ -1603,6 +1623,7 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
       pa%bwglrol(ilk)=pa%bwglrol(ilk)+clg%rofgat(k) *fracland(k)*savebeg
       !
       pa%rof3hrol(ilk)=pa%rof3hrol(ilk)+clg%rofgat (k)*fracland(k)*save3hr
+      pa%rofo3hrol(ilk)=pa%rofo3hrol(ilk)+clg%rofogat (k)*fracland(k)*save3hr
 
       pa%qfnrol (ilk)=pa%qfnrol (ilk)+clg%qfngat (k)*fracland(k)
       pa%qfvfrol(ilk)=pa%qfvfrol(ilk)+clg%qfcfgat(k)*fracland(k)

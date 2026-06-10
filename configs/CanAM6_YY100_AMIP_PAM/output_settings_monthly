@@ -10,14 +10,13 @@
  steps=4,month,<0,24,1>;
  steps=5,hour,<0,laststep,isbeg_hr>;
  steps=6,hour,<0,laststep,outfreq>;
- steps=7,hour,<0,laststep,3>;
- steps=8,hour,<0,laststep,6>;
+ steps=7,hour,<0,laststep,6>;
 
- sortie([P0,PN,TT,GZ,HU,HR,UU,VV,WW,PX,DMS,SO2]                 , grid, 1, levels, 1, steps, 8)
+ sortie([P0,PN,TT,GZ,HU,HR,UU,VV,WW,PX,DMS,SO2]                 , grid, 1, levels, 1, steps, 7)
  sortie([A01,A02,A03,A04,A05,A06,A07,A08,A09,A10,A11,A12,A13,
          A14,A15,A16,A17,A18,A19,A20,A21,A22,A23,A24,GS6,GSP]   , grid, 1, levels, 1, steps, 3)
 
- sortie([TT,GZ,HU,HR,UU,VV,WW]                                  , grid, 1, levels, 3, steps, 8)
+ sortie([TT,GZ,HU,HR,UU,VV,WW]                                  , grid, 1, levels, 3, steps, 7)
 
  sortie([ME]                                                    , grid, 1, levels, 1, steps, 1)
  sortie_p([LA,LO,DX,GMSK,FLND,FLKU,FLKR,DZG,PORG,PORF,DPTH]     , grid, 1, levels, 1, steps, 1)
@@ -34,8 +33,10 @@
 
  sortie_p([CLD,RH,CLW,CIC,OMET,TROP,TBAS,CO2,
            GT,GTA,SNO,WSNO,ZPND,REF,BCSN,DEPB,AN,RHON,TV,TN,
-           WVL,WVF,MV,TFX,QFX,CHFX,CQFX,CBML,PBLT,TCV,PBLH,TG,
-           WGL,WGF,VSXX,FTOX,FTOY,TDOX,TDOY]                    , grid, 1, levels, 1, steps, 8)
+           WVL,WVF,MV,TFX,QFX,CHFX,CQFX,CBML,PBLT,TCV,TG,
+           WGL,WGF,VSXX,TDOX,TDOY]                              , grid, 1, levels, 1, steps, 7)
+
+ sortie_p([TDOX,TDOY]                                           , grid, 1, levels, 3, steps, 7)
 
  sortie_p([DR,FSO,FSG,FSD,FSV,FSS,FSDC,FSSC,FDLC,OLR,OLRC,FLAM,
            FLAN,OFSG,HSEA,FDL,FLG,FSLO,CLDT,CLDO,CLDA,FSR,FSRC,
@@ -47,7 +48,7 @@
            OUFS,OVFS,HFLV,HFLN,HFLG,ZN,PSA,FVN,FVG,SKYG,SKYN,GA,
            PET,ROFB,ROFS,UE,HFCG,GFLX,QFVG,HMFG,XFXX,XLXX,XKXX,
            VIXX,ALTI,TBND,EA55,RKM,RKH,RKQ,CAPE,CINH,BCD,BCS,TCD,
-           TCS,CDCB,CSCB,DMC,SMC,DMCD,DMCU]                      , grid, 1, levels, 1, steps, 2, accum)
+           TCS,CDCB,CSCB,DMC,SMC,DMCD,DMCU,PBLH]                , grid, 1, levels, 1, steps, 2, accum)
 
  sortie_p([DD4,DOX4,DOXD,
            EAB4,EABB,EABO,EDSL,EDSO,ESVC,ESVE,NOXD,WDD4,WDS4,
@@ -77,11 +78,10 @@
            CFLV,CFLD,CFLH,CBRN,CFRH,CFHT,CFLF,CFRD,CFRG,CFRM,CVGL,
            CVGS,CVGR,CFNL,CFNS,CFNR,CH4H,WFRA,CW1D,FCOL,CURF,BRFR,
            C3CR,C4CR,CRPF,C3GR,C4GR,GRSF,BDTF,BETF,NDTF,NETF,TREE,
-           VEGF,C3PF,C4PF,CLND,CVTR,CVGA,VHTR,VGHT,VGHG,NPRD,CPRD,CFPD,NH4M,NO3M,NVEG,NDEB,NHUM,
+           VEGF,C3PF,C4PF,CLND,CVTR,CVGA,VHTR,VGHT,VGHG,NPRD,CPRD,
+           CFPD,NH4M,NO3M,NVEG,NDEB,NHUM,
            NVLE,NVRO,NVST,NFBN,NFDE,NFFE,NFGN,NFGF,NFGA,NFNM,NFOX,
            NFUP,NFVS,NF2O,NFVO,NFLH,MALD,VMAX,SMFC,CH4N,CW2D]   , grid, 1, levels, 1, steps, 3)
-
- sortie_p([PWM,QHM,QFM,QTM,VMXX]                                , grid, 1, levels, 1, steps, 4, accum)
 
  sortie_p([VTAU]                                                , grid, 1, levels, 1, steps, 6, accum)
 
@@ -90,3 +90,4 @@
            DDB,WDDB,WDLB,WDSB,DDO,WDDO,WDLO,WDSO,DDS,WDDS,WDLS,WDSS,
            SSLD,RESS,VESS,DSLD,REDS,VEDS,BCLD,REBC,VEBC,OCLD,REOC,VEOC,
            AMLD,REAM,VEAM,FR1,FR2,BCIC]                                 , grid, 1, levels, 1, steps, 2, accum)
+ sortie_p([PWM,VMXX]                                            , grid, 1, levels, 1, steps, 4, accum)

@@ -595,7 +595,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
   use pam_driver_mod,   only : pam_driver
   use xtchem_mod,       only : xtchem
   use partition_mod
-  use pbl_diag_mod,     only : pbl_diag
+  use diagnostics_main_mod, only: diagnostics_main
   !
   implicit none
 
@@ -666,10 +666,13 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
   real :: rcdt
   real :: rhoair
   real :: rog
+  real :: save1hr
   real :: save3hr
+  real :: save6hr  
   real :: savebeg
   real :: savemon
   real :: saverad
+  real :: savehf
   real :: sigdiff1
   real :: sigdiff2
   real :: sigdiff3
@@ -774,9 +777,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
   real,   dimension(ilg)              :: zspdsbs !<
   real,   dimension(ilg)              :: zsnm !<
   real,   dimension(ilg)              :: smfrac !<
-  real,   dimension(ilg)              :: pblhrol !<
   real,   dimension(ilg)              :: cdm !< gridbox mean drag coefficient for momentum \f$[unitless]\f$
-  real,   dimension(ilg)              :: pwatrol !<
   real,   dimension(ilg)              :: hfsrol !<
   real,   dimension(ilg)              :: qfsrol !<
   real,   dimension(ilg)              :: gustrol !<
@@ -790,13 +791,12 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
   real,   dimension(ilg)              :: fgs !< fractions of bare ground with snow cover within a land tile \f$[unitless]\f$
   real,   dimension(ilg)              :: fwatrow !<
   real,   dimension(ilg,im)           :: cdmrot !< drag coefficient for momentum over each tile \f$[unitless]\f$
-  real,   dimension(ilg,im)           :: cdhrot !< drag coefficeint for heat over each tile \f$[unitless]\f$
   real,   dimension(ilg,im)           :: z0_momentum_rot !< surface roughness for momentum \f$[m]\f$
   real,   dimension(ilg,im)           :: z0_heat_rot !< surface roughness for heat \f$[m]\f$
   real,   dimension(ilg,im)           :: qgrot !< specific humidity of atmosphere directly above surface for each tile \f$[kg kg-1]\f$
   !
   real,   dimension(ilg,ilev,ntrac)   :: xprow !<
-  !
+
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -888,7 +888,10 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
   savebeg = 1./real(isbeg)
   saverad = 1./real(israd)
   savemon = 1./real(ismon)
+  save1hr = 1./real(1*nint(3600./delt))
   save3hr = 1./real(3*nint(3600./delt))
+  save6hr = 1./real(6*nint(3600./delt))  
+  savehf  = 1./real(ishf)
   rcdt    = 1./dtadv
   fac     = 1./(grav*dtadv)
   msg     = ilev-levs
@@ -919,18 +922,19 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
   xrow(il1:il2, 1:ilev, :) = xg(il1:il2, 1:ilev, :)
   !
   ! save an instantaneous sample of fields for diagnostics
-  phys_arrays%tarol(il1:il2,1:ilev) = throw(il1:il2,1:ilev)
-  phys_arrays%qarol(il1:il2,1:ilev) = qrow(il1:il2,1:ilev)
-  phys_arrays%uarol(il1:il2,1:ilev) = urow(il1:il2,1:ilev)
-  phys_arrays%varol(il1:il2,1:ilev) = vrow(il1:il2,1:ilev)
+  if (phys_diag%phys_state_vars) then
+     phys_arrays%tarol(il1:il2,1:ilev) = throw(il1:il2,1:ilev)
+     phys_arrays%qarol(il1:il2,1:ilev) = qrow(il1:il2,1:ilev)
+     phys_arrays%uarol(il1:il2,1:ilev) = urow(il1:il2,1:ilev)
+     phys_arrays%varol(il1:il2,1:ilev) = vrow(il1:il2,1:ilev)
 
+     ! relative humidity (computed as in diagnostics)
+     call layer_rh_diag(phys_arrays%rhrol, throw, qrow, pressg, ilg, ilev, klev, il1, il2)
+  end if
+  !
   ! geopotential
-
-  call calc_gph(phys_arrays%zgrol, throw, shtj, pressg, phys_arrays%phisrow, rgas, ilg, &
-                klev, ilev, lev, il1, il2)
-
-  ! relative humidity (computed as in diagnostics)
-  call layer_rh_diag(phys_arrays%rhrol, throw, qrow, pressg, ilg, ilev, klev, il1, il2)
+   call calc_gph(phys_arrays%zgrol, throw, shtj, pressg, phys_arrays%phisrow, rgas, ilg, &
+                 klev, ilev, lev, il1, il2)
   !
   !* calculate pressure.
   do l = 1,ilev
@@ -1039,7 +1043,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
                   dpog, dshj, shj, sgj, shtj, sgbj, rain, snow, rainls, depbrol, &
                   gustrol, utendcv, vtendcv, ozchm, hno3phs, nh3phs, nh4phs,     &
                   il1, il2, delt, dtadv, jlat, kount, lstag,                     &
-                  saverad, save3hr, ishf, msg, radj)
+                  saverad, save1hr, save3hr, save6hr, savehf, ishf, msg, radj)
 !
 ! =============================================================================
 ! Call the interface to gas-phase chemistry, when phys_options%gas_chem = TRUE
@@ -1061,7 +1065,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
                  tfrow, hrow, qlwc, qiwc, qcwvar, rmixrol, smixrol, rrefrol, srefrol, &
                  zclf, zcdn, sclfrow_pre, scdnrow_pre, slwcrow_pre, bcyload, dlonrow, &
                  qc, lclw, lcsw,  lscosp, radj, kount, jlat, idimr, israd,            &
-                 saverad, savebeg, save3hr, il1, il2, lev)
+                 saverad, savebeg, save6hr, save3hr, save1hr, il1, il2, lev)
   !
   !=======================================================================
   !     * Add heating rates from radiative transfer to the temperature tendency.
@@ -1075,13 +1079,12 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
   !     * perform land surface processes calculations.
   !       --------------------------------------------
   call surface(phys_arrays, throw, qrow, urow, vrow, xrow, sgj, shj, shxkj, &
-               pressg, hfsrol, qfsrol, cdmrot, cdhrot, z0_momentum_rot, &
-               z0_heat_rot, qgrot, &
+               pressg, hfsrol, qfsrol, cdmrot, z0_momentum_rot, z0_heat_rot, qgrot, &
                qgrow, cdm, cdml, cdmnl, fc, fg, fcs, fgs, bsfrac, smfrac, &
                fwatrow, fcanrow, rain, snow, gtrowl, snorowl, fnrol, &
                gustrol, zsnm, zspd, zspdso, zspdsbs, gtrowbs, ustarbs, &
                radj,   dlonrow, arearow, jlat, il1, il2, ilg, iosic, &
-               kount,  gmt, savebeg, saverad, save3hr, lstag)
+               kount,  gmt, savebeg, saverad, save1hr, save3hr, save6hr, lstag)
   
   !=======================================================================
   !     * tracer-specific injections and sinks.
@@ -1138,42 +1141,6 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
      xrow(il1:il2,ilev,ico2) = xrow(il1:il2,ilev,ico2) + offset_co2_mmr_lowlevp
   end if
   !====================================================================
-  !     * calculate the diagnostic vertically-integrated tracers.
-  !
-  do n=1,ntrac
-    do il=il1,il2
-      phys_arrays%xtviros(il,n) = 0.
-      do jk=1,ilev
-        phys_arrays%xtviros(il,n) = phys_arrays%xtviros(il,n) + &
-                              dpog(il,jk)*xrow(il,jk,n)
-        phys_arrays%xtvirow(il,n) = phys_arrays%xtvirow(il,n) + &
-                              dpog(il,jk)*xrow(il,jk,n)*saverad
-        phys_arrays%xtvirom(il,n) = phys_arrays%xtvirom(il,n) + &
-                              dpog(il,jk)*xrow(il,jk,n)*savemon
-      end do
-    end do ! loop 600
-  end do ! loop 620
-  !========================================================================
-  !     * calculation of precipitable water.
-  !
-  pwatrol(il1:il2) = 0.0
-  !
-  do l=1,ilev
-    do il=il1,il2
-      pwatrol(il) = pwatrol(il) + dpog(il,l)*qrow(il,l)
-    end do
-  end do ! loop 650
-  !=======================================================================
-  ! * Accumulate diagnostic output fields.
-
-  do il=il1,il2
-    phys_arrays%pwatrow(il)   = phys_arrays%pwatrow(il) + pwatrol(il) * saverad
-    phys_arrays%pwatrom(il)   = phys_arrays%pwatrom(il) + pwatrol(il) * savemon
-    phys_arrays%pwat3hrow(il) = phys_arrays%pwat3hrow(il) + pwatrol(il) * save3hr
-    phys_arrays%psarow (il)   = phys_arrays%psarow (il) + 0.01 * pressg (il) * saverad
-    phys_arrays%pwatirol(il)  = pwatrol(il)
-  end do ! loop 955
-
   !====================================================================
   ! * Accumulate the lowest model level ("SURFACE") tracer fields.
   !
@@ -1215,11 +1182,12 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
   phys_arrays%depbrow(il1:il2)=depbrol(il1:il2)
   !=======================================================================
   !
-  ! * Accumulate the surface flux (real or implied).
+  ! * Accumulate the surface flux (real or implied), and lowest level tracer concentrations
   !
   do n=1,ntrac
     do il=il1,il2
       phys_arrays%xfsrow(il,n) = phys_arrays%xfsrow(il,n) + phys_arrays%xsfxrow(il,n)*saverad
+      phys_arrays%xsrfrol(il,n) = phys_arrays%xsrfrol(il,n) + xrow(il,ilev,n)*saverad
     end do
   end do
   !
@@ -1278,100 +1246,20 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
      end do
   end if
   ttg(il1:il2,1:ilev)  = ttg(il1:il2,1:ilev) + dtodt(il1:il2,1:ilev)
+
   if (phys_diag%tprhsc) then
      phys_arrays%ttpkrow(il1:il2,1:ilev) = phys_arrays%ttpkrow(il1:il2,1:ilev) + &
                                            dtodt(il1:il2,1:ilev) * saverad
   end if
-  !
-  !     * calculate PBL height.
-  !     * for now, pbl height is not accumulated. should it be in the
-  !     * future, the instantaneous calculation (pblhrol) is avaialable.
-  !
-  do il=il1,il2
-    pblhrol(il) = 0.
-  end do ! loop 974
-  !
-  do l=ilev,1,-1
-    do il=il1,il2
-      if (l >= nint(phys_arrays%pbltrow(il))) then
-        pblhrol(il) = pblhrol(il) + dz(il,l)
-      end if
-    end do
-  end do
-
-  do il=il1,il2
-    phys_arrays%pblhrow(il) = pblhrol(il)
-  end do ! loop 976
 
   !=============================================================================
-  !=================== EXTRA BOUNDARY LAYER DIAGNOSTICS ========================
+  !=================== MISC. PHYSICS DIAGNOSTICS ===============================
   !=============================================================================
-  if (phys_diag%switch_pbl_diag) then
-    call pbl_diag(phys_arrays, qrow, throw, urow, vrow, tfrow, &
-                  pressg, shj, shtj, sgj, sgbj, shtxkj, shxkj, &
-                  ilev, il1, il2, ilg, im, ishf, lstag,        &
-                  cdmrot, z0_momentum_rot, z0_heat_rot, qgrot)
-  end if
-  !=============================================================================
-  !
-  !     * accumulate temperature tendency.
-  !
-  if (phys_diag%tprhs) then
-     do l = 1, ilev
-        do il = il1, il2
-           phys_arrays%ttprow(il,l) = phys_arrays%ttprow(il,l) + ttg(il,l)*saverad
-        end do
-     end do ! loop 992
-  end if
-!
-!     * accumulate specific humidity tendency.
-!
-  if (phys_diag%qprhs) then
-     do l = 1, ilev
-        do il = il1, il2
-           phys_arrays%qtprow(il,l) = phys_arrays%qtprow(il,l) + qtg(il,l)*saverad
-        end do
-     end do ! loop 993
-  end if
-!
-!     * accumulate u-wind tendency.
-!
-  if (phys_diag%uprhs) then
-     do l = 1, ilev
-        do il = il1, il2
-           phys_arrays%utprow(il,l) = phys_arrays%utprow(il,l) + utg(il,l)*saverad
-        end do
-     end do ! loop 994
-  end if
-!
-!     * accumulate v-wind tendency.
-!
-  if (phys_diag%vprhs) then
-     do l = 1, ilev
-        do il = il1, il2
-           phys_arrays%vtprow(il,l) = phys_arrays%vtprow(il,l) + vtg(il,l)*saverad
-        end do
-     end do ! loop 995
-  end if
-!
-!     * accumulate tracer tendency.
-!
-  if (phys_diag%xprhs) then
-     do n = 1, ntrac
-        do l = 1, ilev
-           do il = il1, il2
-              phys_arrays%xtprow(il,l,n) = phys_arrays%xtprow(il,l,n) + xtg(il,l,n)*saverad
-           end do
-        end do
-     end do
-  end if
-  ! instantaneous samples for diagnostics
-  do l=1,ilev
-    do il=il1,il2
-      phys_arrays%ttprol(il,l) = ttg(il,l)
-      phys_arrays%qtprol(il,l) = qtg(il,l)
-    end do ! il
-  end do  ! l
+  call diagnostics_main(phys_arrays, xrow, qrow, throw, urow, vrow, tfrow, &
+                        xtg, ttg, qtg, utg, vtg, pressg, dpog, dz, &
+                        shj, shtj, sgj, sgbj, shtxkj, shxkj, &
+                        cdmrot, z0_momentum_rot, z0_heat_rot, qgrot, &
+                        il1, il2, lstag, save1hr, save3hr, savehf, saverad, savemon)
 
   return
 end subroutine physici

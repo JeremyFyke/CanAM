@@ -33,7 +33,8 @@ subroutine phyexe1(dbus, fbus, vbus, trnch, kount, ni, nk)
   use agcm_types_mod,    only : phys_arrays_type
   use agcm_types_mod,    only : phys_diag, phys_options
   use physics_mod,       only : physici
-  use tracers_info_mod,  only : modl_tracers, indxa, indxna, ico2, ich4
+  use tracers_info_mod,  only : modl_tracers, indxa, indxna, ico2, ich4, &
+                                xtvit0, offset_co2_mmr_lowlev
   use phys_consts,       only : pi, grav, rgas
   use tracers_defs_mod,  only : qmin, tr_monot
   use times_mod,         only : phys_kount => kount
@@ -173,18 +174,6 @@ subroutine phyexe1(dbus, fbus, vbus, trnch, kount, ni, nk)
         end if
      end if
 
-   ! Initialize atmospheric CO2 tracer concentration
-     if (.not. phys_options%specified_co2) then
-        indx = tr_bus_offset(ico2)
-        if (dbus(indx + ik(1, nk-1)) <= 1.0e-11) then
-           do k = 1, nk - 1
-              do i = 1, ni
-                 dbus(indx + ik(i,k)) = rmco2
-              end do
-           end do
-        end if
-     end if
-
      if (phys_options%prognostic_ch4) then
         ! Check if Ch4 concnetration is possibly not in the restart, and if so
         ! initialize it to rmch4
@@ -198,6 +187,23 @@ subroutine phyexe1(dbus, fbus, vbus, trnch, kount, ni, nk)
         end if
      end if
 
+  end if
+
+  ! Initialize atmospheric CO2 tracer concentration
+  if (phys_kount == 0) then
+     ! In free CO2 mode, check if the restart file contains dynamic CO2 tracer,
+     ! by checking for valued existing global CO2 integral and/or specified low_level
+     ! concentration. If not present, assume the restart file was produced with
+     ! specified CO2 mode, and then initialize with "rmco2"
+     if ((.not. phys_options%specified_co2) .and. &
+         (xtvit0 < 1.0e-10 .and. offset_co2_mmr_lowlev < 1.0e-10)) then
+        indx = tr_bus_offset(ico2)
+        do k = 1, nk - 1
+           do i = 1, ni
+              dbus(indx + ik(i,k)) = rmco2
+           end do
+        end do
+     end if
   end if
 
   !***********************************************************************

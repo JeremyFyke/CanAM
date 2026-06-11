@@ -1,6 +1,5 @@
 !> \file nan_artihmetic
 !> This module contanins calculations that allow NaNs 
-
 !!
 !! @author Carsten Abraham
 !
@@ -8,6 +7,7 @@
 module nan_artihmetic
 
 use, intrinsic :: ieee_arithmetic
+implicit none
 
 private 
 
@@ -15,13 +15,13 @@ public :: max2_ignore_nan, min2_ignore_nan
 
 contains 
 
-
   pure elemental function max2_ignore_nan(a, b) result(c)
     !> Function to return the maximum of two values or arrays 
     !> that ignores possible NaNs 
+    implicit none
+
     real, intent(in) :: a, b
     real :: c
-  
     logical :: a_is_nan, b_is_nan
     
     !Evaluate whether input is already NaN
@@ -43,10 +43,11 @@ contains
 
   pure elemental function min2_ignore_nan(a, b) result(c)
     !> Function to return the minimum of two values or arrays 
-    !> that ignores possible NaNs 
+    !> that ignores possible NaNs
+    implicit none
+
     real, intent(in) :: a, b
     real :: c
-  
     logical :: a_is_nan, b_is_nan
  
     !Evaluate whether input is already NaN
@@ -64,6 +65,5 @@ contains
     end if
   
   end function min2_ignore_nan
-
 
 end module nan_artihmetic

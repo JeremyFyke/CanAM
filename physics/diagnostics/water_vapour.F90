@@ -5,8 +5,6 @@
 !! @author Carsten Abraham
 !
 !
-
-
 module water_vapour
     use phys_consts, only : tfrez   ! Temperature of freezing point 
     

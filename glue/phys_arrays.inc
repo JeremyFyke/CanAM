@@ -187,16 +187,15 @@ IF_BLOCK_END
   MKARR1DN(olrrow,           olrpak,               ILG                   ,  OLR, Average all-sky outgoing terrestial radiation at TOA [W/m2]                            ,  p, 0, 0, )
   MKARR1DN(olrcrow,          olrcpak,              ILG                   , OLRC, Average clear-sky outgoing terrestial radiation at TOA [W/m2]                          ,  p, 0, 0, )
   MKARR1DN(parrol,           parpal,               ILG                   ,  PAR, Instantaneous clear-sky solar flux in photosynthetic sub-band at the surface aggregated,  p, 0, 0, )
-  MKARR1DN(pblhrow,          pblhpak,              ILG                   , PBLH, Height of planetary boundary layer [metres]                                            ,  v, 0, 0, )
+  MKARR1DN(pblhrow,          pblhpak,              ILG                   , PBLH, Height of planetary boundary layer [metres]                                            ,  p, 0, 0, )
+  MKARR1DN(pblhminrow,       pblhminpak,           ILG                   , PHMN, Minimum daily height of planetary boundary layer [metres]                              ,  p, 0, 0, )
+  MKARR1DN(pblhmaxrow,       pblhmaxpak,           ILG                   , PHMX, Maximum daily height of planetary boundary layer [metres]                              ,  p, 0, 0, )  
   MKARR1DN(pbltrow,          pbltpak,              ILG                   , PBLT, Top of planetary boundary layer level index [dimensionless]                            ,  p, 0, 1, )
-  MKARR1DN(pchfrow,          pchfpak,              ILG                   , PCHF, Higher saving frequency deep-convective precipitation rate [Kg/{m2-sec}]               ,  p, 0, 0, )
   MKARR1DN(pcpcrow,          pcpcpak,              ILG                   , PCPC, Deep convective precipitation rate [Kg/{m2-sec}]                                       ,  p, 0, 0, )
   MKARR1DN(pcprow,           pcppak,               ILG                   ,  PCP, Total precipitation rate [Kg/{m2-sec}]                                                 ,  p, 0, 0, )
   MKARR1DN(pcpsrow,          pcpspak,              ILG                   , PCPS, Shallow convection precipitation rate [Kg/{m2-sec}]                                    ,  p, 0, 0, )
-  MKARR1DN(plhfrow,          plhfpak,              ILG                   , PLHF, Higher saving frequency large-scale precipitation rate [Kg/{m2-sec}]                   ,  p, 0, 0, )
   MKARR1DN(pmslrol,          pmslpal,              ILG                   , PSLL, Mean sea-level pressure averaged over coupling cycle [hPa]                             ,  p, 0, 0, )
   MKARR1DN(psarow,           psapak,               ILG                   ,  PSA, Surface pressure [hPa]                                                                 ,  p, 0, 0, )
-  MKARR1DN(pshfrow,          pshfpak,              ILG                   , PSHF, Higher saving frequency shallow-convective precipitation rate [Kg/{m2-sec}]            ,  p, 0, 0, )
   MKARR1DN(pwatrom,          pwatpam,              ILG                   ,  PWM, Monthly-averaged PWAT [Kg/m2]                                                          ,  p, 0, 1, )
   MKARR1DN(pwatrow,          pwatpak,              ILG                   , PWAT, Atmosphere precipitable water [Kg/m2]                                                  ,  p, 0, 0, )
   MKARR1DN(qfsrow,           qfspak,               ILG                   ,  QFS, Averaged moisture flux {positive upwards} [Kg/{m2-sec}]                                ,  p, 0, 0, )
@@ -260,108 +259,193 @@ IF_BLOCK_END
   !
   !     instantaneous variables for sampling
   !
-  MKARR1DN(swrol,            swpal,                ILG                   ,  SWI, Instantaneous wind speed [m/sec]                                                       ,  v, 0, 0, )
   MKARR1DN(srhrol,           srhpal,               ILG                   , SRHI, Instantaneous near-surface Relative Humidity [dimensionless]                           ,  v, 0, 0, )
-  MKARR1DN(pcprol,           pcppal,               ILG                   , PCPI, Instantaneous total precipitation rate [Kg/{m2-sec}]                                   ,  v, 0, 0, )
   MKARR1DN(pcpnrol,          pcpnpal,              ILG                   , PCNI, Instantaneous snowfall rate {water equivalent} [Kg/{m2-sec}]                           ,  v, 0, 0, )
-  MKARR1DN(pcpcrol,          pcpcpal,              ILG                   , PCCI, Instantaneous convective precipitation rate [Kg/{m2-sec}]                              ,  v, 0, 0, )
-  MKARR1DN(qfsirol,          qfsipal,              ILG                   , QFSI, Instantaneous evaporation including Sublimation and Transpiration [Kg/{m2-sec}]        ,  v, 0, 0, )
-  MKARR1DN(qfnrol,           qfnpal,               ILG                   , QFNI, Instantaneous surface Snow and Ice Sublimation Flux [Kg/{m2-sec}]                      ,  v, 0, 0, )
-  MKARR1DN(qfvfrol,          qfvfpal,              ILG                   , QFVI, Instantaneous sublimation rate of frozen water from vegetation [Kg/{m2-sec}]           ,  v, 0, 0, )
-  MKARR1DN(ufsinstrol,       ufsinstpal,           ILG                   , UFII, Instantaneous surface Downward Eastward Wind Stress [N/m2]                             ,  v, 0, 0, )
-  MKARR1DN(vfsinstrol,       vfsinstpal,           ILG                   , VFII, Instantaneous surface Downward Northward Wind Stress [N/m2]                            ,  v, 0, 0, )
-  MKARR1DN(hflirol,          hflipal,              ILG                   , HFLI, Instantaneous surface Upward Latent Heat Flux [W/m2]                                   ,  v, 0, 0, )
-  MKARR1DN(hfsirol,          hfsipal,              ILG                   , HFSI, Instantaneous surface Upward Sensible Heat Flux [W/m2]                                 ,  v, 0, 0, )
+  MKARR1DN(sqrol,            sqpal,                ILG                   ,  ISQ, Instantaneous screen-level {2m} specific humidity [Kg/Kg]                              ,  v, 0, 0, )
+  MKARR1DN(pcprol,           pcppal,               ILG                   , PCPI, Instantaneous total precipitation rate [Kg/{m2-sec}]                                   ,  v, 0, 0, )
   MKARR1DN(fdlrol,           fdlpal,               ILG                   , FDLL, Instantaneous downward longwave radiation received at the surface [W/m2]               ,  p, 0, 0, )
-  MKARR1DN(flgrol,           flgpal,               ILG                   , FLGI, Instantaneous net Longwave Radiation {subtract from FDL to get upward flux} [W/m2]     ,  p, 0, 0, )
   MKARR1DN(fssrol,           fsspal,               ILG                   , FSSI, Instantaneous surface Downwelling Shortwave Radiation [W/m2]                           ,  p, 0, 0, )
-  MKARR1DN(fsgrol,           fsgpal,               ILG                   , FSIG, Instantaneous solar flux absorbed at the surface [W/m2]                                ,  p, 0, 0, )
   MKARR1DN(fsscrol,          fsscpal,              ILG                   , FSCI, Instantaneous surface Downwelling Clear-Sky Shortwave Radiation [W/m2]                 ,  p, 0, 0, )
-  MKARR1DN(fsgcrol,          fsgcpal,              ILG                   , FGCI, Instantaneous surface Upwelling Clear-Sky Shortwave Radiation {subtract from FSSC to g ,  p, 0, 0, )
   MKARR1DN(fdlcrol,          fdlcpal,              ILG                   , FLCI, Instantaneous surface Downwelling Clear-Sky Longwave Radiation [W/m2]                  ,  p, 0, 0, )
-  MKARR1DN(fsorol,           fsopal,               ILG                   , FSOI, Instantaneous TOA Incident Shortwave Radiation [W/m2]                                  ,  p, 0, 0, )
   MKARR1DN(fsrrol,           fsrpal,               ILG                   , FSRI, Instantaneous Top-of-Atmosphere Outgoing Shortwave Radiation [W/m2]                    ,  p, 0, 0, )
   MKARR1DN(olrrol,           olrpal,               ILG                   , OLRI, Instantaneous TOA Outgoing Longwave Radiation [W/m2]                                   ,  p, 0, 0, )
   MKARR1DN(olrcrol,          olrcpal,              ILG                   , OLCI, Instantaneous TOA Outgoing Clear-Sky Longwave Radiation [W/m2]                         ,  p, 0, 0, )
   MKARR1DN(fsrcrol,          fsrcpal,              ILG                   , FRCI, Instantaneous TOA Outgoing Clear-Sky Shortwave Radiation [W/m2]                        ,  p, 0, 0, )
   MKARR1DN(pwatirol,         pwatipal,             ILG                   , PWTI, Instantaneous water Vapor Path [Kg/m2]                                                 ,  v, 0, 0, )
-  MKARR1DN(cldtrol,          cldtpal,              ILG                   , CLDL, Instantaneous total cloud fraction [dimensionless]                                     ,  v, 0, 0, )
+  MKARR1DN(flgrol,           flgpal,               ILG                   , FLGI, Instantaneous net Longwave Radiation {subtract from FDL to get upward flux} [W/m2]     ,  p, 0, 0, )
+  MKARR1DN(fsgrol,           fsgpal,               ILG                   , FSIG, Instantaneous solar flux absorbed at the surface [W/m2]                                ,  p, 0, 0, )
+  MKARR1DN(fsgcrol,          fsgcpal,              ILG                   , FGCI, Instantaneous surface Upwelling Clear-Sky Shortwave Radiation {subtract from FSSC to g ,  p, 0, 0, )
+  MKARR1DN(fsorol,           fsopal,               ILG                   , FSOI, Instantaneous TOA Incident Shortwave Radiation [W/m2]                                  ,  p, 0, 0, )
+  MKARR1DN(cldtrol,          cldtpal,              ILG                   , CLTI, Instantaneous total cloud fraction [dimensionless]                                     ,  v, 0, 0, )
   MKARR1DN(clwtrol,          clwtpal,              ILG                   , CLWI, Instantaneous condensed Water Path {liquid} [Kg/m2]                                    ,  v, 0, 0, )
   MKARR1DN(cictrol,          cictpal,              ILG                   , CICI, Instantaneous condensed Water Path {ice} [Kg/m2]                                       ,  v, 0, 0, )
   MKARR1DN(baltrol,          baltpal,              ILG                   , BLTI, Instantaneous net Downward Radiative Flux at Top of Model [W/m2]                       ,  v, 0, 0, )
-  MKARR1DN(pmslirol,         pmslipal,             ILG                   , PSMI, Instantaneous sea Level Pressure [hPa]                                                 ,  v, 0, 0, )
-  MKARR1DN(cdcbrol,          cdcbpal,              ILG                   , CDCI, Instantaneous fraction of Time Convection Occurs in Cell [dimensionless]               ,  v, 0, 0, )
-  MKARR1DN(cscbrol,          cscbpal,              ILG                   , CSCI, Instantaneous fraction of Time Shallow Convection Occurs [dimensionless]               ,  v, 0, 0, )
   MKARR1DN(gtrol,            gtpal,                ILG                   ,  GTL, Ground temperature {next mid-month value} [K]                                          ,  v, 0, 0, )
-  MKARR1DN(tcdrol,           tcdpal,               ILG                   , TCDI, Instantaneous pressure at top of convection [Pa]                                       ,  v, 0, 0, )
-  MKARR1DN(bcdrol,           bcdpal,               ILG                   , BCDI, Instantaneous pressure at bottom of convection [Pa]                                    ,  v, 0, 0, )
   MKARR1DN(strol,            stpal,                ILG                   ,  STL, Instantaneous screen level {2m} temperature [K]                                        ,  v, 0, 0, )
-  MKARR1DN(stdarol,          stdapal,              ILG                   , STDL, Instantaneous screen level {2m} dew point temperature [K]                              ,  v, 0, 0, )
   MKARR1DN(surol,            supal,                ILG                   ,  SUL, Instantaneous anemometer-level {10m} zonal wind [m/sec]                                ,  v, 0, 0, )
   MKARR1DN(svrol,            svpal,                ILG                   ,  SVL, Instantaneous anemometer-level {10m} meridional wind [m/sec]                           ,  v, 0, 0, )
+!
+!** STDL needed for CORDEX
+  MKARR1DN(stdarol,          stdapal,              ILG                   , STDL, Instantaneous screen level {2m} dew point temperature [K]                              ,  v, 0, 0, )
+  MKARR1DN(swrol,            swpal,                ILG                   ,  SWI, Instantaneous wind speed [m/sec]                                                       ,  v, 0, 0, )
+!
+!*** Currently not used
+!
+  MKARR1DN(qfnrol,           qfnpal,               ILG                   , QFNI, Instantaneous surface Snow and Ice Sublimation Flux [Kg/{m2-sec}]                      ,  v, 0, 0, )
+  MKARR1DN(qfvfrol,          qfvfpal,              ILG                   , QFVI, Instantaneous sublimation rate of frozen water from vegetation [Kg/{m2-sec}]           ,  v, 0, 0, )
+!
+!*** The following instantaneous fields are un-used and unset in the Physics, only enabled if/when needed
+!
+!  MKARR1DN(pcpcrol,          pcpcpal,              ILG                   , PCCI, Instantaneous convective precipitation rate [Kg/{m2-sec}]                              ,  v, 0, 0, )
+!  MKARR1DN(qfsirol,          qfsipal,              ILG                   , QFSI, Instantaneous evaporation including Sublimation and Transpiration [Kg/{m2-sec}]        ,  v, 0, 0, )
+!  MKARR1DN(ufsinstrol,       ufsinstpal,           ILG                   , UFII, Instantaneous surface Downward Eastward Wind Stress [N/m2]                             ,  v, 0, 0, )
+!  MKARR1DN(vfsinstrol,       vfsinstpal,           ILG                   , VFII, Instantaneous surface Downward Northward Wind Stress [N/m2]                            ,  v, 0, 0, )
+!  MKARR1DN(hflirol,          hflipal,              ILG                   , HFLI, Instantaneous surface Upward Latent Heat Flux [W/m2]                                   ,  v, 0, 0, )
+!  MKARR1DN(hfsirol,          hfsipal,              ILG                   , HFSI, Instantaneous surface Upward Sensible Heat Flux [W/m2]                                 ,  v, 0, 0, )
+!  MKARR1DN(pmslirol,         pmslipal,             ILG                   , PSMI, Instantaneous sea Level Pressure [hPa]                                                 ,  v, 0, 0, )
+!  MKARR1DN(cdcbrol,          cdcbpal,              ILG                   , CDCI, Instantaneous fraction of Time Convection Occurs in Cell [dimensionless]               ,  v, 0, 0, )
+!  MKARR1DN(cscbrol,          cscbpal,              ILG                   , CSCI, Instantaneous fraction of Time Shallow Convection Occurs [dimensionless]               ,  v, 0, 0, )
+!  MKARR1DN(tcdrol,           tcdpal,               ILG                   , TCDI, Instantaneous pressure at top of convection [Pa]                                       ,  v, 0, 0, )
+!  MKARR1DN(bcdrol,           bcdpal,               ILG                   , BCDI, Instantaneous pressure at bottom of convection [Pa]                                    ,  v, 0, 0, )
+!  MKARR2DN(dmcrol,           dmcpal,               ILG,KLEV              , DMCI, Instantaneous net convective mass flux {up-down} [Kg/{m2-sec]                          ,  v, 0, 0, )
   !
   !     instantaneous 3-D variables for sampling
   !
-  MKARR2DN(dmcrol,           dmcpal,               ILG,KLEV              , DMCI, Instantaneous net convective mass flux {up-down} [Kg/{m2-sec]                          ,  v, 0, 0, )
+IF_BLOCK(diag_options%phys_state_vars)
   MKARR2DN(tarol,            tapal,                ILG,KLEV              ,  TAI, Instantaneous temperature {from physics} [K]                                           ,  v, 0, 0, )
   MKARR2DN(uarol,            uapal,                ILG,KLEV              ,  UAI, Instantaneous eastward wind {from physics} [m/sec]                                     ,  v, 0, 0, )
   MKARR2DN(varol,            vapal,                ILG,KLEV              ,  VAI, Instantaneous northward wind {from physics} [m/sec]                                    ,  v, 0, 0, )
   MKARR2DN(qarol,            qapal,                ILG,KLEV              ,  QAI, Instantaneous specific humidity {from physics} [Kg/Kg]                                 ,  v, 0, 0, )
   MKARR2DN(rhrol,            rhpal,                ILG,KLEV              ,  RHI, Instantaneous relative humidity {from physics} [dimensionless]                         ,  v, 0, 0, )
+!  MKARR2DN(rkhrol,           rkhpal,               ILG,KLEV              , RKHI, Instantaneous eddy diffusivity coefficient for temperature [m2/sec]                    ,  v, 0, 0, )
+!  MKARR2DN(rkmrol,           rkmpal,               ILG,KLEV              , RKMI, Instantaneous eddy diffusivity coefficient for momentum [m2/sec]                       ,  v, 0, 0, )
+!  MKARR2DN(rkqrol,           rkqpal,               ILG,KLEV              , RKQI, Instantaneous eddy diffusivity coefficient for water vapour [m2/sec]                   ,  v, 0, 0, )
+IF_BLOCK_END
   MKARR2DN(zgrol,            zgpal,                ILG,KLEV              ,  ZGI, Instantaneous geopotential height {from physics} [m2/s2]                               ,  v, 0, 0, )
-  MKARR2DN(rkhrol,           rkhpal,               ILG,KLEV              , RKHI, Instantaneous eddy diffusivity coefficient for temperature [m2/sec]                    ,  v, 0, 0, )
-  MKARR2DN(rkmrol,           rkmpal,               ILG,KLEV              , RKMI, Instantaneous eddy diffusivity coefficient for momentum [m2/sec]                       ,  v, 0, 0, )
-  MKARR2DN(rkqrol,           rkqpal,               ILG,KLEV              , RKQI, Instantaneous eddy diffusivity coefficient for water vapour [m2/sec]                   ,  v, 0, 0, )
-  MKARR2DN(ttlcrol,          ttlcpal,              ILG,KLEV              , TLCI, Instantaneous clear-sky thermal heating rate [K/sec]                                   ,  v, 0, 0, )
-  MKARR2DN(ttscrol,          ttscpal,              ILG,KLEV              , TSCI, Instantaneous clear-sky solar heating rate [K/sec]                                     ,  v, 0, 0, )
-  MKARR2DN(ttprol,           ttppal,               ILG,KLEV              ,  TTI, Instantaneous total temperature tendency from model physics [K/sec]                    ,  v, 0, 0, )
-  MKARR2DN(ttpprol,          ttpppal,              ILG,KLEV              , TTPI, Instantaneous temperature tendency from cloud microphysics [K/sec]                     ,  v, 0, 0, )
-  MKARR2DN(ttpvrol,          ttpvpal,              ILG,KLEV              , TTVI, Instantaneous temperature tendency from vertical diffusion [K/sec]                     ,  v, 0, 0, )
-  MKARR2DN(ttplrol,          ttplpal,              ILG,KLEV              , TTLI, Instantaneous temperature tendency from thermal heating [K/sec]                        ,  v, 0, 0, )
-  MKARR2DN(ttpsrol,          ttpspal,              ILG,KLEV              , TTSI, Instantaneous temperature tendency from solar heating [K/sec]                          ,  v, 0, 0, )
-  MKARR2DN(ttpcrol,          ttpcpal,              ILG,KLEV              , TTCI, Instantaneous temperature tendency from deep convection [K/sec]                        ,  v, 0, 0, )
-  MKARR2DN(ttpmrol,          ttpmpal,              ILG,KLEV              , TTMI, Instantaneous temperature tendency from shallow convection [K/sec]                     ,  v, 0, 0, )
-  MKARR2DN(qtpcrol,          qtpcpal,              ILG,KLEV              , QTCI, Instantaneous specific humidity tendency from deep convection [{Kg/Kg}/sec]            ,  v, 0, 0, )
-  MKARR2DN(qtpmrol,          qtpmpal,              ILG,KLEV              , QTMI, Instantaneous specific humidity tendency from shallow convection [{Kg/Kg}/sec]         ,  v, 0, 0, )
-  MKARR2DN(qtpprol,          qtpppal,              ILG,KLEV              , QTPI, Instantaneous specific humidity tendency from cloud microphysics [{Kg/Kg}/sec]         ,  v, 0, 0, )
-  MKARR2DN(qtpvrol,          qtpvpal,              ILG,KLEV              , QTVI, Instantaneous specific humidity tendency from vertical diffusion [{Kg/Kg}/sec]         ,  v, 0, 0, )
-  MKARR2DN(qtprol,           qtppal,               ILG,KLEV              ,  QTI, Instantaneous total specific humidity tendency from model physics [{Kg/Kg}/sec]        ,  v, 0, 0, )
+IF_BLOCK(diag_options%extra_diag_3h)
   !
-  !     * 3-hour save fields.
+  !     * 3-hour save fields (averaged)
   !
   MKARR1DN(cldt3hrow,        cldt3hpak,            ILG                   , 3H01, Average total cloud fraction [dimensionless]                                           ,  p, 0, 0, )
   MKARR1DN(hfl3hrow,         hfl3hpak,             ILG                   , 3H02, Latent heat flux from surface into bottom of atmosphere [W/m2]                         ,  p, 0, 0, )
   MKARR1DN(hfs3hrow,         hfs3hpak,             ILG                   , 3H03, Sensible heat flux from surface into bottom of atmosphere [W/m2]                       ,  p, 0, 0, )
-  MKARR1DN(rof3hrol,         rof3hpal,             ILG                   , 3H04, Total {surface outflow and bottom drainage} runoff [Kg/{m2-sec}]                       ,  p, 0, 0, )
   MKARR1DN(wgl3hrow,         wgl3hpak,             ILG                   , 3H05, Soil layer liquid water content [Kg/m2]                                                ,  p, 0, 0, )
   MKARR1DN(wgf3hrow,         wgf3hpak,             ILG                   , 3H06, Soil layer frozen water content [Kg/m2]                                                ,  p, 0, 0, )
   MKARR1DN(pcp3hrow,         pcp3hpak,             ILG                   , 3H07, Total precipitation rate [Kg/{m2-sec}]                                                 ,  p, 0, 0, )
-  MKARR1DN(pcpc3hrow,        pcpc3hpak,            ILG                   , 3H08, Deep convective precipitation rate [Kg/{m2-sec}]                                       ,  p, 0, 0, )
-  MKARR1DN(pcpl3hrow,        pcpl3hpak,            ILG                   , 3H09, Large-scale convective precipitation rate [Kg/{m2-sec}]                                ,  p, 0, 0, )
-  MKARR1DN(pcps3hrow,        pcps3hpak,            ILG                   , 3H10, Shallow convective precipitation rate [Kg/{m2-sec}]                                    ,  p, 0, 0, )
   MKARR1DN(pcpn3hrow,        pcpn3hpak,            ILG                   , 3H11, Snowfall rate {water equivalent} [Kg/{m2-sec}]                                         ,  p, 0, 0, )
   MKARR1DN(fdl3hrow,         fdl3hpak,             ILG                   , 3H12, Incident all-sky longwave downward flux at the surface aggregated over tiles [W/m2] [  ,  p, 0, 0, )
-  MKARR1DN(fdlc3hrow,        fdlc3hpak,            ILG                   , 3H13, Incident clear-sky longwave downward flux at the surface aggregated over tiles [W/m2   ,  p, 0, 0, )
   MKARR1DN(flg3hrow,         flg3hpak,             ILG                   , 3H14, Average net longwave downward flux at the surface [W/m2]                               ,  p, 0, 0, )
   MKARR1DN(fss3hrow,         fss3hpak,             ILG                   , 3H15, Average incident solar downward flux at the surface [W/m2]                             ,  p, 0, 0, )
   MKARR1DN(fssc3hrow,        fssc3hpak,            ILG                   , 3H16, Average incident clear-sky solar incident flux at surface [W/m2]                       ,  p, 0, 0, )
   MKARR1DN(fsd3hrow,         fsd3hpak,             ILG                   , 3H17, Average direct solar flux received at the surface [W/m2]                               ,  p, 0, 0, )
   MKARR1DN(fsg3hrow,         fsg3hpak,             ILG                   , 3H18, Average absorbed solar downward flux at the surface [W/m2]                             ,  p, 0, 0, )
   MKARR1DN(fsgc3hrow,        fsgc3hpak,            ILG                   , 3H19, Net clear-sky solar flux at the surface [W/m2]                                         ,  p, 0, 0, )
-  MKARR1DN(sq3hrow,          sq3hpak,              ILG                   , 3H20, Average screen-level {2m} specific humidity [Kg/Kg]                                    ,  v, 0, 0, )
-  MKARR1DN(st3hrow,          st3hpak,              ILG                   , 3H21, Average screen level {2m} temperature [K]                                              ,  p, 0, 0, )
-  MKARR1DN(su3hrow,          su3hpak,              ILG                   , 3H22, Average anemometer-level {10m} zonal wind [m/sec]                                      ,  p, 0, 0, )
-  MKARR1DN(sv3hrow,          sv3hpak,              ILG                   , 3H23, Average anemometer-level {10m} meridional wind [m/sec]                                 ,  p, 0, 0, )
   MKARR1DN(olr3hrow,         olr3hpak,             ILG                   , 3H24, All-sky outgoing thermal radiative flux at TOA [W/m2]                                  ,  p, 0, 0, )
   MKARR1DN(fsr3hrow,         fsr3hpak,             ILG                   , 3H25, All-sky outgoing solar radiative flux at TOA [W/m2]                                    ,  p, 0, 0, )
   MKARR1DN(olrc3hrow,        olrc3hpak,            ILG                   , 3H26, Clear-sky outgoing thermal radiative flux at TOA [W/m2]                                ,  p, 0, 0, )
   MKARR1DN(fsrc3hrow,        fsrc3hpak,            ILG                   , 3H27, Clear-sky outgoing solar radiative flux at TOA [W/m2]                                  ,  p, 0, 0, )
-  MKARR1DN(fso3hrow,         fso3hpak,             ILG                   , 3H28, Incident solar radiative flux at TOA [W/m2]                                            ,  p, 0, 0, )
   MKARR1DN(pwat3hrow,        pwat3hpak,            ILG                   , 3H29, Precipitable water [Kg/m2]                                                             ,  p, 0, 0, )
   MKARR1DN(clwt3hrow,        clwt3hpak,            ILG                   , 3H30, Vertically integrated non-precipitating liquid water [Kg/m2]                           ,  p, 0, 0, )
   MKARR1DN(cict3hrow,        cict3hpak,            ILG                   , 3H31, Vertically integrated non-precipitating ice water [Kg/m2]                              ,  p, 0, 0, )
-  MKARR1DN(pmsl3hrow,        pmsl3hpak,            ILG                   , 3H32, Sea-level pressure [Pa]                                                                ,  p, 0, 0, )
-  MKARR1DN(stda3hrow,        stda3hpak,            ILG                   , 3H33, Average screen level {2m} dew point temperature [K]                                    ,  p, 0, 0, )
+  MKARR1DN(swa3hrow,         swa3hpak,             ILG                   , 3H34, Average anemometer-level {10m} wind amplitude [m/sec]                                  ,  p, 0, 0, )
+  IF_BLOCK(diag_options%switch_pbl_diag .and. diag_options%switch_pbl_state_heights)
+    MKARR1DN(upbl3hrow,      upbl3hpak,            ILG                   , 3H35, 3-hourly accumulated magnitude of westerly wind compnent at heights above ground  [m/s]  ,  p, 0, 0, )
+    MKARR1DN(vpbl3hrow,      vpbl3hpak,            ILG                   , 3H36, 3-hourly accumulated magnitude of northerly wind compnent at heights above ground  [m/s]  ,  p, 0, 0, )
+  IF_BLOCK_END
+  !     * 3-hour save fields (sampled)
+  !
+  MKARR1DN(pblh3irol,        pblh3ipal,            ILG                   , PBLI, Instantaneous Height of planetary boundary layer [metres]                              ,  v, 0, 0, )
+!
+! *** DEPRECATED: The following are previously defined but unused 3-hour averaged fields
+!
+!  MKARR1DN(pcpc3hrow,        pcpc3hpak,            ILG                   , 3H08, Deep convective precipitation rate [Kg/{m2-sec}]                                       ,  p, 0, 0, )
+!  MKARR1DN(pcpl3hrow,        pcpl3hpak,            ILG                   , 3H09, Large-scale convective precipitation rate [Kg/{m2-sec}]                                ,  p, 0, 0, )
+!  MKARR1DN(pcps3hrow,        pcps3hpak,            ILG                   , 3H10, Shallow convective precipitation rate [Kg/{m2-sec}]                                    ,  p, 0, 0, )
+!  MKARR1DN(fdlc3hrow,        fdlc3hpak,            ILG                   , 3H13, Incident clear-sky longwave downward flux at the surface aggregated over tiles [W/m2   ,  p, 0, 0, )
+!  MKARR1DN(sq3hrow,          sq3hpak,              ILG                   , 3H20, Average screen-level {2m} specific humidity [Kg/Kg]                                    ,  v, 0, 0, )
+!  MKARR1DN(st3hrow,          st3hpak,              ILG                   , 3H21, Average screen level {2m} temperature [K]                                              ,  p, 0, 0, )
+!  MKARR1DN(su3hrow,          su3hpak,              ILG                   , 3H22, Average anemometer-level {10m} zonal wind [m/sec]                                      ,  p, 0, 0, )
+!  MKARR1DN(sv3hrow,          sv3hpak,              ILG                   , 3H23, Average anemometer-level {10m} meridional wind [m/sec]                                 ,  p, 0, 0, )
+!  MKARR1DN(fso3hrow,         fso3hpak,             ILG                   , 3H28, Incident solar radiative flux at TOA [W/m2]                                            ,  p, 0, 0, )
+!  MKARR1DN(pmsl3hrow,        pmsl3hpak,            ILG                   , 3H32, Sea-level pressure [Pa]                                                                ,  p, 0, 0, )
+!  MKARR1DN(stda3hrow,        stda3hpak,            ILG                   , 3H33, Average screen level {2m} dew point temperature [K]                                    ,  p, 0, 0, )
+IF_BLOCK_END
+! These three arrays are used interactively not just for diagnostics
+  MKARR1DN(rof3hrol,         rof3hpal,             ILG                   , 3H04, Total {surface outflow and bottom drainage} runoff [Kg/{m2-sec}]                       ,  p, 0, 0, )
+  MKARR1DN(rofo3hrol,        rofo3hpal,            ILG                   , 3H37, Surface outflow runoff [Kg/{m2-sec}]                                                   ,  p, 0, 0, )
+
+IF_BLOCK(diag_options%extra_diag_6h)
+  !
+  !     * 6-hour save fields (averaged not sampled)
+  !
+  MKARR1DN(srh6hrow,         srh6hpak,             ILG                   , 6H01, Average screen-level relative humidity [dimensionless]                                 ,  p, 0, 0, )  
+  MKARR1DN(pcpr6hrow,        pcpr6hpak,            ILG                   , 6H02, Total liquid precipitation rate [Kg/{m2-sec}]                                          ,  p, 0, 0, )
+  MKARR1DN(pcpn6hrow,        pcpn6hpak,            ILG                   , 6H03, Snowfall rate {water equivalent} [Kg/{m2-sec}]                                         ,  p, 0, 0, )
+  MKARR1DN(swa6hrow,         swa6hpak,             ILG                   , 6H04, Average screen-level (10m) wind speed [m/s]                                            ,  p, 0, 0, )
+  MKARR1DN(st6hrow,          st6hpak,              ILG                   , 6H05, Average screen level {2m} temperature [K]                                              ,  p, 0, 0, )
+  MKARR1DN(gt6hrow,          gt6hpak,              ILG                   , 6H06, Average surface temperature [K]                                                        ,  p, 0, 0, )
+  MKARR1DN(su6hrow,          su6hpak,              ILG                   , 6H07, Average anemometer-level {10m} zonal wind [m/sec]                                      ,  p, 0, 0, )
+  MKARR1DN(sv6hrow,          sv6hpak,              ILG                   , 6H08, Average anemometer-level {10m} meridional wind [m/sec]                                 ,  p, 0, 0, )
+  MKARR1DN(sq6hrow,          sq6hpak,              ILG                   , 6H09, Average screen-level {2m} specific humidity [Kg/Kg]                                    ,  v, 0, 0, )
+  MKARR1DN(fss6hrow,         fss6hpak,             ILG                   , 6H10, Average incident solar downward flux at the surface [W/m2]                             ,  p, 0, 0, )
+  MKARR1DN(fdl6hrow,         fdl6hpak,             ILG                   , 6H11, Incident all-sky longwave downward flux at the surface aggregated over tiles [W/m2]    ,  p, 0, 0, )
+  MKARR1DN(pmsl6hrow,        pmsl6hpak,            ILG                   , 6H12, Sea-level pressure [Pa]                                                                ,  p, 0, 0, )
+
+  !
+  !     * 6-hour save fields (sampled)
+  !
+
+  MKARR2DN(ea556irol,        ea556ipal,            ILG,KLEV              , 6I06, Sampled aerosol extinction optical thickness at 0.55 microns [1/m]                     ,  v, 0, 0, )
+
+  IF_BLOCK(diag_options%switch_vert_int_transports)
+    MKARR1DN(vertinttrans036irol, vertinttrans036ipal,   ILG             , 6I07,  Sampled Vertically Integrated Eastward Moisture Transport                             ,  v, 0, 0, )
+    MKARR1DN(vertinttrans046irol, vertinttrasn046ipal,   ILG             , 6I08,  Sampled Vertically Integrated Northward Moisture Transport                            ,  v, 0, 0, )
+  IF_BLOCK_END
+IF_BLOCK_END
+
+IF_BLOCK(diag_options%extra_diag_1h)
+  !
+  !     * 1-hour save fields (averaged)
+  !
+  MKARR1DN(pcpr1hrow,        pcpr1hpak,            ILG                   , PC1H, Hourly averaged total precipitation rate [Kg/{m2-sec}]                                 ,  p, 0, 0, )
+  MKARR1DN(hfl1hrow,         hfl1hpak,             ILG                   , 1H04, Latent heat flux from surface into bottom of atmosphere [W/m2]                         ,  p, 0, 0, )
+  MKARR1DN(hfs1hrow,         hfs1hpak,             ILG                   , 1H05, Sensible heat flux from surface into bottom of atmosphere [W/m2]                       ,  p, 0, 0, )
+  MKARR1DN(srh1hrow,         srh1hpak,             ILG                   , 1H06, Average screen-level relative humidity [dimensionless]                                 ,  p, 0, 0, )
+  MKARR1DN(fdl1hrow,         fdl1hpak,             ILG                   , 1H08, Incident all-sky longwave downward flux at the surface aggregated over tiles [W/m2]    ,  p, 0, 0, )
+  MKARR1DN(flg1hrow,         flg1hpak,             ILG                   , 1H09, Average net longwave downward flux at the surface [W/m2]                               ,  p, 0, 0, )
+  MKARR1DN(fss1hrow,         fss1hpak,             ILG                   , 1H10, Average incident solar downward flux at the surface [W/m2]                             ,  p, 0, 0, )
+  MKARR1DN(fsg1hrow,         fsg1hpak,             ILG                   , 1H11, Average absorbed solar downward flux at the surface [W/m2]                             ,  p, 0, 0, )
+  MKARR1DN(fsd1hrow,         fsd1hpak,             ILG                   , 1H12, Average direct solar flux received at the surface [W/m2]                               ,  p, 0, 0, )
+  MKARR1DN(swa1hrow,         swa1hpak,             ILG                   , 1H13, Average screen-level (10m) wind speed [m/s]                                            ,  p, 0, 0, )
+  MKARR1DN(st1hrow,          st1hpak,              ILG                   , 1H14, Average screen level {2m} temperature [K]                                              ,  p, 0, 0, )
+  MKARR1DN(gt1hrow,          gt1hpak,              ILG                   , 1H15, Average surface temperature [K]                                                        ,  p, 0, 0, )
+  MKARR1DN(pblh1hrow,        pblh1hpak,            ILG                   , 1H16, Height of planetary boundary layer [metres]                                            ,  p, 0, 0, )
+  MKARR1DN(ps1hrow,          ps1hpak,              ILG                   , PS1H, Hourly averaged air surface pressure [Pa]                                                        ,  p, 0, 0, )
+!  MKARR1DN(pcpc1hrow,        pcpc1hpak,            ILG                   , 1H01, Higher saving frequency deep-convective precipitation rate [Kg/{m2-sec}]               ,  p, 0, 0, )
+!  MKARR1DN(pcpl1hrow,        pcpl1hpak,            ILG                   , 1H02, Higher saving frequency large-scale precipitation rate [Kg/{m2-sec}]                   ,  p, 0, 0, )
+!  MKARR1DN(pcps1hrow,        pcps1hpak,            ILG                   , 1H03, Higher saving frequency shallow-convective precipitation rate [Kg/{m2-sec}]            ,  p, 0, 0, )
+
+  !
+  !     * 1-hour save fields (sampled)
+  !
+
+  MKARR1DN(pmsl1irol,        pmsl1ipal,            ILG                   , 1I01, Sampled hourly sea Level Pressure [hPa]                                                 ,  v, 0, 0, )
+  IF_BLOCK(diag_options%switch_pbl_diag .and. diag_options%switch_pbl_state_heights)
+    MKARR1DN(upbl1irol,      upbl1ipal,            ILG                   , 1I02, Sampled hourly westerly wind component at heights above ground  [m/s]                   ,  v, 0, 0, )
+    MKARR1DN(vpbl1irol,      vpbl1ipal,            ILG                   , 1I03, Sampled hourly northerly wind component at heights above ground  [m/s]                  ,  v, 0, 0, )
+  IF_BLOCK_END
+  MKARR1DN(su1hrol,          su1hpal,              ILG                   , 1I04, Sampled hourly of zonal wind at anemometer-level {10m} zonal wind [m/sec]               ,  v, 0, 0, )
+  MKARR1DN(sv1hrol,          sv1hpal,              ILG                   , 1I05, Sampled hourly of meridional wind atanemometer-level {10m}  [m/sec]                     ,  v, 0, 0, )
+  MKARR1DN(sq1hrol,          sq1hpal,              ILG                   , 1I06, Sampled hourly of screen-level {2m} specific humidity [Kg/Kg]                           ,  v, 0, 0, )
+IF_BLOCK_END
+
+  !
+  !     * high frequency save fields (Can be arbitary frequency)
+  !
+  MKARR1DN(pchfrow,          pchfpak,              ILG                   , HF01, Higher saving frequency deep-convective precipitation rate [Kg/{m2-sec}]               ,  p, 0, 0, )
+  MKARR1DN(plhfrow,          plhfpak,              ILG                   , HF02, Higher saving frequency large-scale precipitation rate [Kg/{m2-sec}]                   ,  p, 0, 0, )
+  MKARR1DN(pshfrow,          pshfpak,              ILG                   , HF03, Higher saving frequency shallow-convective precipitation rate [Kg/{m2-sec}]            ,  p, 0, 0, )
+
   !
   !     * lakes.
   !
@@ -588,8 +672,8 @@ IF_BLOCK_END
   MKARR2DN(xtviros,          xtvipas,              ILG,NTRAC             , VSxx, Sampled vertically-integrated tracer amount [Kg/m2]                                    ,  v, 0, 0, )
   MKARR2DN(xtvirow,          xtvipak,              ILG,NTRAC             , VIxx, Average vertically-integrated tracer amount over save period [Kg/m2]                   ,  p, 0, 0, )
   MKARR2DN(xtvirom,          xtvipam,              ILG,NTRAC             , VMxx, Monthly-average vertically-integrated tracer amount [Kg/m2]                            ,  p, 0, 0, )
+  MKARR2DN(xsrfrol,          xsrfpal,              ILG,NTRAC             , XLXX, Accumulated lowest layer tracer amount over save interval [Kg/Kg]                      ,  p, 0, 0, )
 IF_BLOCK(.not. options%use_gem)
-  MKARR2DN(xsrfrol,          xsrfpal,              ILG,NTRAC             , XLxx, Average lowest layer tracer amount over coupling interval [Kg/Kg]                      ,  p, 0, 0, )
   MKARR2DN(qwf0rol,          qwf0pal,              ILG,KLEV              , QWF0, Absolute value of moisture physics tendencies at time T0 [{Kg/Kg}/sec]                 ,  p, 0, 1, )
   MKARR2DN(qwfmrol,          qwfmpal,              ILG,KLEV              , QWFM, Absolute value of moisture physics tendencies at time T-1 [{Kg/Kg}/sec]                ,  p, 0, 1, )
   MKARR3DN(xwf0rol,          xwf0pal,              ILG,KLEV,NTRAC        , W0xx, Absolute value of tracer physics tendencies at time T0 [{Kg/Kg}/sec]                   ,  p, 0, 1, )
@@ -674,6 +758,7 @@ IF_BLOCK_ELSE
 IF_BLOCK_END
 IF_BLOCK(.not. (options%agcm_classic .and. options%use_gem))
   MKARR2DN(drnrot,           drnpat,               ILG,NTLD              ,  DRN, Tiled {land only} drainage factor for CLASS. NOTE that this is currently overwritten by,  p, 1, 3, )
+
 IF_BLOCK_END
   MKARR1DN(lrinrow,          lrinpak,              ILG                   , LRIN, Average resolved lake-ice fraction in grid cell [dimensionless]                        ,  p, 1, 3, )
   MKARR1DN(spotrow,          spotpak,              ILG                   , SPOT, Fraction of paleo lake bed soils [dimensionless]                                       ,  p, 1, 3, )
@@ -963,8 +1048,8 @@ IF_BLOCK(options%agcm_classic)
   MKARR3DN(prefracrot,       prefracpat,           ILG,NTLD,ICTEM        , FCNP, Previous year fractional coverage of CTEM PFTs [fraction]                              ,  p, 1, 0, )
   MKARR3DN(newfracrot,       newfracpat,           ILG,NTLD,ICTEM        , FCNN, Next year fractional coverage of CTEM PFTs [fraction]                                  ,  p, 1, 0, )
 IF_BLOCK_ELSE
-  MKARR3DN(prefrot,          prefpat,              ILG,NTLD,ICTEM        , FCNP, Previous month_s fractional coverage of CTEM PFTs [fraction]                           ,  p, 0, 1, )
-  MKARR3DN(newfrot,          newfpat,              ILG,NTLD,ICTEM        , FCNN, Next month_s fractional coverage of CTEM PFTs [fraction]                               ,  p, 0, 0, )
+   MKARR3DN(prefrot,          prefpat,              ILG,NTLD,ICTEM        , FCNP, Previous month_s fractional coverage of CTEM PFTs [fraction]                           ,  p, 0, 1, )
+   MKARR3DN(newfrot,          newfpat,              ILG,NTLD,ICTEM        , FCNN, Next month_s fractional coverage of CTEM PFTs [fraction]                               ,  p, 0, 0, )
 IF_BLOCK_END
   MKARR2DN(cvegrot,          cvegpat,              ILG,NTLD              , VEGT, Grid-averaged vegetation biomass [KgC/m2]                                              ,  p, 0, 0, )
   MKARR2DN(cdebrot,          cdebpat,              ILG,NTLD              , DEBT, Grid-averaged litter carbon mass [KgC/m2]                                              ,  p, 0, 0, )
@@ -1027,15 +1112,17 @@ IF_BLOCK_END
   MKARR1DN(c3pfrow,          c3pfpak,              ILG                   , C3PF, Fractional coverage of all C3 PFTs [fraction]                                          ,  p, 0, 0, )
   MKARR1DN(c4pfrow,          c4pfpak,              ILG                   , C4PF, Fractional coverage of all C4 PFTs [fraction]                                          ,  p, 0, 0, )
   MKARR1DN(clndrow,          clndpak,              ILG                   , CLND, Total carbon over land {live vegetation + dead organic matter} [KgC/m2]                ,  p, 0, 0, )
+ IF_BLOCK(options%agcm_classic)
 ! new CMIP7 output
-  MKARR1DN(cvegtreerow,     cvegtreepak,           ILG                   , CVTR, Grid-averaged tree vegetation biomass for CMIP 7 [KgC/m2]                              ,  p, 0, 0, )
-  MKARR1DN(cveggrassrow,    cveggrasspak,          ILG                   , CVGA, Grid-averaged grass vegetation biomass for CMIP 7 [KgC/m2]                             ,  p, 0, 0, )
-  MKARR1DN(vghtreerow,      vghtreepak,            ILG                   , VHTR, Grid-averaged tree height for CMIP 7 [m]                                               ,  p, 0, 0, )
-  MKARR1DN(veghrow,         veghpak,               ILG                   , VGHT, Grid-averaged vegetation height for CMIP 7 [m]                                         ,  p, 0, 0, )
-  MKARR1DN(vghtgrassrow,      vghtgrasspak,         ILG                  , VGHG, Grid-averaged tree height for CMIP 7 [m]                                               ,  p, 0, 0, )
- 
+  MKARR1DN(cvegtreerow,      cvegtreepak,          ILG                   , CVTR, Grid-averaged tree vegetation biomass for CMIP 7 [KgC/m2]                              ,  p, 0, 0, )
+  MKARR1DN(cveggrassrow,     cveggrasspak,         ILG                   , CVGA, Grid-averaged grass vegetation biomass for CMIP 7 [KgC/m2]                             ,  p, 0, 0, )
+  MKARR1DN(vghtreerow,       vghtreepak,           ILG                   , VHTR, Grid-averaged tree height for CMIP 7 [m]                                               ,  p, 0, 0, )
+  MKARR1DN(veghrow,          veghpak,              ILG                   , VGHT, Grid-averaged vegetation height for CMIP 7 [m]                                         ,  p, 0, 0, )
+  MKARR1DN(vghtgrassrow,     vghtgrasspak,         ILG                   , VGHG, Grid-averaged tree height for CMIP 7 [m]                                               ,  p, 0, 0, )
+ IF_BLOCK_END
+
   MKARR1DN(cprdrow,          cprdpak,              ILG                   , CPRD, Carbon Mass in Products of Land-Use Change [KgC/m2]                                    ,  p, 0, 0, )
-  MKARR1DN(nprdrow,          nprdpak,              ILG                   , NPRD, Nitrogen Mass in Products of Land-Use Change [Kg/m2]                                    ,  p, 0, 0, )
+  MKARR1DN(nprdrow,          nprdpak,              ILG                   , NPRD, Nitrogen Mass in Products of Land-Use Change [Kg/m2]                                   ,  p, 0, 0, )
   MKARR1DN(cfpdrow,          cfpdpak,              ILG                   , CFPD, Decomposition out of Product Pools to CO2 in Atmosphere as Carbon Mass Flux [u-mol CO2/m2.s] ,  p, 0, 0, )
 
   IF_BLOCK(ctem_options%Ncycle_on)
@@ -1131,7 +1218,7 @@ IF_BLOCK(diag_options%rad_flux_profs)
   MKARR2DN(flcurol,          flcupal,              ILG,ILEVP2            , LCUL, Instantaneous upward clear-sky longwave flux profile [W/m2]                            ,  p, 0, 0, )
   MKARR2DN(flcdrol,          flcdpal,              ILG,ILEVP2            , LCDL, Instantaneous downward clear-sky longwave flux profile [W/m2]                          ,  p, 0, 0, )
 IF_BLOCK_END
-IF_BLOCK(diag_options%radforce)
+IF_BLOCK(diag_options%radforce .and. diag_options%rad_flux_profs)
   MKARR3DN(fsaurow_r,        fsaupak_r,            ILG,ILEVP2,NRFP       , SAUx, Average upward all-sky shortwave flux profile over save interval [W/m2]                ,  p, 0, 0, )
   MKARR3DN(fsadrow_r,        fsadpak_r,            ILG,ILEVP2,NRFP       , SADx, Average downward all-sky shortwave flux profile over save interval [W/m2]              ,  p, 0, 0, )
   MKARR3DN(flaurow_r,        flaupak_r,            ILG,ILEVP2,NRFP       , LAUx, Average upward all-sky longwave flux profile over save interval [W/m2]                 ,  p, 0, 0, )
@@ -1155,6 +1242,8 @@ IF_BLOCK(diag_options%radforce)
   MKARR3DN(hrlrow_r,         hrlpak_r,             ILG,KLEV,NRFP         , HRLx, HRL  from diagnostic radiative transfer calculation [K/sec]                            ,  p, 0, 0, )
   MKARR3DN(hrscrow_r,        hrscpak_r,            ILG,KLEV,NRFP         , HSCx, HRSC from diagnostic radiative transfer calculation [K/sec]                            ,  p, 0, 0, )
   MKARR3DN(hrlcrow_r,        hrlcpak_r,            ILG,KLEV,NRFP         , HLCx, HRLC from diagnostic radiative transfer calculation [K/sec]                            ,  p, 0, 0, )
+IF_BLOCK_END
+IF_BLOCK(diag_options%radforce)
   MKARR2DN(fsgrol_r,         fsgpal_r,             ILG,NRFP              , FSGx, FSG  from diagnostic radiative transfer calculation [W/m2]                             ,  p, 0, 0, )
   MKARR2DN(csbrol_r,         csbpal_r,             ILG,NRFP              , FCSx, CSB  from diagnostic radiative transfer calculation [W/m2]                             ,  p, 0, 0, )
   MKARR2DN(fssrol_r,         fsspal_r,             ILG,NRFP              , RFSx, FSS  from diagnostic radiative transfer calculation [W/m2]                             ,  p, 0, 0, )
@@ -1176,9 +1265,11 @@ IF_BLOCK(diag_options%radforce)
   MKARR1DN(kthrol,           kthpal,               ILG                   , KTHL, Model level closest to the tropopause [dimensionless]                                  ,  p, 0, 0, )
 IF_BLOCK_END
 IF_BLOCK(diag_options%tprhs)
+  MKARR2DN(ttprol,           ttppal,               ILG,KLEV              ,  TTI, Instantaneous total temperature tendency from model physics [K/sec]                    ,  v, 0, 0, )
   MKARR2DN(ttprow,           ttppak,               ILG,KLEV              ,  TTP, Total physics temperature tendency [K/sec]                                             ,  p, 0, 0, )
 IF_BLOCK_END
 IF_BLOCK(diag_options%qprhs)
+  MKARR2DN(qtprol,           qtppal,               ILG,KLEV              ,  QTI, Instantaneous total specific humidity tendency from model physics [{Kg/Kg}/sec]        ,  v, 0, 0, )
   MKARR2DN(qtprow,           qtppak,               ILG,KLEV              ,  QTP, Total physics moisture tendency [Kg/{m2-sec}]                                          ,  p, 0, 0, )
 IF_BLOCK_END
 IF_BLOCK(diag_options%uprhs)
@@ -1193,19 +1284,25 @@ IF_BLOCK(diag_options%qconsav)
   MKARR2DN(qtpfrow,          qtpfpak,              ILG,KLEV              , QTPF, Specific humidity due to hole-filling [{Kg/Kg}/sec]                                    ,  p, 0, 0, )
 IF_BLOCK_END
 IF_BLOCK(diag_options%tprhsc)
+  MKARR2DN(ttpcrol,          ttpcpal,              ILG,KLEV              , TTCI, Instantaneous temperature tendency from deep convection [K/sec]                        ,  v, 0, 0, )
+  MKARR2DN(ttpmrol,          ttpmpal,              ILG,KLEV              , TTMI, Instantaneous temperature tendency from shallow convection [K/sec]                     ,  v, 0, 0, )
+  MKARR2DN(ttpvrol,          ttpvpal,              ILG,KLEV              , TTVI, Instantaneous temperature tendency from vertical diffusion [K/sec]                     ,  v, 0, 0, )
+  MKARR2DN(ttpprol,          ttpppal,              ILG,KLEV              , TTPI, Instantaneous temperature tendency from cloud microphysics [K/sec]                     ,  v, 0, 0, )
   MKARR2DN(ttpcrow,          ttpcpak,              ILG,KLEV              , TTPC, Physics temperature tendency due to deep convection [K/sec]                            ,  p, 0, 0, )
   MKARR2DN(ttpkrow,          ttpkpak,              ILG,KLEV              , TTPK, Physics temperature tendency due to frictional heating [K/sec]                         ,  p, 0, 0, )
   MKARR2DN(ttpmrow,          ttpmpak,              ILG,KLEV              , TTPM, Physics temperature tendency due to shallow mixing [K/sec]                             ,  p, 0, 0, )
   MKARR2DN(ttpprow,          ttpppak,              ILG,KLEV              , TTPP, Physics temperature tendency due to large-scale condensation [K/sec]                   ,  p, 0, 0, )
   MKARR2DN(ttpvrow,          ttpvpak,              ILG,KLEV              , TTPV, Physics temperature tendency due to vertical diffusion [K/sec]                         ,  p, 0, 0, )
 IF_BLOCK_END
-IF_BLOCK(diag_options%tprhsc .or. diag_options%radforce)
   MKARR2DN(ttplrow,          ttplpak,              ILG,KLEV              , TTPL, Physics temperature tendency due to all-sky thermal radiation heating [K/sec]          ,  p, 0, 0, )
   MKARR2DN(ttpsrow,          ttpspak,              ILG,KLEV              , TTPS, Physics temperature tendency due to all-sky solar radiation heating [K/sec]            ,  p, 0, 0, )
   MKARR2DN(ttscrow,          ttscpak,              ILG,KLEV              , TTSC, Physics temperature tendency due to clear-sky solar radiation heating [K/sec]          ,  p, 0, 0, )
   MKARR2DN(ttlcrow,          ttlcpak,              ILG,KLEV              , TTLC, Physics temperature tendency due to clear-sky thermal radiation heating [K/sec]        ,  p, 0, 0, )
-IF_BLOCK_END
 IF_BLOCK(diag_options%qprhsc)
+  MKARR2DN(qtpcrol,          qtpcpal,              ILG,KLEV              , QTCI, Instantaneous specific humidity tendency from deep convection [{Kg/Kg}/sec]            ,  v, 0, 0, )
+  MKARR2DN(qtpmrol,          qtpmpal,              ILG,KLEV              , QTMI, Instantaneous specific humidity tendency from shallow convection [{Kg/Kg}/sec]         ,  v, 0, 0, )
+  MKARR2DN(qtpprol,          qtpppal,              ILG,KLEV              , QTPI, Instantaneous specific humidity tendency from cloud microphysics [{Kg/Kg}/sec]         ,  v, 0, 0, )
+  MKARR2DN(qtpvrol,          qtpvpal,              ILG,KLEV              , QTVI, Instantaneous specific humidity tendency from vertical diffusion [{Kg/Kg}/sec]         ,  v, 0, 0, )
   MKARR2DN(qtpcrow,          qtpcpak,              ILG,KLEV              , QTPC, Physics specific humidity tendency due to deep convection [{Kg/Kg}/sec]                ,  p, 0, 0, )
   MKARR2DN(qtpmrow,          qtpmpak,              ILG,KLEV              , QTPM, Physics specific humidity tendency due to shallow mixing [{Kg/Kg}/sec]                 ,  p, 0, 0, )
   MKARR2DN(qtpprow,          qtpppak,              ILG,KLEV              , QTPP, Physics specific humidity tendency due to large- scale precipitation [{Kg/Kg}/sec]     ,  p, 0, 0, )
@@ -1407,8 +1504,12 @@ IF_BLOCK_END
   MKARR2DN(o3frrow,          o3frpak,              ILG,KLEV              , O3FR, Ammonium sulphate production rate due to in-cloud ozone oxidation [kg/kg/sec]          ,  p, 0, 0, )
   MKARR2DN(h2o2frrow,        h2o2frpak,            ILG,KLEV              , HPFR, Ammonium sulphate production rate due to in-cloud hydrogen peroxide oxidation          ,  p, 0, 0, )
   MKARR2DN(wparrow,          wparpak,              ILG,KLEV              , WPAR, Vertical velocity in cloud updraft [m/sec]                                             ,  p, 0, 0, )
-  MKARR2DN(pm25row,          pm25pak,              ILG,KLEV              , PM25, Particulate matter conc. for diameter > 2.5 um [kg/m3]                                 ,  p, 0, 0, )
-  MKARR2DN(pm10row,          pm10pak,              ILG,KLEV              , PM10, Particulate matter conc. for diameter > 10 um [kg/m3]                                  ,  p, 0, 0, )
+  MKARR2DN(mr25row,          mr25pak,              ILG,KLEV              , MR25, Ambient particulate matter mixing ratio for diameter > 2.5 um [kg/kg]                  ,  p, 0, 0, )
+  MKARR2DN(mr10row,          mr10pak,              ILG,KLEV              , MR10, Ambient particulate matter mixing ratio for diameter > 10 um [kg/kg]                   ,  p, 0, 0, )
+  MKARR2DN(dr25row,          dr25pak,              ILG,KLEV              , DR25, Dried particulate matter mixing ratio for diameter > 2.5 um [kg/kg]                    ,  p, 0, 0, )
+  MKARR2DN(dr10row,          dr10pak,              ILG,KLEV              , DR10, Dried particulate matter mixing ratio for diameter > 10 um [kg/kg]                     ,  p, 0, 0, )
+  MKARR2DN(pm25row,          pm25pak,              ILG,KLEV              , PM25, Ambient particulate matter conc. for diameter > 2.5 um [kg/m3]                         ,  p, 0, 0, )
+  MKARR2DN(pm10row,          pm10pak,              ILG,KLEV              , PM10, Ambient particulate matter conc. for diameter > 10 um [kg/m3]                          ,  p, 0, 0, )
   MKARR2DN(dm25row,          dm25pak,              ILG,KLEV              , DM25, Dried particulate matter conc. for diameter > 2.5 um [kg/m3]                           ,  p, 0, 0, )
   MKARR2DN(dm10row,          dm10pak,              ILG,KLEV              , DM10, Dried particulate matter conc. for diameter > 10 um [kg/m3]                            ,  p, 0, 0, )
 IF_BLOCK(isaint >= 3)                                                                                                                                                          
@@ -1806,4 +1907,31 @@ IF_BLOCK(diag_options%switch_pbl_diag)
   MKARR2DN(tpblrol,          tpblpal,              ILG,IZPBLT            , TBLI, Instantaneous air temperature at heights above ground [K]                              ,  p, 0, 0, )
   MKARR2DN(qpblrol,          qpblpal,              ILG,IZPBLT            , QBLI, Instantaneous specific humidity at heights above ground [kg/kg]                        ,  p, 0, 0, )
  IF_BLOCK_END
+IF_BLOCK_END
+
+IF_BLOCK(diag_options%switch_human_surface_index_cmip)
+  MKARR1DN(srfcindex01row,   srfcindex01pak    ,   ILG                   , SI01,  Daily maximum 2m NOAA heat index []                                                   ,  p, 0, 0, )
+  MKARR1DN(srfcindex02row,   srfcindex02pak    ,   ILG                   , SI02,  Daily 2m Wet Bulb Globe Temperature (WBGT) []                                         ,  p, 0, 0, )
+  MKARR1DN(srfcindex03row,   srfcindex03pak    ,   ILG                   , SI03,  Daily maximum 2m Wet Bulb Globe Temperature (WBGT) []                                 ,  p, 0, 0, )
+IF_BLOCK_END
+
+IF_BLOCK(diag_options%switch_human_surface_index_eccc)
+  MKARR1DN(srfcindex04row,   srfcindex04pak    ,   ILG                   , SI04,  Daily maximum Humidex as calculated within ECCC                                       ,  p, 0, 0, )
+  MKARR1DN(srfcindex05row,   srfcindex05pak    ,   ILG                   , SI05,  Daily minimum Windchill as calculated within ECCC                                     ,  p, 0, 0, )
+IF_BLOCK_END
+
+IF_BLOCK(diag_options%switch_vert_int_transports)
+  MKARR1DN(vertinttrans01row, vertinttrans01pak,   ILG                   , IT01,  Daily Vertically Integrated Eastward Dry Static Energy Transport                      ,  p, 0, 0, )
+  MKARR1DN(vertinttrans02row, vertinttrasn02pak,   ILG                   , IT02,  Daily Vertically Integrated Northward Dry Static Energy Transport                     ,  p, 0, 0, )
+  MKARR1DN(vertinttrans03row, vertinttrans03pak,   ILG                   , IT03,  Daily Vertically Integrated Eastward Moisture Transport                               ,  p, 0, 0, )
+  MKARR1DN(vertinttrans04row, vertinttrasn04pak,   ILG                   , IT04,  Daily Vertically Integrated Northward Moisture Transport                              ,  p, 0, 0, )
+IF_BLOCK_END
+
+IF_BLOCK(diag_options%wmo_tropopause)
+  MKARR1DN(wmotrophgtrow,    wmotrophgtpak,       ILG                    , TTTZ, Geopotential height at the WMO Tropopause                                              ,  p, 0, 0, )
+  MKARR1DN(wmotroppresrow,   wmotropprespak,      ILG                    , TTTP, Air pressure at the WMO Tropopause                                                     ,  p, 0, 0, )
+  MKARR1DN(wmotroptemprow,   wmotroptemppak,      ILG                    , TTTT, Temperature at the WMO Tropopause                                                      ,  p, 0, 0, )
+  MKARR1DN(wmotrophgtrol,    wmotrophgtpal,       ILG                    , TTLZ, Geopotential height at the WMO Tropopause                                              ,  p, 0, 0, )
+  MKARR1DN(wmotroppresrol,   wmotropprespal,      ILG                    , TTLP, Air pressure at the WMO Tropopause                                                     ,  p, 0, 0, )
+  MKARR1DN(wmotroptemprol,   wmotroptemppal,      ILG                    , TTLT, Temperature at the WMO Tropopause                                                      ,  p, 0, 0, )
 IF_BLOCK_END

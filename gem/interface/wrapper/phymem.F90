@@ -18,7 +18,7 @@ module phymem
 #include <rmn/msg.h>
 
    integer, parameter, public :: PHY_NBUSES = 4
-   integer, parameter, public :: PHY_MAXVARS = 1200  !# max nb vr per bus (need at least double for all 4: phyvar has ~900 entries
+   integer, parameter, public :: PHY_MAXVARS = 1500  !# max nb vr per bus (need at least double for all 4: phyvar has ~900 entries
    integer, parameter, public :: PHY_NAMELEN  = 32
    integer, parameter, public :: PHY_DESCLEN  = 256
    integer, parameter, public :: PHY_MAXFLAGS = 17

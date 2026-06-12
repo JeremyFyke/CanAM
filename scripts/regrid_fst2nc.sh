@@ -39,6 +39,13 @@ job_hh=$(printf "%02d" ${job_start_hour:-00})
 job_yyyymmddhh=${job_yyyymmdd}${job_hh}
 num_model_chunks_per_post_proc=$(( POSTPROC_CHUNK_SIZE / months ))
 
+nc_deflate=.false.
+if [[ -n ${with_nc_compress} ]] ; then
+  if (( with_nc_compress > 0 )) ; then
+     nc_deflate=.true.
+  fi
+fi
+
 cd $workdir
 rm -rf $workdir/input/model $workdir/input/pres
 for n in $(seq ${num_model_chunks_per_post_proc}); do
@@ -110,6 +117,7 @@ for n in $(seq ${num_model_chunks_per_post_proc}); do
     echo " runStart_S = '${job_yyyymmddhh}' , " >> regridding_settings.nml
     echo " expDate_S = '${exp_start_date}' ,  " >> regridding_settings.nml
     echo " model_resol = ${AGCM_HXY_RES} , " >> regridding_settings.nml
+    echo " nc_deflate_L = ${nc_deflate} , " >> regridding_settings.nml
 
     # Run the conversion program monthly, if date range is greater than 1 month, else run it daily
     if (( (chunk_stop_month - chunk_start_month) >= 1 )) ; then

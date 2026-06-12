@@ -14,7 +14,7 @@
                       hrow, qlwc, qiwc, qcwvar, rmixrol, smixrol, rrefrol, srefrol,     &
                       zclf, zcdn, sclfrow, scdnrow, slwcrow, bcyload, dlonrow, qc,      &
                       lclw, lcsw, lscosp, radj, kount, jlat, idimr, israd,              &
-                      saverad, savebeg, save3hr, il1, il2, lev)
+                      saverad, savebeg, save6hr, save3hr, save1hr, il1, il2, lev)
 
   use times_mod,        only : delt
   use psizes_19,        only : im, nbs, nbl, ilg, ilev, ntrac, levoz, levsa, ioztyp, &
@@ -22,8 +22,7 @@
                                max_sam, lev1, klev
   use phys_consts,      only : grav, cpres, pi
   use solvar,           only : solv
-  use radcons_mod,      only : solar_c, co2_ppm, &
-                               rmco2, rmch4, rmn2o, rmf11, rmf12, rmf113, rmf114
+  use radcons_mod,      only : solar_c, co2_ppm, rmn2o, rmf11, rmf12, rmf113, rmf114
   use agcm_types_mod,   only : phys_arrays_type
   use agcm_types_mod,   only : phys_options
   use agcm_types_mod,   only : phys_diag
@@ -52,7 +51,9 @@
   logical, intent(in) :: lclw   !< Switch to do thermal radiative transfer
                                 !! (.true.= use, .false. = don't use) \f$[unitless]\f$
   logical, intent(in) :: lscosp   !< Switch to use COSP (.true.= use, .false. = don't use) \f$[unitless]\f$
+  real,    intent(in) :: save6hr !< Reciprocal of timestep interval to save 6-hour output \f$[unitless]\f$
   real,    intent(in) :: save3hr !< Reciprocal of timestep interval to save 3-hour output \f$[unitless]\f$
+  real,    intent(in) :: save1hr !< Reciprocal of timestep interval to save 1-hour output \f$[unitless]\f$
   real,    intent(in) :: savebeg !< Reciprocal of timestep interval to save fields for coupling \f$[unitless]\f$
   real,    intent(in) :: saverad  !< Reciprocal of timestep interval to save radiative transfer output \f$[unitless]\f$
 
@@ -610,6 +611,9 @@
     pa%ea55rol(il1:il2,1:ilev) = ea55rox(il1:il2,1:ilev)
     pa%ecdurol(il1:il2,1:ilev) = ecdurox(il1:il2,1:ilev)
     pa%ecssrol(il1:il2,1:ilev) = ecssrox(il1:il2,1:ilev)
+    if (phys_diag%extra_diag_6h) then
+      pa%ea556irol(il1:il2,1:ilev) = ea55rox(il1:il2,1:ilev)/dz(il1:il2,1:ilev) ! extinction coefficent in 1/m
+    end if    
     !
     !
     if (.not. phys_options%pla) then
@@ -838,8 +842,8 @@
           !--- adjusted radiative forcing
           !--- add t_* - t_o to the current control temp
           !--- using wrk_r as temporary space
-          wrk_r(il1:il2,1:ilev) = unotnd(il1:il2,1:ilev) &
-                                + pa%rdtrom_r(il1:il2,1:ilev,nrf)
+          !wrk_r(il1:il2,1:ilev) = unotnd(il1:il2,1:ilev) &
+          !                      + pa%rdtrom_r(il1:il2,1:ilev,nrf)
           call thcal4 (tfrow_r, wrk_r, pa%gtrow, &
                        shj, shtj, shxkj, ilev, ilev+1, ilg, il1, il2)
           throw_r(il1:il2,1:ilev) = wrk_r(il1:il2,1:ilev)
@@ -1060,18 +1064,20 @@
              pa%fsscrol_r(il,nrf) = max(csdf, zero)
           end do  ! il
 
-          pa%hrsrow_r (il1:il2,1:ilev,nrf) = hrsrox (il1:il2,1:ilev)
-          pa%hrlrow_r (il1:il2,1:ilev,nrf) = hrlrox (il1:il2,1:ilev)
-          pa%hrscrow_r(il1:il2,1:ilev,nrf) = hrscrox(il1:il2,1:ilev)
-          pa%hrlcrow_r(il1:il2,1:ilev,nrf) = hrlcrox(il1:il2,1:ilev)
-          pa%fsaurol_r(il1:il2,1:ilev+2,nrf) = fsaurox(il1:il2,1:ilev+2)
-          pa%fsadrol_r(il1:il2,1:ilev+2,nrf) = fsadrox(il1:il2,1:ilev+2)
-          pa%flaurol_r(il1:il2,1:ilev+2,nrf) = flaurox(il1:il2,1:ilev+2)
-          pa%fladrol_r(il1:il2,1:ilev+2,nrf) = fladrox(il1:il2,1:ilev+2)
-          pa%fscurol_r(il1:il2,1:ilev+2,nrf) = fscurox(il1:il2,1:ilev+2)
-          pa%fscdrol_r(il1:il2,1:ilev+2,nrf) = fscdrox(il1:il2,1:ilev+2)
-          pa%flcurol_r(il1:il2,1:ilev+2,nrf) = flcurox(il1:il2,1:ilev+2)
-          pa%flcdrol_r(il1:il2,1:ilev+2,nrf) = flcdrox(il1:il2,1:ilev+2)
+          if (phys_diag%rad_flux_profs) then
+            pa%fsaurol_r(il1:il2,1:ilev+2,nrf) = fsaurox(il1:il2,1:ilev+2)
+            pa%fsadrol_r(il1:il2,1:ilev+2,nrf) = fsadrox(il1:il2,1:ilev+2)
+            pa%flaurol_r(il1:il2,1:ilev+2,nrf) = flaurox(il1:il2,1:ilev+2)
+            pa%fladrol_r(il1:il2,1:ilev+2,nrf) = fladrox(il1:il2,1:ilev+2)
+            pa%fscurol_r(il1:il2,1:ilev+2,nrf) = fscurox(il1:il2,1:ilev+2)
+            pa%fscdrol_r(il1:il2,1:ilev+2,nrf) = fscdrox(il1:il2,1:ilev+2)
+            pa%flcurol_r(il1:il2,1:ilev+2,nrf) = flcurox(il1:il2,1:ilev+2)
+            pa%flcdrol_r(il1:il2,1:ilev+2,nrf) = flcdrox(il1:il2,1:ilev+2)
+          end if
+          !pa%hrsrow_r (il1:il2,1:ilev,nrf) = hrsrox (il1:il2,1:ilev)
+          !pa%hrlrow_r (il1:il2,1:ilev,nrf) = hrlrox (il1:il2,1:ilev)
+          !pa%hrscrow_r(il1:il2,1:ilev,nrf) = hrscrox(il1:il2,1:ilev)
+          !pa%hrlcrow_r(il1:il2,1:ilev,nrf) = hrlcrox(il1:il2,1:ilev)
           pa%fsgrol_r (il1:il2,nrf)   = pa_fsgrol_r (il1:il2)
           pa%fdlrol_r (il1:il2,nrf)   = pa_fdlrol_r (il1:il2)
           pa%flgrol_r (il1:il2,nrf)   = pa_flgrol_r (il1:il2)
@@ -1150,26 +1156,6 @@
     pa%fsdcrow(il)= pa%fsdcrow(il) + (max(pa%csdrol(il), zero)) * saverad
     pa%fdlcrow(il)= pa%fdlcrow(il) + pa%fdlcrol(il) * saverad
     !
-    pa%cldt3hrow(il)=pa%cldt3hrow(il) + pa%cldtrol(il)*save3hr
-    pa%fdl3hrow (il)=pa%fdl3hrow (il) + pa%fdlrol (il)*save3hr
-    pa%fdlc3hrow(il)=pa%fdlc3hrow(il) + pa%fdlcrol(il)*save3hr
-    pa%flg3hrow (il)=pa%flg3hrow (il) + pa%flgrol (il)*save3hr
-    pa%fss3hrow (il)=pa%fss3hrow (il) + fssfact    *save3hr
-    pa%fssc3hrow(il)=pa%fssc3hrow(il) + (max(csdf, zero))      * save3hr
-    pa%fsd3hrow (il)=pa%fsd3hrow (il) + (max(pa%fsdrol(il), zero))* save3hr
-    pa%fsg3hrow (il)=pa%fsg3hrow (il) + fsgfact    *save3hr
-    pa%fsgc3hrow(il)=pa%fsgc3hrow(il) + fsgcfact   *save3hr
-
-    pa%olr3hrow(il)  = pa%olr3hrow (il)  + pa%olrrol(il)*save3hr
-    pa%fsr3hrow(il)  = pa%fsr3hrow (il) &
-                        + (max(pa%fsrrol (il), zero))*save3hr
-    pa%olrc3hrow(il) = pa%olrc3hrow (il) + pa%olrcrol(il) * save3hr
-    pa%fsrc3hrow(il) = pa%fsrc3hrow(il) &
-                        + (max(pa%fsrcrol(il), zero))*save3hr
-    pa%fso3hrow(il)  = pa%fso3hrow(il) + (max(pa%fsorol(il), zero)) * save3hr
-    pa%clwt3hrow(il) = pa%clwt3hrow(il) + pa%clwtrol(il) * save3hr
-    pa%cict3hrow(il) = pa%cict3hrow(il) + pa%cictrol(il) * save3hr
-
     pa%fssrol (il)    = fssfact
     pa%fsscrol(il)    = max(csdf, zero)
     pa%fsgcrol(il)    = fsgcfact
@@ -1177,6 +1163,48 @@
     pa%baltrol(il)    = max(pa%fsorol(il)-pa%fsrrol(il)-pa%olrrol(il), zero)
 
   end do
+
+  if (phys_diag%extra_diag_3h) then
+    do il = il1, il2
+      pa%cldt3hrow(il)=pa%cldt3hrow(il) + pa%cldtrol(il)*save3hr
+      pa%fdl3hrow (il)=pa%fdl3hrow (il) + pa%fdlrol (il)*save3hr
+      pa%flg3hrow (il)=pa%flg3hrow (il) + pa%flgrol (il)*save3hr
+      pa%fss3hrow (il)=pa%fss3hrow (il) + (max((pa%fsvrol(il)+pa%fsirol(il)), zero)) * save3hr
+      pa%fssc3hrow(il)=pa%fssc3hrow(il) + (max(pa%csdrol(il) + pa%csfrol(il), zero)) * save3hr
+      pa%fsd3hrow (il)=pa%fsd3hrow (il) + (max(pa%fsdrol(il), zero))* save3hr
+      pa%fsg3hrow (il)=pa%fsg3hrow (il) + max(pa%fsgrol(il), zero) * save3hr
+      pa%fsgc3hrow(il)=pa%fsgc3hrow(il) + max(pa%csbrol(il), zero) * save3hr
+
+      pa%olr3hrow(il)  = pa%olr3hrow (il)  + pa%olrrol(il)*save3hr
+      pa%fsr3hrow(il)  = pa%fsr3hrow (il) &
+                           + (max(pa%fsrrol (il), zero))*save3hr
+      pa%olrc3hrow(il) = pa%olrc3hrow (il) + pa%olrcrol(il) * save3hr
+      pa%fsrc3hrow(il) = pa%fsrc3hrow(il) &
+                           + (max(pa%fsrcrol(il), zero))*save3hr
+      pa%clwt3hrow(il) = pa%clwt3hrow(il) + pa%clwtrol(il) * save3hr
+      pa%cict3hrow(il) = pa%cict3hrow(il) + pa%cictrol(il) * save3hr
+    end do
+  end if
+  !
+  ! 6-hour output
+  !
+  if (phys_diag%extra_diag_6h) then
+    do il = il1, il2
+      pa%fss6hrow (il)=pa%fss6hrow (il) + max((pa%fsvrol(il)+pa%fsirol(il)), zero) * save6hr
+      pa%fdl6hrow (il)=pa%fdl6hrow (il) + pa%fdlrol(il) * save6hr
+    end do
+  end if
+  !
+  ! 1-hour output
+  !
+  if (phys_diag%extra_diag_1h) then
+    do il = il1, il2
+         pa%flg1hrow (il)=pa%flg1hrow (il) + pa%flgrol(il)*save1hr
+         pa%fss1hrow (il)=pa%fss1hrow (il) + max((pa%fsvrol(il)+pa%fsirol(il)), zero) * save1hr
+         pa%fsg1hrow (il)=pa%fsg1hrow (il) + max(pa%fsgrol(il), zero) * save1hr
+         pa%fsd1hrow (il)=pa%fsd1hrow (il) + (max(pa%fsdrol(il), zero)) * save1hr
+    end do
+  end if
 
   if (phys_diag%rad_flux_profs) then
 ! accumulate radiative flux profiles
@@ -1292,23 +1320,17 @@
     do il = il1,il2
       pa%tbndrow(il,jk)   = pa%tbndrow(il,jk) +   pa%tbndrol(il,jk) * saverad
       pa%taubndrow(il,jk) = pa%taubndrow(il,jk) + pa%taubndrol(il,jk) * saverad
-      pa%ttpsrol(il,jk)   = pa%hrsrow(il,  jk)
-      pa%ttplrol(il,jk)   = pa%hrlrow(il, jk)
-      pa%ttscrol(il,jk)   = pa%hrscrow(il, jk)
-      pa%ttlcrol(il,jk)   = pa%hrlcrow(il, jk)
     end do
   end do ! loop 350
 
-  if (phys_diag%tprhsc .or. phys_diag%radforce) then
-     do jk = 1,ilev
-        do il = il1,il2
-           pa%ttpsrow(il,jk) = pa%ttpsrow(il,jk) + pa%hrsrow(il,jk) * saverad
-           pa%ttplrow(il,jk) = pa%ttplrow(il,jk) + pa%hrlrow(il,jk) * saverad
-           pa%ttscrow(il,jk) = pa%ttscrow(il,jk) + pa%hrscrow(il,jk) * saverad
-           pa%ttlcrow(il,jk) = pa%ttlcrow(il,jk) + pa%hrlcrow(il,jk) * saverad
-        end do
-     end do ! loop 350
-  end if
+  do jk = 1,ilev
+     do il = il1,il2
+        pa%ttpsrow(il,jk) = pa%ttpsrow(il,jk) + pa%hrsrow(il,jk) * saverad
+        pa%ttplrow(il,jk) = pa%ttplrow(il,jk) + pa%hrlrow(il,jk) * saverad
+        pa%ttscrow(il,jk) = pa%ttscrow(il,jk) + pa%hrscrow(il,jk) * saverad
+        pa%ttlcrow(il,jk) = pa%ttlcrow(il,jk) + pa%hrlcrow(il,jk) * saverad
+     end do
+  end do ! loop 350
 
   if (phys_diag%radforce) then
 !
@@ -1319,21 +1341,22 @@
              ll = max(pa%kthrol(il),1.0)
             !--- update t_*-t_o above the tropopause
             !--- note: stratosphere in levels 1:kthrol(il)
-             pa%rdtrol_r(il,1:ll,nrf) = &
-                     (pa%hrsrow_r(il,1:ll,nrf) + pa%hrlrow_r(il,1:ll,nrf) - &
-                      pa%hrsrow  (il,1:ll) - pa%hrlrow  (il,1:ll) ) * 2.0*delt
+             !pa%rdtrol_r(il,1:ll,nrf) = &
+             !        (pa%hrsrow_r(il,1:ll,nrf) + pa%hrlrow_r(il,1:ll,nrf) - &
+             !         pa%hrsrow  (il,1:ll) - pa%hrlrow  (il,1:ll) ) * 2.0*delt
             !--- zero out t_* - t_o below the tropopause
             !--- troposphere in levels kthrol(il)+1:ilev
-             ll = min(pa%kthrol(il) + 1.0, real(ilev))
-             pa%rdtrol_r(il,ll:ilev,nrf) = 0.0
+             !ll = min(pa%kthrol(il) + 1.0, real(ilev))
+             !pa%rdtrol_r(il,ll:ilev,nrf) = 0.0
           end do
         end do
      else
         !--- instantaneous radiative forcing
         !--- zero out array holding t_* - t_o
-        pa%rdtrol_r(:,:,:)=0.0
+        !pa%rdtrol_r(:,:,:)=0.0
      end if
 
+     if (phys_diag%rad_flux_profs) then
      do nrf = 1, nrfp
 ! accumulate radiative flux profiles from secondary radiation calls
         do jk = 1, ilev+2
@@ -1356,17 +1379,19 @@
                               + pa%flcdrol_r(il,jk,nrf)*saverad
            end do ! il
         end do ! jk
-
+       end do ! nrf
+      end if ! rad_flux_profs
         !--- accumulate delta t from secondary radiation calls
+      do nrf = 1, nrfp
         do jk = 1,ilev
            do il = il1,il2
             !--- temperature anomaly
-               pa%rdtrow_r(il,jk,nrf) = pa%rdtrow_r(il,jk,nrf) + &
-                            pa%rdtrol_r(il,jk,nrf) * saverad
-           end do
-        end do
-     end do
-  end if
+               !pa%rdtrow_r(il,jk,nrf) = pa%rdtrow_r(il,jk,nrf) + &
+               !             pa%rdtrol_r(il,jk,nrf) * saverad
+           end do ! il
+        end do ! jk
+     end do ! nrf
+  end if ! radforce
   !
   if (phys_diag%xtrals .and. (phys_options%use_mcica .or. phys_diag%switch_cosp_diag)) then
      do il = il1, il2

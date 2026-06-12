@@ -80,11 +80,6 @@ function split_ccc_field {
     echo "C*  NEWNAM OMEG"|${TASK_BIN}/ccc newnam WW OMEG
     rm -f WW
   fi
-  # Rename TTPAK label for CanDIAG deck
-  if [[ -f GR ]]; then
-    echo "C*  NEWNAM   TT"|${TASK_BIN}/ccc newnam GR TT
-    rm -f GR
-  fi
 
   #Split up single-level tracer diagnostic fields into component vectors
   source ${CANAM_GEM_xfer}/TRACERS_INFO
@@ -139,11 +134,11 @@ job_yyyymmddhh=$(echo ${start_dt} | cut -c1-10)
 # First, create input namelist for the conversion/regridding program
 rm -f regridding_settings.nml
 echo "&regrid_opt" > regridding_settings.nml
-echo " Path_workdir_S = ${TASK_BASEDIR} , " >> regridding_settings.nml
-echo " outfile_type = ${output_type} , " >> regridding_settings.nml
-echo " runDate_S = ${gem_date_string}00 , " >> regridding_settings.nml
-echo " runStart_S = ${job_yyyymmddhh} , " >> regridding_settings.nml
-echo " expDate_S = ${exp_start_date} ,  " >> regridding_settings.nml
+echo " Path_workdir_S = '${TASK_BASEDIR}' , " >> regridding_settings.nml
+echo " outfile_type = '${output_type}' , " >> regridding_settings.nml
+echo " runDate_S = '${gem_date_string}00' , " >> regridding_settings.nml
+echo " runStart_S = '${job_yyyymmddhh}' , " >> regridding_settings.nml
+echo " expDate_S = '${exp_start_date}' ,  " >> regridding_settings.nml
 echo " model_resol = ${AGCM_HXY_RES} , " >> regridding_settings.nml
 echo " numDays = 0 , " >> regridding_settings.nml
 echo "/ "  >> regridding_settings.nml

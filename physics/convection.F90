@@ -14,7 +14,7 @@
                        dshj, shj, sgj, shtj, sgbj, rain, snow, rainls, depbrol,   &
                        gustrol, utendcv, vtendcv, ozchm, hno3phs, nh3phs, nh4phs, &
                        il1, il2, delt, dtadv, jlat, kount, lstag,                 &
-                       saverad, save3hr, ishf, msg, radj)
+                       saverad, save1hr, save3hr, save6hr, savehf, ishf, msg, radj)
   use agcm_types_mod,   only : phys_arrays_type
   use agcm_types_mod,   only : phys_options
   use agcm_types_mod,   only : phys_diag
@@ -33,7 +33,10 @@
   integer, intent(in) :: msg
   real, intent(in) :: delt  !< Timestep for atmospheric model \f$[seconds]\f$
   real, intent(in) :: dtadv  !< Timestep for atmospheric model \f$[seconds]\f$
+  real, intent(in) :: save1hr  !< Reciprocal of timestep interval to save 1-hour output \f$[unitless]\f$
   real, intent(in) :: save3hr  !< Reciprocal of timestep interval to save 3-hour output \f$[unitless]\f$
+  real, intent(in) :: save6hr  !< Reciprocal of timestep interval to save 6-hour output \f$[unitless]\f$  
+  real, intent(in) :: savehf   !< Reciprocal of timestep interval to save high frequency output \f$[unitless]\f$    
   real, intent(in) :: saverad  !< Reciprocal of timestep interval to save radiative transfer output \f$[unitless]\f$
 
   type(phys_arrays_type), intent(inout)          :: pa
@@ -163,7 +166,6 @@
   real :: gustfac
   real :: pcptmp
   real :: rcdt
-  real :: savehf
   real :: ufac
   integer :: il
   integer :: jk
@@ -266,19 +268,19 @@
   end if
 
   if (phys_diag%xtraconv) then
-     pa%bcdrol (il1:il2) = bcdrox (il1:il2)
-     pa%cdcbrol(il1:il2) = cdcbrox(il1:il2)
-     pa%cscbrol(il1:il2) = cscbrox(il1:il2)
-     pa%tcdrol (il1:il2) = tcdrox (il1:il2)
-     pa%bcdrow (il1:il2) = pa%bcdrow (il1:il2) + pa%bcdrol (il1:il2) * saverad
-     pa%cdcbrow(il1:il2) = pa%cdcbrow(il1:il2) + pa%cdcbrol(il1:il2) * saverad
-     pa%cscbrow(il1:il2) = pa%cscbrow(il1:il2) + pa%cscbrol(il1:il2) * saverad
-     pa%tcdrow (il1:il2) = pa%tcdrow (il1:il2) + pa%tcdrol (il1:il2) * saverad
+!     pa%bcdrol (il1:il2) = bcdrox (il1:il2)
+!     pa%cdcbrol(il1:il2) = cdcbrox(il1:il2)
+!     pa%cscbrol(il1:il2) = cscbrox(il1:il2)
+!     pa%tcdrol (il1:il2) = tcdrox (il1:il2)
+     pa%bcdrow (il1:il2) = pa%bcdrow (il1:il2) + bcdrox (il1:il2) * saverad
+     pa%cdcbrow(il1:il2) = pa%cdcbrow(il1:il2) + cdcbrox(il1:il2) * saverad
+     pa%cscbrow(il1:il2) = pa%cscbrow(il1:il2) + cscbrox(il1:il2) * saverad
+     pa%tcdrow (il1:il2) = pa%tcdrow (il1:il2) + tcdrox (il1:il2) * saverad
 
      pa%bcsrow(il1:il2)  = pa%bcsrow(il1:il2)  + bcsrox(il1:il2)  * saverad
      pa%tcsrow(il1:il2)  = pa%tcsrow(il1:il2)  + tcsrox(il1:il2)  * saverad
 
-     pa%dmcrol (il1:il2, 1:ilev) = dmcrox (il1:il2, 1:ilev)
+!     pa%dmcrol (il1:il2, 1:ilev) = dmcrox (il1:il2, 1:ilev)
      pa%smcrow (il1:il2, 1:ilev) = pa%smcrow (il1:il2, 1:ilev) + smcrox (il1:il2, 1:ilev) * saverad
      pa%dmcurow(il1:il2, 1:ilev) = pa%dmcurow(il1:il2, 1:ilev) + dmcurox(il1:il2, 1:ilev) * saverad
      pa%dmcdrow(il1:il2, 1:ilev) = pa%dmcdrow(il1:il2, 1:ilev) + dmcdrox(il1:il2, 1:ilev) * saverad
@@ -351,10 +353,14 @@
   do jk=1,ilev
     do il=il1,il2
        if (phys_diag%tprhsc) then
+          pa%ttpmrol(il,jk) = tprow(il,jk)
+          pa%ttpcrol(il,jk) = tcrow(il,jk)
           pa%ttpmrow(il,jk) = pa%ttpmrow(il,jk) + tprow(il,jk)*saverad
           pa%ttpcrow(il,jk) = pa%ttpcrow(il,jk) + tcrow(il,jk)*saverad
        end if
        if (phys_diag%qprhsc) then
+          pa%qtpmrol(il,jk) = qprow(il,jk)
+          pa%qtpcrol(il,jk) = qcrow(il,jk)
           pa%qtpmrow(il,jk) = pa%qtpmrow(il,jk) + qprow(il,jk)*saverad
           pa%qtpcrow(il,jk) = pa%qtpcrow(il,jk) + qcrow(il,jk)*saverad
        end if
@@ -366,10 +372,6 @@
           dvodt         = ( vrow(il,jk)-vcrow(il,jk))*rcdt
           pa%vtpcrow(il,jk) = pa%vtpcrow(il,jk) + dvodt*saverad
        end if
-       pa%ttpmrol(il,jk) = tprow(il,jk)
-       pa%ttpcrol(il,jk) = tcrow(il,jk)
-       pa%qtpmrol(il,jk) = qprow(il,jk)
-       pa%qtpcrol(il,jk) = qcrow(il,jk)
     end do
   end do
   !
@@ -398,16 +400,11 @@
     pa%pcprow (il) = pa%pcprow (il) + prerow(il)*saverad
     pa%pcpcrow(il) = pa%pcpcrow(il) + raindc(il)*saverad
     pa%pcpsrow(il) = pa%pcpsrow(il) + rainsc(il)*saverad
-    !
-    pa%pcp3hrow (il) = pa%pcp3hrow (il) + prerow(il)*save3hr
-    pa%pcpc3hrow(il) = pa%pcpc3hrow(il) + raindc(il)*save3hr
-    pa%pcpl3hrow(il) = pa%pcpl3hrow(il) + rainls(il)*save3hr
-    pa%pcps3hrow(il) = pa%pcps3hrow(il) + rainsc(il)*save3hr
 
     !         * sample the precipitation
 
     pa%pcprol(il)  = prerow(il)
-    pa%pcpcrol(il) = raindc(il)
+!    pa%pcpcrol(il) = raindc(il)
     !
     !         * surface wind speed with gustiness factor (now only
     !         * done once and used else where consistently).
@@ -418,9 +415,21 @@
     gustfac=gust1**2+gust2**2
     gustrol(il)=sqrt(gustfac)
   end do
+  if (phys_diag%extra_diag_1h) then
+     pa%pcpr1hrow(il1:il2)  = pa%pcpr1hrow(il1:il2) + rain(il1:il2) * save1hr
+!     pa%pcpc1hrow(il1:il2)  = pa%pcpc1hrow(il1:il2) + raindc(il1:il2)*save1hr
+!     pa%pcpl1hrow(il1:il2)  = pa%pcpl1hrow(il1:il2) + rainls(il1:il2)*save1hr
+!     pa%pcps1hrow(il1:il2)  = pa%pcps1hrow(il1:il2) + rainsc(il1:il2)*save1hr
+  end if
+  if (phys_diag%extra_diag_3h) then
+     pa%pcp3hrow(il1:il2)   = pa%pcp3hrow (il1:il2) + prerow(il1:il2)*save3hr
+  end if
+  if (phys_diag%extra_diag_6h) then
+     pa%pcpr6hrow (il1:il2) = pa%pcpr6hrow (il1:il2) + rain(il1:il2)*save6hr
+     pa%pcpn6hrow (il1:il2) = pa%pcpn6hrow (il1:il2) + snow(il1:il2)*save6hr
+  end if
   !
   if (ishf/=0) then
-    savehf         = 1./real(ishf)
     do il=il1,il2
       pa%pchfrow(il)    = pa%pchfrow(il) + raindc(il)*savehf
       pa%plhfrow(il)    = pa%plhfrow(il) + rainls(il)*savehf

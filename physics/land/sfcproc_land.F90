@@ -231,6 +231,7 @@
   if (phys_options%agcm_classic) then
 
     call classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
+                           cdhrot, z0_momentum_rot, z0_heat_rot,            &
                            qgrot, qgrow, cdhrow, cdmrow,                    &
                            fcrol, fgrol, fcsrol, fgsrol,                    &
                            sfctrow, sfctdrow, sfcqrow, sfcurow, sfcvrow, sfchrow,     &
@@ -332,7 +333,7 @@
                     ! For gas-phase chemistry, if needed:
                     vddprox, vdsfrox, phys_options%gas_chem, &
                     ! new cmip7 output
-                    pa%cvegtreerow, pa%cveggrassrow, pa%vghtreerow, pa%veghrow, pa%porfrow)
+                    pa%porfrow)
   end if
   
   ! Save isndrot and igdrrot indices

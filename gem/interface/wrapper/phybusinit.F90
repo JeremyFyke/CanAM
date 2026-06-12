@@ -108,8 +108,11 @@
      write(c_levsa,              '(i4)') levsa
   end if
 
+  if (diag_options%rad_flux_profs) then
+    write(c_ilevp2_nrfp,        '(i4)') (ilev + 2) * nrfp
+  end if
+
   if (diag_options%radforce) then
-     write(c_ilevp2_nrfp,        '(i4)') (ilev + 2) * nrfp
      write(c_im_nrfp,            '(i4)') im * nrfp
      write(c_nrfp,               '(i4)') nrfp
   end if

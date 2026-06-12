@@ -35,6 +35,13 @@ start_yyyymmdd=$(echo $job_start_date | sed "s/-//g" | cut -c1-8)
 start_hh=$(printf "%02d" ${job_start_hour:-00})
 start_yyyymmddhh=${start_yyyymmdd}${start_hh}
 
+nc_deflate=.false.
+if [[ -n ${with_nc_compress} ]] ; then
+  if (( with_nc_compress > 0 )) ; then
+     nc_deflate=.true.
+  fi
+fi
+
 cd $workdir
 #~~~~~~~~~~~~~~~~~~~
 # Get the input file
@@ -66,6 +73,7 @@ echo " runDate_S = '${start_yyyymmddhh}' , " >> regridding_settings.nml
 echo " runStart_S = '${start_yyyymmddhh}' , " >> regridding_settings.nml
 echo " expDate_S = '${exp_start_date}' ,  " >> regridding_settings.nml
 echo " model_resol = ${AGCM_HXY_RES} , " >> regridding_settings.nml
+echo " nc_deflate_L = ${nc_deflate} , " >> regridding_settings.nml
 
 # Run the conversion program monthly, if date range is greater than 1 month (30 days), else run it daily
 stop_yyyymmdd=$(echo $job_stop_date | sed "s/-//g" | cut -c1-8)

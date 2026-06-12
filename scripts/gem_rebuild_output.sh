@@ -11,6 +11,8 @@ is_defined $nprocs_rebuild_agcm_tiles || { >&2 echo "$script_name: nprocs_rebuil
 is_defined $model                     || { >&2 echo "$script_name: model (current run segment model hist prefix) must be defined!"; exit 1;}
 is_on_path access                     || { >&2 echo "$script_name: access must be your PATH!"; exit 1;}
 is_on_path editfst                    || { >&2 echo "$script_name: editfst must be on your PATH!"; exit 1;}
+is_defined $uxxx                        || { >&2 echo "$script_name: uxxx (model file prefix) must be defined!"; exit 1; }
+file_prefix=$uxxx
 
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 # Build a history file for each unique time-step

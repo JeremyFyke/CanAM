@@ -149,7 +149,7 @@
   logical :: do_datetime, file_exists
 !  character(len=15) :: datetime_c
 
-  integer, parameter :: num_phy_wind_flds = 18
+  integer, parameter :: num_phy_wind_flds = 36
   integer, parameter :: num_dyn_wind_flds = 2
   integer, parameter :: num_invariant_flds = 7
   integer, dimension(num_phy_wind_flds) :: wncidp
@@ -369,7 +369,10 @@
   ! to perform the regridding of all output fields from YYG to global uniform grid
   phy_wind_flds = ['SU  ', 'SV  ', 'UFS ', 'VFS ', 'OUFS', 'OVFS', &
                    'UFSI', 'VFSI', 'UFSO', 'VFSO', 'UFII', 'VFII', &
-                   'SUL ', 'SVL ', 'UAI ', 'VAI ', '3H22', '3H23']
+                   'SUL ', 'SVL ', 'UAI ', 'VAI ', '3H22', '3H23', &
+                   '3H35', '3H36', 'SWXU', 'SWXV', '6H07', '6H08', &
+                   '6I02', '6I03', '1I02', '1I03', '1I04', '1I05', &
+                   'IT01', 'IT02', 'IT03', 'IT04', '6I07', '6I08' ]
   dyn_wind_flds = ['UU  ', 'VV  ']
 
   write(stdout, *) 'start_hr, last_hr, hour_int, offset_hrs: : ', start_hr, last_hr, hour_int, offset_hrs

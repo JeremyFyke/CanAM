@@ -112,11 +112,6 @@ function split_ccc_field {
     echo "C*  NEWNAM OMEG"|ccc newnam WW OMEG
     rm -f WW
   fi
-  # Rename TTPAK label for CanDIAG deck
-  if [[ -f GR ]]; then
-    echo "C*  NEWNAM   TT"|ccc newnam GR TT
-    rm -f GR
-  fi
 
   #Split up single-level tracer diagnostic fields into component vectors
   source TRACERS_INFO
@@ -140,6 +135,35 @@ function split_ccc_field {
   done
 
   rm -f TRACERS_INFO
+
+# Split up single level diagnostic radiative forcing calculations
+  rf_diag_fields=(FSGX FCSX RFSX RFCX FCLX FLGX FDLX FLCX FSRX FRCX FSOX OLRX OLCX FSLX)
+  for var in ${rf_diag_fields[@]} ; do
+     if [[ -f $var ]] ; then
+        # Determine the number of levels for the variable
+        stamp=`ggstat $var | grep GRID | head -1 | cut -c9-22`
+        nrfp=`ggstat $var | grep "$stamp" | wc -l`
+        ntr=1
+        while [ $ntr -le $nrfp ] ; do
+           i1=$(printf "%1d" ${ntr})
+           eval xn=\${it$i1}
+           echo $i1
+           if [ -n ${xn} ] ; then
+              xnnn="${var:0:3}$i1"
+              echo $i1 $xnnn
+              rm -f $xnnn TMP0
+              echo "SELECT    STEPS         1 999999999    1 LEVS    $i1    $i1 NAME $var" | ccc select $var TMP0 || true
+              printf "C*RELABL   GRID           $var   $i1\nC*RELABL   GRID           $xnnn   1" | ccc relabl TMP0 $xnnn
+              rm -f TMP0
+           fi
+           ntr=$(( ntr + 1 ))
+           if [[ -f "$xnnn" && ! -s "$xnnn" ]]; then
+              rm -f $xnnn
+           fi
+        done
+        rm -f $var
+     fi
+  done
 
 }
 

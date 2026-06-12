@@ -19,7 +19,7 @@
   ! Dynamical core grid sizes
   integer :: nid, njd
 
-  !        Staggerred levels ip1 lists and vertical coordinates
+  !        Staggered levels ip1 lists and vertical coordinates
   integer                        :: nkM, nkT, nkW, ip1vM_diag, ip1vT_diag, ip1vG_diag
   integer, dimension(:), pointer :: ip1vM, ip1vT, ip1vW
   real, dimension(:), pointer    :: hybm, hybt, hybg
@@ -852,7 +852,7 @@
 !         cycle
 !      end if
       ! Deji's modifs from Oct 31 2025
-      ! Harumph. For CMAM pressure levels, use NLEV as the switch for setting
+      ! For CMAM pressure levels, use NLEV as the switch for setting
       ! vert_dim_type='C'; see below (around line 905)
       if (pres_levels_L) then
          vert_dim_type(ncidx) = 'P'

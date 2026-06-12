@@ -139,7 +139,7 @@
       if (nlev > 1) then
          std_name = " "
          select case(vert_typ)
-           case('P')
+           case('P', 'C')    ! C indicates CMAM pressure levels
              unit_str = "hPa"
              lng_name = "Pressure Levels"
              lev_dim_name = "plev"
@@ -213,7 +213,7 @@
          call nc_check(nf90_def_var(fid, flabel, NF90_FLOAT, arr4d_dims, vid))
 
          select case(vert_typ)
-           case('P')
+           case('P', 'C')
              plev_var_id = lev_var_id
            case('S')
              slev_var_id = lev_var_id
@@ -352,7 +352,7 @@
 
    if (associated(vert_levs) .or. present(pfts)) then
       select case(vert_typ)
-        case('P')
+        case('P', 'C')
           lev_var_id = plev_var_id
         case('S')
           lev_var_id = slev_var_id

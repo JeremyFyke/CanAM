@@ -40,8 +40,7 @@
  sortie_p([CLD,RH,CLW,CIC,OMET,TROP,TBAS,ECO2,CO2,
            GT,GTA,SNO,WSNO,ZPND,REF,BCSN,DEPB,AN,RHON,TV,TN,
            WVL,WVF,TFX,QFX,CHFX,CQFX,CBML,PBLT,TCV,TG,
-           WGL,WGF,VSXX,TDOX,TDOY,6I01,6I02,6I03,6I04,
-           6I05,6I07,6I08]                                      , grid, 1, levels, 1, steps, 7)
+           WGL,WGF,VSXX,TDOX,TDOY,6I07,6I08]                    , grid, 1, levels, 1, steps, 7)
 
  sortie_p([TDOX,TDOY]                                           , grid, 1, levels, 3, steps, 7)
 
@@ -98,4 +97,4 @@
  sortie_p([PC1H,PS1H,1H04,1H05,1H06,1H08,1H09,1H10,1H11,
            1H12,1H13,1H14,1H15,1H16,1H17,1H18]                  , grid, 1, levels, 1, steps, 8, accum)
 
-sortie_p([1I01,1I02,1I03,1I04,1I05,1I06]                        , grid, 1, levels, 1, steps, 8)
+ sortie_p([1I01,1I02,1I03,1I04,1I05,1I06]                       , grid, 1, levels, 1, steps, 8)

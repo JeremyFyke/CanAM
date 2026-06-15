@@ -1169,7 +1169,7 @@
   end if
 
   if (phys_options%explvol) then
-     if (ivtau == 2) then
+     if ((ivtau == 2) .OR. (ivtau == 3)) then
         do il = il1, il2
            pa%w055_vtau_sa_row(il) = pa%w055_vtau_sa_row(il) + &
                                      pa%w055_vtau_sa_rol(il) * saverad

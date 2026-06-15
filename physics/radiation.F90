@@ -14,7 +14,7 @@
                       hrow, qlwc, qiwc, qcwvar, rmixrol, smixrol, rrefrol, srefrol,     &
                       zclf, zcdn, sclfrow, scdnrow, slwcrow, bcyload, dlonrow, qc,      &
                       lclw, lcsw, lscosp, radj, kount, jlat, idimr, ivtau, israd,       &
-                      saverad, savebeg, save3hr, il1, il2, lev)
+                      saverad, savebeg, save6hr, save3hr, save1hr, il1, il2, lev)
 
   use times_mod,        only : delt
   use psizes_19,        only : im, nbs, nbl, ilg, ilev, ntrac, levoz, levsa, ioztyp, &
@@ -49,10 +49,12 @@
                                 !! (.true.= use, .false. = don't use) \f$[unitless]\f$
   logical, intent(in) :: lclw   !< Switch to do thermal radiative transfer
                                 !! (.true.= use, .false. = don't use) \f$[unitless]\f$
-  logical, intent(in) :: lscosp   !< Switch to use COSP (.true.= use, .false. = don't use) \f$[unitless]\f$
+  logical, intent(in) :: lscosp  !< Switch to use COSP (.true.= use, .false. = don't use) \f$[unitless]\f$
+  real,    intent(in) :: save6hr !< Reciprocal of timestep interval to save 6-hour output \f$[unitless]\f$
   real,    intent(in) :: save3hr !< Reciprocal of timestep interval to save 3-hour output \f$[unitless]\f$
   real,    intent(in) :: savebeg !< Reciprocal of timestep interval to save fields for coupling \f$[unitless]\f$
-  real,    intent(in) :: saverad  !< Reciprocal of timestep interval to save radiative transfer output \f$[unitless]\f$
+  real,    intent(in) :: saverad !< Reciprocal of timestep interval to save radiative transfer output \f$[unitless]\f$
+  real,    intent(in) :: save1hr !< Reciprocal of timestep interval to save 1-hour output \f$[unitless]\f$
 
   type(phys_arrays_type), intent(inout)            :: pa
 
@@ -617,6 +619,10 @@
               pa%abs1rol, pa%abs2rol, pa%abs3rol, pa%abs4rol, pa%abs5rol, pa%abstrol)
 
     pa%ea55rol(il1:il2,1:ilev) = exta055(il1:il2,1:ilev)
+    if (phys_diag%extra_diag_6h) then
+      pa%ea556irol(il1:il2,1:ilev) = exta055(il1:il2,1:ilev)/dz(il1:il2,1:ilev) ! extinction coefficent in 1/m 
+    end if
+
     ! Initialize settings
     itilerad=1
     icolumn_sw = 1 
@@ -1136,26 +1142,46 @@
     pa%fsscrow(il)= pa%fsscrow(il) + (max(csdf, zero))       * saverad
     pa%fsdcrow(il)= pa%fsdcrow(il) + (max(pa%csdrol(il), zero)) * saverad
     pa%fdlcrow(il)= pa%fdlcrow(il) + pa%fdlcrol(il) * saverad
-    !
-    pa%cldt3hrow(il)=pa%cldt3hrow(il) + pa%cldtrol(il)*save3hr
-    pa%fdl3hrow (il)=pa%fdl3hrow (il) + pa%fdlrol (il)*save3hr
-    pa%fdlc3hrow(il)=pa%fdlc3hrow(il) + pa%fdlcrol(il)*save3hr
-    pa%flg3hrow (il)=pa%flg3hrow (il) + pa%flgrol (il)*save3hr
-    pa%fss3hrow (il)=pa%fss3hrow (il) + fssfact    *save3hr
-    pa%fssc3hrow(il)=pa%fssc3hrow(il) + (max(csdf, zero))      * save3hr
-    pa%fsd3hrow (il)=pa%fsd3hrow (il) + (max(pa%fsdrol(il), zero))* save3hr
-    pa%fsg3hrow (il)=pa%fsg3hrow (il) + fsgfact    *save3hr
-    pa%fsgc3hrow(il)=pa%fsgc3hrow(il) + fsgcfact   *save3hr
+    if (phys_diag%extra_diag_3h) then
+      !
+      ! 3-hour output
+      !
+      pa%cldt3hrow(il)=pa%cldt3hrow(il) + pa%cldtrol(il)*save3hr
+      pa%fdl3hrow (il)=pa%fdl3hrow (il) + pa%fdlrol (il)*save3hr
+      pa%fdlc3hrow(il)=pa%fdlc3hrow(il) + pa%fdlcrol(il)*save3hr
+      pa%flg3hrow (il)=pa%flg3hrow (il) + pa%flgrol (il)*save3hr
+      pa%fss3hrow (il)=pa%fss3hrow (il) + fssfact    *save3hr
+      pa%fssc3hrow(il)=pa%fssc3hrow(il) + (max(csdf, zero))      * save3hr
+      pa%fsd3hrow (il)=pa%fsd3hrow (il) + (max(pa%fsdrol(il), zero))* save3hr
+      pa%fsg3hrow (il)=pa%fsg3hrow (il) + fsgfact    *save3hr
+      pa%fsgc3hrow(il)=pa%fsgc3hrow(il) + fsgcfact   *save3hr
 
-    pa%olr3hrow(il)  = pa%olr3hrow (il)  + pa%olrrol(il)*save3hr
-    pa%fsr3hrow(il)  = pa%fsr3hrow (il) &
-                        + (max(pa%fsrrol (il), zero))*save3hr
-    pa%olrc3hrow(il) = pa%olrc3hrow (il) + pa%olrcrol(il) * save3hr
-    pa%fsrc3hrow(il) = pa%fsrc3hrow(il) &
-                        + (max(pa%fsrcrol(il), zero))*save3hr
-    pa%fso3hrow(il)  = pa%fso3hrow(il) + (max(pa%fsorol(il), zero)) * save3hr
-    pa%clwt3hrow(il) = pa%clwt3hrow(il) + pa%clwtrol(il) * save3hr
-    pa%cict3hrow(il) = pa%cict3hrow(il) + pa%cictrol(il) * save3hr
+      pa%olr3hrow(il)  = pa%olr3hrow (il)  + pa%olrrol(il)*save3hr
+      pa%fsr3hrow(il)  = pa%fsr3hrow (il) &
+                           + (max(pa%fsrrol (il), zero))*save3hr
+      pa%olrc3hrow(il) = pa%olrc3hrow (il) + pa%olrcrol(il) * save3hr
+      pa%fsrc3hrow(il) = pa%fsrc3hrow(il) &
+                           + (max(pa%fsrcrol(il), zero))*save3hr
+      pa%fso3hrow(il)  = pa%fso3hrow(il) + (max(pa%fsorol(il), zero)) * save3hr
+      pa%clwt3hrow(il) = pa%clwt3hrow(il) + pa%clwtrol(il) * save3hr
+      pa%cict3hrow(il) = pa%cict3hrow(il) + pa%cictrol(il) * save3hr
+    end if
+    if (phys_diag%extra_diag_6h) then
+      !
+      ! 6-hour output
+      !
+      pa%fss6hrow (il)=pa%fss6hrow (il) + fssfact       *save6hr
+      pa%fdl6hrow (il)=pa%fdl6hrow (il) + pa%fdlrol (il)*save6hr
+    end if
+    if (phys_diag%extra_diag_1h) then
+      !
+      ! 1-hour output
+      !  
+         pa%flg1hrow (il)=pa%flg1hrow (il) + pa%flgrol (il)*save1hr
+         pa%fss1hrow (il)=pa%fss1hrow (il) + fssfact *save1hr
+         pa%fsg1hrow (il)=pa%fsg1hrow (il) + fsgfact *save1hr
+         pa%fsd1hrow (il)=pa%fsd1hrow (il) + (max(pa%fsdrol(il), zero))* save1hr
+    end if
 
     pa%fssrol (il)    = fssfact
     pa%fsscrol(il)    = max(csdf, zero)
@@ -1182,7 +1208,7 @@
   end if
 
   if (phys_options%explvol) then
-     if (ivtau == 2) then
+     if ((ivtau == 2) .OR. (ivtau == 3)) then
         do il = il1, il2
            pa%w055_vtau_sa_row(il) = pa%w055_vtau_sa_row(il) + &
                                      pa%w055_vtau_sa_rol(il) * saverad
@@ -1286,16 +1312,14 @@
     end do
   end do ! loop 350
 
-  if (phys_diag%tprhsc .or. phys_diag%radforce) then
-     do jk = 1,ilev
-        do il = il1,il2
-           pa%ttpsrow(il,jk) = pa%ttpsrow(il,jk) + pa%hrsrow(il,jk) * saverad
-           pa%ttplrow(il,jk) = pa%ttplrow(il,jk) + pa%hrlrow(il,jk) * saverad
-           pa%ttscrow(il,jk) = pa%ttscrow(il,jk) + pa%hrscrow(il,jk) * saverad
-           pa%ttlcrow(il,jk) = pa%ttlcrow(il,jk) + pa%hrlcrow(il,jk) * saverad
-        end do
-     end do ! loop 350
-  end if
+  do jk = 1,ilev
+     do il = il1,il2
+        pa%ttpsrow(il,jk) = pa%ttpsrow(il,jk) + pa%hrsrow(il,jk) * saverad
+        pa%ttplrow(il,jk) = pa%ttplrow(il,jk) + pa%hrlrow(il,jk) * saverad
+        pa%ttscrow(il,jk) = pa%ttscrow(il,jk) + pa%hrscrow(il,jk) * saverad
+        pa%ttlcrow(il,jk) = pa%ttlcrow(il,jk) + pa%hrlcrow(il,jk) * saverad
+     end do
+  end do ! loop 350
 
   if (phys_diag%radforce) then
 !

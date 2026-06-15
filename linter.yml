@@ -47,3 +47,4 @@ rules:
     level: error   
     exceptions:
         - ./glue/comrow12.h
+        - ./spectral_canesm/lsmod/saveacc6.F90

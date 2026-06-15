@@ -63,8 +63,13 @@ module rad_force2
      max_sam = 600
   end if
 
-  ! Enable the option to save radiative flux profiles
-  phys_diag%rad_flux_profs = .true.
+  ! Enable the option to save radiative flux profiles only if we are performing
+  ! radiative forcing calculations.  Otherwise respect the setting in configuration.
+  ! There might be times we want the radiative forcing but not the profiles.
+  
+  if (phys_diag%radforce) then
+     phys_diag%rad_flux_profs = .true.
+  end if
 
   return
   end subroutine init_radforce_scenario

@@ -40,7 +40,7 @@ subroutine radflab(lr,levrf,ptoit,lh,ilev)
       lr(l) = lhtop
     else if (l == levrf) then
       !--- surface values are stored in last level.
-      lr(l) = 1111
+      lr(l) = 1000
     else
       !--- model levels are stored in between.
       lr(l) = lh(l - 1)

@@ -166,7 +166,7 @@
 
   subroutine read_phys_namelists(mynode)
    use agcm_config_mod,   only : agcm_options
-   use agcm_types_mod,    only : phys_options
+   use agcm_types_mod,    only : phys_options, phys_diag
    use tracers_defs_mod,  only : tracers_nml_input
    use tileinfo_mod,      only : sfc_tileinfo
    use intervals,         only : intervals_nml_input
@@ -213,6 +213,12 @@
   !     * read/intiialize the site information if necessary
   !
    call init_cf_sites(mynode, agcm_options%cf_sites)
+
+  !  Read COSP namelist settings
+   if (phys_diag%switch_cosp_diag) then
+      rewind(canam_settings_iu)
+      call read_cosp_namelist(mynode, canam_settings_iu)
+   end if
 
    return
   end subroutine read_phys_namelists

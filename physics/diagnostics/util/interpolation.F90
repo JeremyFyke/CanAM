@@ -11,6 +11,14 @@ module interpolation
 
 contains 
 
+    pure function lerp(a, b, t) result(interpolated)
+    ! Computes the linear interpolation between a and b, if the parameter t is inside [​0​, 1) (the linear extrapolation otherwise), 
+    ! i.e. the result of a+t(b−a).
+        real, intent(in) :: a, b, t
+        real :: interpolated
+        interpolated = (1 - t) * a + t * b  ! better stability than a + t*(b-a) when t~=1
+    end function lerp
+
     subroutine pw_linear_inter_1d(n_in, z_in, x_in, n_out, z_out, x_out)
 !
 !         * piecewise linearly interpolate a state variable from one set 

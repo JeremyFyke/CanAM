@@ -244,7 +244,9 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg, &
                              ap_rkhmin, &
                              ap_rkqmin, &
                              ap_xlmin, &
-                             ap_almc_min
+                             ap_almc_min, &
+                             ap_vrtdf_almc_min_land, &
+                             ap_vrtdf_almc_min_ocean
   use tracers_info_mod, only: modl_tracers, iiwc, ilwc
 
   implicit none
@@ -899,7 +901,7 @@ subroutine vrtdf22(tio,    qio,     uio,     vio,    xio, utg, vtg, &
           xinglh = 10. + (ximint - 10.) * fac
           xinglm = 10. + (ximint - 10.) * fac
           if (switch_pla) then
-            almcx(i,l) = flnd(i) * 600. + (1. - flnd(i)) * 100.
+            almcx(i,l) = flnd(i) * ap_vrtdf_almc_min_land + (1. - flnd(i)) * ap_vrtdf_almc_min_ocean
             almcx(i,l) = min(almcx(i,l) * fac,vkc * (z(i,l) - zf(i,lpbl)))
           else
             almcx(i,l)=min(ap_almc_min*fac,vkc*(z(i,l) - zf(i,lpbl)))

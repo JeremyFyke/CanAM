@@ -156,6 +156,7 @@ subroutine xtemiss10(xemis, xrow, ilg, il1, il2, ilev, ntrac, ztmst, th, &
   use phys_consts, only : grav, rgas
   use duparm1
   use tracers_info_mod, only: iso2, idms, issa, issc, idua, iduc
+  use phys_parm_defs, only : ap_dust_cuscale
 
   implicit none
   integer, intent(in) :: il1
@@ -224,7 +225,6 @@ subroutine xtemiss10(xemis, xrow, ilg, il1, il2, ilev, ntrac, ztmst, th, &
   real :: assa
   real :: assc
   real :: atune
-  real :: cuscale
   real :: dztr
   real :: edmslnd
   real :: fact
@@ -275,10 +275,6 @@ subroutine xtemiss10(xemis, xrow, ilg, il1, il2, ilev, ntrac, ztmst, th, &
   real, parameter :: one = 1.
   !
   ! --------------------------------------------------------------
-  !     * tuning parameter for bulk dust
-  !     * (scale factor for wind stress threshold).
-  !
-  cuscale = 1.6
   !
   !     * 1.   surface emission.
   !            ------- --------
@@ -324,9 +320,9 @@ subroutine xtemiss10(xemis, xrow, ilg, il1, il2, ilev, ntrac, ztmst, th, &
     end do ! loop 10
     !
     if (switch_new_duinit) then
-      call duinit1(uth,srel,srelv,su_srelv) ! updated version of PAM/dust/duinit.F90 (Oct 2019, PAM commit 78460308)
+      call duinit1(uth,srel,srelv,su_srelv,ap_dust_cuscale) ! updated version of PAM/dust/duinit.F90 (Oct 2019, PAM commit 78460308)
     else
-      call duinit0(uth,srel,srelv,su_srelv,cuscale) ! older version of PAM/dust/duinit.F90
+      call duinit0(uth,srel,srelv,su_srelv,ap_dust_cuscale) ! older version of PAM/dust/duinit.F90
     endif
     !
     call dustemi3 &
@@ -337,7 +333,7 @@ subroutine xtemiss10(xemis, xrow, ilg, il1, il2, ilev, ntrac, ztmst, th, &
      esdrow,xemis,idua,iduc,lsvdust, &
      uth,srel,srelv,su_srelv,fallrow,fa10row,fa2row,fa1row, &
      duwdrow,dustrow,duthrow,usmkrow, &
-     ilg,il1,il2,ilev,ntrac,ztmst,cuscale)
+     ilg,il1,il2,ilev,ntrac,ztmst,ap_dust_cuscale)
   end if
   !
   !     * calculate dms emissions following liss+merlivat

@@ -47,9 +47,12 @@ real :: ap_rkhmin
 real :: ap_rkqmin
 real :: ap_xlmin
 real :: ap_almc_min
+real :: ap_vrtdf_almc_min_land
+real :: ap_vrtdf_almc_min_ocean
 real :: ap_csigma
 real :: ap_scale_cvsg
 real :: ap_drngat
+real :: ap_dust_cuscale
 
 ! Gravity wave drag 
 real :: ap_gwd_fcrit      ! critical inverse Froude number (gwdfl17) \f$[unitless]\f$                                 
@@ -87,13 +90,16 @@ namelist /adjustable_parm/ ap_uicefac,     &
                            ap_rkqmin,      &
                            ap_xlmin,       &
                            ap_almc_min,    &
+                           ap_vrtdf_almc_min_land,  &
+                           ap_vrtdf_almc_min_ocean, &
                            ap_csigma,      &
                            ap_scale_cvsg,  &
                            ap_drngat,      & 
                            ap_gwd_fcrit,   &                            
                            ap_gwd_gphil,   &
                            ap_gwd_cdblk2d, & 
-                           ap_gwd_cdblk3d
+                           ap_gwd_cdblk3d, &
+                           ap_dust_cuscale
 
 
 namelist /phys_debug/ print_phys_checksums

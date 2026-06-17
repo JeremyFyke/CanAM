@@ -4,20 +4,13 @@
 !!
 !! @author Carsten Abraham
 !
-
-
 module diag_ver_int_transport
     implicit none 
     private 
 
     public :: vert_int_transports_diag
 
-
-
-
     contains 
-
-
     
     subroutine vert_int_transports_diag(pa,pd,z_thermo,temp,u,v,q,dpog,ilg,il1,il2,ilev,saverad)
         ! Routine to calculate the vertical integrals of energy transport 

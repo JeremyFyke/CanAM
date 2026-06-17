@@ -7,13 +7,12 @@
 module interpolation
     implicit none
 
-
-
 contains 
 
     pure function lerp(a, b, t) result(interpolated)
     ! Computes the linear interpolation between a and b, if the parameter t is inside [​0​, 1) (the linear extrapolation otherwise),
     ! i.e. the result of a+t(b−a).
+        implicit none
         real, intent(in) :: a, b, t
         real :: interpolated
         interpolated = (1 - t) * a + t * b  ! better stability than a + t*(b-a) when t~=1

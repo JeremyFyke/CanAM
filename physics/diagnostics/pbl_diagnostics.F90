@@ -6,7 +6,6 @@
 
 module pbl_diag_mod
 
-
     implicit none
 
     public :: pbl_diag

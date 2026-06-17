@@ -1,11 +1,9 @@
 !> \file surface_index
 !> This module contanins calcualtions for different surface humand indices 
 !> such as heat index or wind-chill
-
 !!
 !! @author Carsten Abraham
 !
-
 module surface_index
   
   use unit_conversions, only: Kelvin_to_Fahrenheit, &  ! Conversion function for Kelvin to Fahrenheit
@@ -24,9 +22,7 @@ module surface_index
   ! special NaN values which can interfere with calcualtions if used incorrectly 
   public :: surface_index_diag
 
-
 contains
-
 
   subroutine surface_index_diag(pa,surface_pressure,ilg,il1,il2,saverad)
     !> Wrapper subroutine to modify daily mins and maxs of 
@@ -106,6 +102,7 @@ contains
   !> @param RH Relative humidity in percent (%)
   !> @return Heat index 
   pure elemental function NOAA_heat_index_2m(Tk, RH) result(T_hi_f)
+    implicit none
     real, intent(in) :: Tk       ! Temperature in Kelvin
     real, intent(in) :: RH       ! Relative humidity (%)
     real :: T_f                  ! Temperature in Fahrenheit
@@ -145,6 +142,7 @@ contains
   !> @param P Surface pressure in Pa
   !> @return WBGT in degrees Celsius
   pure elemental function wet_bulb_globe_temp_2m(Tk, huss, surface_pressure) result(wbgt)
+    implicit none
     real, intent(in) :: Tk               ! Temperature in Kelvin
     real, intent(in) :: huss             ! Specific humidity (kg/kg)
     real, intent(in) :: surface_pressure ! Surface pressure in Pa
@@ -169,6 +167,7 @@ contains
   ! Humidex as calculated within ECCC (checked: 2026-03-30)
   !===========================
   pure elemental function humidex_index(Tair_K, Tdew_K) result(H)
+    implicit none
     real, intent(in) :: Tair_K    ! Air temperature in Kelvin
     real, intent(in) :: Tdew_K    ! Dewpoint temperature in Kelvin
     real :: H                     ! Humidex in Celsius
@@ -195,6 +194,7 @@ contains
   ! Wind Chill as calculated within ECCC (checked: 2026-03-30)
   !===========================
   pure elemental function wind_chill_index(Tair_K, V10m_mps) result(W)
+    implicit none
     real, intent(in) :: Tair_K     ! Air temperature in Kelvin
     real, intent(in) :: V10m_mps   ! Wind speed at 10 m in m/s
     real :: W                      ! Wind Chill in Celsius
@@ -225,9 +225,4 @@ contains
     end if
   end function wind_chill_index
 
-
 end module surface_index
-
-
-    
-        

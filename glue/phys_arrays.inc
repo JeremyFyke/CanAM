@@ -1898,10 +1898,6 @@ IF_BLOCK_END
 !
 IF_BLOCK(diag_options%switch_pbl_diag)
  IF_BLOCK(diag_options%switch_pbl_state_heights)
-  MKARR2DN(upblrow,          upblpak,              ILG,IZPBLM            , UBLH, Hourly accumulated magnitude of westerly wind compnent at heights above ground  [m/s]  ,  p, 0, 0, )
-  MKARR2DN(vpblrow,          vpblpak,              ILG,IZPBLM            , VBLH, Hourly accumulated magnitude of notherly wind compnent at heights above ground  [m/s]  ,  p, 0, 0, )
-  MKARR2DN(tpblrow,          tpblpak,              ILG,IZPBLT            , TBLH, Hourly accumulated air temperature at heights above ground [K]                         ,  p, 0, 0, )
-  MKARR2DN(qpblrow,          qpblpak,              ILG,IZPBLT            , QBLH, Hourly accumulated specific humidity at heights above ground [kg/kg]                   ,  p, 0, 0, )
   MKARR2DN(upblrol,          upblpal,              ILG,IZPBLM            , UBLI, Instantaneous magnitude of westerly wind compnent at heights above ground  [m/s]       ,  p, 0, 0, )
   MKARR2DN(vpblrol,          vpblpal,              ILG,IZPBLM            , VBLI, Instantaneous magnitude of notherly wind compnent at heights above ground  [m/s]       ,  p, 0, 0, )
   MKARR2DN(tpblrol,          tpblpal,              ILG,IZPBLT            , TBLI, Instantaneous air temperature at heights above ground [K]                              ,  p, 0, 0, )

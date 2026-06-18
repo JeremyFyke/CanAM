@@ -17339,7 +17339,6 @@
      +                           LLIDAR,     ! LIDAR VERTICAL GRID
      +                           LRADAR,     ! RADAR VERTICAL GRID
      +                           LLIDARTEMP, ! LIDAR CLOUD PHASE TEMPERATURE BINS
-     +                           ISEEDROW,   ! Random number seed
      +                           IL1,        ! SIZES, CUTOFFS AND FLAGS
      +                           IL2,
      +                           ILG,
@@ -17405,9 +17404,6 @@
      + LAT_IN,
      + LON_IN,
      + Z_SFC
-
-      integer, dimension(ilg, 4), intent(in) ::
-     + iseedrow
 
       INTEGER, DIMENSION(ILG), INTENT(IN) ::
      + ICERES

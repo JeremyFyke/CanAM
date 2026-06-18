@@ -13,8 +13,7 @@
  subroutine condensation(pa, throw, qrow, xrow, pressg, tfrow, hrow, zclf,             &
                          qlwc, qiwc, qc, rhc, dshj, shj, shtj, dpog, snow, rainls,     &
                          qcwvar, zfevap, zmratep, zfsnow, zmlwc, zfrain, zfsubl, zcdn, &
-                         clrfr, clrfs, rmixrol, smixrol, rrefrol, srefrol, qtn, hmn,   &
-                         il1, il2, lev, dtadv, saverad)
+                         clrfr, clrfs, qtn, hmn, il1, il2, lev, dtadv, saverad)
   use agcm_types_mod, only : phys_arrays_type
   use agcm_types_mod, only : phys_options
   use agcm_types_mod, only : phys_diag
@@ -51,10 +50,6 @@
   real, intent(out)  , dimension(ilg,ilev)       :: zfsnow !<
   real, intent(out)  , dimension(ilg,ilev)       :: zmlwc !<
   real, intent(out)  , dimension(ilg,ilev)       :: zmratep !<
-  real, intent(out)  , dimension(ilg,ilev)       :: rmixrol !<
-  real, intent(out)  , dimension(ilg,ilev)       :: smixrol !<
-  real, intent(out)  , dimension(ilg,ilev)       :: rrefrol !<
-  real, intent(out)  , dimension(ilg,ilev)       :: srefrol !<
   real, intent(out)  , dimension(ilg,ilev)       :: qtn !<
   real, intent(out)  , dimension(ilg,ilev)       :: hmn !<
   !
@@ -93,6 +88,11 @@
   !
   real,   dimension(ilg,ilev)         :: xlmrox !<
 !
+  real,   dimension(ilg,ilev)         :: rmixrox !<
+  real,   dimension(ilg,ilev)         :: smixrox !<
+  real,   dimension(ilg,ilev)         :: rrefrox !<
+  real,   dimension(ilg,ilev)         :: srefrox !<
+
   integer :: il
   integer :: jk
   integer :: nt
@@ -113,18 +113,6 @@
       qprow(il1:il2, 1:ilev) =  qrow(il1:il2, 1:ilev)
   end if
 !
-  if (phys_diag%switch_cosp_diag) then
-! zero work arrays
-      do jk=1,ilev
-         do il=il1,il2
-            rmixrol(il,jk) = 0.0
-            smixrol(il,jk) = 0.0
-            rrefrol(il,jk) = 0.0
-            srefrol(il,jk) = 0.0
-         end do ! il
-      end do  ! l
-  end if
-
 ! TKE scheme's mixing length (aggregated across surface tiles)
   if (phys_options%use_tke) then
      xlmrox = 0.0
@@ -161,7 +149,7 @@
               qc, rhc, clrfs, zfsubl, qcwvar,                      &
               xlmrox, pa%almcrow, pa%almxrow,                      &
               dtadv, ntrac, ilg, il1, il2, ilev, klev, lev,        &
-              rmixrol, smixrol, rrefrol, srefrol,                  &
+              rmixrox, smixrox, rrefrox, srefrox,                  &
               aggrox, autrox, cndrox, deprox,                      &
               evprox, frhrox, frkrox, frsrox,                      &
               mltirox, mltsrox, raclrox, rainrox,                  &
@@ -243,6 +231,18 @@
       end if
     end do
   end do
+
+  if (phys_diag%switch_cosp_diag) then
+      do jk=1,ilev
+         do il=il1,il2
+            pa%rmixrol(il,jk) = rmixrox(il,jk)
+            pa%smixrol(il,jk) = smixrox(il,jk)
+            pa%rrefrol(il,jk) = rrefrox(il,jk)
+            pa%srefrol(il,jk) = srefrox(il,jk)
+         end do ! il
+      end do  ! l
+  end if
+
   !
   !     * zero out liquid/ice and cloud amount in upper stratosphere.
   !

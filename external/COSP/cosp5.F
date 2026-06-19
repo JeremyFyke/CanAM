@@ -17343,6 +17343,7 @@
      +                           IL2,
      +                           ILG,
      +                           LAY,
+     +                           LAYP,
      +                           LEV,
      +                           NXLOC,
      +                           NXLOC_COSP,
@@ -17371,6 +17372,19 @@
       IMPLICIT NONE
 
 ! Input variables
+      INTEGER, INTENT(IN) ::
+     + IL1,
+     + IL2,
+     + ILG,
+     + LAY,
+     + LAYP,
+     + LEV,
+     + NXLOC,
+     + NXLOC_COSP,
+     + JLAT,
+     + NSUBCOL,
+     + Iswath
+
       REAL, DIMENSION(ILG,LAY,NXLOC), INTENT(IN) ::
      + CLW_SUB_IN,
      + CIC_SUB_IN,
@@ -17380,11 +17394,13 @@
       REAL, DIMENSION(ILG,LEV), INTENT(IN) ::
      + TINT_IN
 
-      REAL, DIMENSION(ILG,LAY), INTENT(IN) ::
+      REAL, DIMENSION(ILG,LAYP), INTENT(IN) ::
      + RMIX_IN,
      + SMIX_IN,
      + RREF_IN,
-     + SREF_IN,
+     + SREF_IN
+
+      REAL, DIMENSION(ILG,LAY), INTENT(IN) ::
      + QV_IN,
      + RH_IN,
      + TEMP_IN,
@@ -17407,18 +17423,6 @@
 
       INTEGER, DIMENSION(ILG), INTENT(IN) ::
      + ICERES
-
-      INTEGER, INTENT(IN) ::
-     + IL1,
-     + IL2,
-     + ILG,
-     + LAY,
-     + LEV,
-     + NXLOC,
-     + NXLOC_COSP,
-     + JLAT,
-     + NSUBCOL,
-     + Iswath
 
       REAL, INTENT(IN) ::
      + CLDWATMIN,
@@ -17675,6 +17679,7 @@
      +                           IL2,
      +                           ILG,
      +                           LAY,
+     +                           LAYP,
      +                           LEV,
      +                           NXLOC_COSP,
      +                           NSUBCOL,
@@ -18725,6 +18730,7 @@
      +                           IL2,
      +                           ILG,
      +                           LAY,
+     +                           LAYP,
      +                           LEV,
      +                           NXLOC,
      +                           NSUBCOL,
@@ -18753,6 +18759,16 @@
       type(cosp_subgrid),intent(inout) :: sgx ! Subgrid outputs
 
 ! Input variables
+      INTEGER, INTENT(IN) ::
+     + IL1,
+     + IL2,
+     + ILG,
+     + LAY,
+     + LAYP,
+     + LEV,
+     + NXLOC,
+     + NSUBCOL
+
       REAL, DIMENSION(ILG,LAY,NXLOC), INTENT(IN) ::
      + CLW_SUB,
      + CIC_SUB,
@@ -18762,11 +18778,13 @@
       REAL, DIMENSION(ILG,LEV), INTENT(IN) ::
      + TINT_IN
 
-      REAL, DIMENSION(ILG,LAY), INTENT(IN) ::
+      REAL, DIMENSION(ILG,LAYP), INTENT(IN) ::
      + RMIX_IN,
      + SMIX_IN,
      + RREF_IN,
-     + SREF_IN,
+     + SREF_IN
+
+      REAL, DIMENSION(ILG,LAY), INTENT(IN) ::
      + QV_IN,
      + RH_IN,
      + TEMP_IN,
@@ -18786,15 +18804,6 @@
      + LAT_IN,
      + LON_IN,
      + Z_SFC
-
-      INTEGER, INTENT(IN) ::
-     + IL1,
-     + IL2,
-     + ILG,
-     + LAY,
-     + LEV,
-     + NXLOC,
-     + NSUBCOL
 
       REAL, INTENT(IN) ::
      + CLDWATMIN,

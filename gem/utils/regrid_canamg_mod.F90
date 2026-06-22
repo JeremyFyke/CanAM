@@ -34,7 +34,8 @@
   integer :: exp_offset_hrs
   real :: offset_steps
 
-  ! Target global uniform Gaussian grid (for Yin-Yan grid)
+  ! Target global uniform Gaussian* grid (for Yin-Yan grid)
+  ! *Are the target latitudes really Gaussian? Thought they were regular.
   integer :: ni_g = 360, nj_g = 180
   real, dimension(:,:), allocatable :: grid_mask_corr_r4
 
@@ -56,8 +57,10 @@
   type(ESMF_routeHandle) :: erh_yin_to_gu, erh_yan_to_gu
   integer, dimension(2) :: grid_out_shape
 
-  ! Arrays to hold the ccc-formatted vertical pressure coordinate (with 99 levelling information
-  ! and exponent truncation in leading negative numbers)
+  ! Arrays to hold the ccc-formatted vertical pressure coordinate (with 99 
+  ! levelling information and exponent truncation in leading negative numbers)
+  ! -> is the "99" (or negative) levelling info stored anywhere else than on the
+  !    relevant imsi config files? is it accessed by this routine; if so, how?
   integer, dimension(:), allocatable :: ccc_therm_lev, ccc_mom_lev
 
   integer, parameter :: pres_nlevs = 26
@@ -544,7 +547,7 @@
     integer,          intent(in)    :: fdin
     integer,          intent(in)    :: irank
     integer,          intent(out)   :: offset_hours
-    character(len=6), intent(inout) :: regrid_type
+    character(len=6), intent(inout) :: regrid_type  ! comes in as default "ESMF"
     character(len=10), intent(in)   :: runStart_S
     character(len=10), intent(in)   :: exp_start_date
 !
@@ -568,13 +571,13 @@
     integer, external :: fstinf, fstlir, fstprm, fstluk, newdate
     integer, external :: ezqkdef, ezget_nsubgrids, ezget_subgridids, gdll, gdllfxy
 !
-    ! Model Staggerred 3D Vertical level attributes
+    ! Model Staggered 3D Vertical level attributes
     err = vgd_new(vgd, unit=fdin, format='fst')
     if (err /= VGD_OK) then
        print*, 'regrid_canamg error: cannot access the coordinate descriptor'
        stop
     end if
-    ! Read in hybrid vertical levels for momentum
+    ! Read in hybrid vertical levels for momentum, thermodynamics, and others
     if (vgd_get(vgd, 'VCDM - vertical coordinate (m)', hybm) /= VGD_OK) err = -1
     if (vgd_get(vgd, 'VCDT - vertical coordinate (t)', hybt) /= VGD_OK) err = -1
     if (vgd_get(vgd, 'CA_M - vertical A coefficient (m)', coeff_a_m) /= VGD_OK) err = -1
@@ -719,7 +722,7 @@
 
   npts = nip * njpo2
   do nw = 1, num_wind_flds, 2
-     ! First check if thiss wind field is available in the list of output variables
+     ! First check if this wind field is available in the list of output variables
      if (wncid(nw) < 1 .or. wncid(nw+1) < 1) cycle
 
      var1 = wind_flds(nw)
@@ -744,7 +747,7 @@
            ier = gdlluvfuv(gridids(1), zwndrot, mwndrot, zwnd, mwnd, lat1, lon1, npts)
            field1(1:nip, 1:njpo2, ik) = zwndrot(1:nip, 1:njpo2)
            field2(1:nip, 1:njpo2, ik) = mwndrot(1:nip, 1:njpo2)
-           ! Second sub (Yan) grid
+           ! Second sub (Yang) grid
            zwnd(1:nip, 1:njpo2) = field1(1:nip, (njpo2+1):njp, ik)
            mwnd(1:nip, 1:njpo2) = field2(1:nip, (njpo2+1):njp, ik)
            ier = gdlluvfuv(gridids(2), zwndrot, mwndrot, zwnd, mwnd, lat2, lon2, npts)
@@ -1126,9 +1129,17 @@
       ip1_kind = 2
       do k = 1, F_nkeys
          call convip_plus(F_ip1s(k), zp1, ip1_kind, -1, dummy_S, .false.)
-         new_indx = findloc(pLevs, value=zp1, dim=1)
-         F_ip1_ind(k) = new_indx
-         F_clevs(new_indx) = pLevs(new_indx)
+
+         if (F_nlevs == pres_nlevs) then     ! default CanAM6 pressure levels
+           new_indx = findloc(pLevs, value=zp1, dim=1)
+           F_ip1_ind(k) = new_indx
+           F_clevs(new_indx) = pLevs(new_indx)
+
+         elseif (F_nlevs == cmam_plevs) then  ! pressure levels for CMAM
+           new_indx = findloc(CMAMplevs, value=zp1, dim=1)
+           F_ip1_ind(k) = new_indx
+           F_clevs(new_indx) = CMAMplevs(new_indx)
+         endif
       end do
 
    else
@@ -1530,6 +1541,7 @@
         else if (hyb_levels(kk) < 0.1 .and. hyb_levels(kk) >= 0.01) then
  !          new_levels(kk) = 99000 + nint(hyb_levels(kk) * 1.0e4) !99-level encoding
            new_levels(kk) = nint(hyb_levels(kk) * 1.0e3)
+
         else if (hyb_levels(kk) < 0.01 .and. hyb_levels(kk) >= 0.001) then
            new_levels(kk) = 0 - nint(hyb_levels(kk) * 1.0e5)
         else if (hyb_levels(kk) < 0.001 .and. hyb_levels(kk) >= 0.0001) then

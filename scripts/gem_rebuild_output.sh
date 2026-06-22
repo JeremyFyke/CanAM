@@ -5,7 +5,7 @@
 #   Assumes:
 #       - dates don't cross year boundaries (we should remove this assumption later)
 set -e
-script_name="gem-rebuild-output.sh"
+script_name="gem_rebuild_output.sh"
 is_defined $runid                     || { >&2 echo "$script_name: runid must be defined!"; exit 1;}
 is_defined $nprocs_rebuild_agcm_tiles || { >&2 echo "$script_name: nprocs_rebuild_agcm_tiles must be defined!"; exit 1;}
 is_defined $POSTPROC_CHUNK_SIZE         || { >&2 echo "$script_name: POSTPROC_CHUNK_SIZE must be defined!"; exit 1;}

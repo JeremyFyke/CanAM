@@ -86,9 +86,9 @@
   real, intent(in)   , dimension(ilg)        :: zsnm !<
   real, intent(in)   , dimension(ilg)        :: smfrac !<
   real, intent(in)   , dimension(ilg)        :: shtj1   !< Eta-level for top of thermodynamic layer, plus eta-level for surface (base of lowest layer) \f$[unitless]\f$
-  real, intent(inout), dimension(ilg)      :: depbrol !<
-  real, intent(out)  , dimension(ilg,ilev) :: ogpp !<  secondary organic aerosol precursor gas chemical production or emission rate \f$[kg/kg/sec]\f$
-  real, intent(out)  , dimension(ilg,nbins) :: fluxdist !< size-resolved dust flux \f$[g/cm2/s]\f$
+  real, intent(inout), dimension(ilg)        :: depbrol !<
+  real, intent(out)  , dimension(ilg,ilev)   :: ogpp !<  secondary organic aerosol precursor gas chemical production or emission rate \f$[kg/kg/sec]\f$
+  real, intent(out)  , dimension(ilg,nbins)  :: fluxdist !< size-resolved dust flux \f$[g/cm2/s]\f$
 
   ! PAM emission arrays
   real, intent(out)  , dimension(ilg,ilev) :: dbcem1 !< Black carbon emission rate for open vegetation and biofuel burning \f$[kg/kg/sec]\f$
@@ -155,7 +155,7 @@
              8000.,  9000., 10000., 11000., 12000., 13000., 14000., &
             15000., 16000., 17000., 18000., 19000., 20000., 21000., &
             22000., 23000., 24000., 25000.]
-  real, dimension(levwf), parameter :: zwf = &
+  real, dimension(levwf) :: zwf = &
            [100., 500., 1000., 2000., 3000., 6000.]
 
   !
@@ -267,10 +267,13 @@
 ! 
   xemis(:,:,:)=0.
 !
+!  The intialization of bulk-specific emission fields has been
+!  moved to the bulk-specific emission module xttemi2. 
+!  However, we need to initialize the PAM emission fields here
+!  because they are used in several different routines.
+!
   if (phys_options%pla .and. phys_options%pam) then
-!
-!     * initializations of pam emission fields.
-!
+    ! initializations of pam emission fields.
      docem1(il1:il2,:) = 0.
      docem2(il1:il2,:) = 0.
      docem3(il1:il2,:) = 0.
@@ -285,18 +288,14 @@
      dsuem4(il1:il2,:) = 0.
      ogpp  (il1:il2,:) = 0.
   end if
-!
-!  The intialization of bulk- and PAM-specific emission fields 
-!  have been moved to the bulk- and PAM-specific emission modules
-!  xttemi2 and xttemip respectively
-!
+!  
 ! zsoi is related to soil (used in drydep6)
   do il = il1, il2
     zsoi(il)=merge(1., 0., pa%pcprol(il) > 0.)
     zfor(il)=fcanrow(il,1)+fcanrow(il,2)
   end do
 !  
-! zfs is related to aviation (used in xttemi2, xttemip)
+! zfs is related to layer heights (used in xttemi2, xttemip)
   do jk = 1, ilev
      zfs(il1:il2, jk) = zf(il1:il2, jk) + pa%phisrow(il1:il2) / grav
   end do
@@ -385,6 +384,13 @@
 !
   if (phys_options%emists) then
     !
+    if (phys_options%cffeps_plume) then
+      ! initialize the PLM and PLHE fields to zero
+      pa%plherol(il1:il2) = 0.0
+      pa%plmrol(il1:il2)  = 0.0
+      pltop(il1:il2) = 0.0
+    end if
+    !
     if (phys_options%pla) then
       call xttemip(pa, xemis, pltop,               &
                    dbcem1, dbcem2, dbcem3, dbcem4, &
@@ -399,16 +405,15 @@
       docem2(il1:il2,:) = docem2(il1:il2,:) + ogpp(il1:il2,:)
 
     else
-
       call xttemi2(pa, xemis, pltop, pressg, throw, zf, zfs,      &
                    zair, zwf, levair, levwf, zh, ph, shj, fact3d, &
                    il1, il2, ilg, ilev, ntrac)
     end if
+    !
     ! save fire plume top output for diagnostics
     if (phys_options%cffeps_plume) then
        do il = il1, il2
           pa%plherol(il) = pltop(il)
-
           ! also save the clear-sky/daytime PLH for diagnostics
           if (pa%cszrol(il) > 0.001 .and. pa%cldtrol(il) < 0.5) then
             pa%plmrol(il) = pltop(il)
@@ -433,9 +438,8 @@
   endif
 !
 !     * diagnose total emissions
-!      The sectors used depend on switch_new_lltrans and whether
-!      biomass burning is prescribed or prognistic 
-!      (see xttemi{2/p} for details).
+!      The sectors used depend on whether biomass burning 
+!      is prescribed or prognistic (see xttemi{2/p} for details).
 !
   if (phys_diag%xtrachem .and. phys_options%emists) then
 

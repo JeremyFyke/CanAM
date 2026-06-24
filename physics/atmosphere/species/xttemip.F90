@@ -12,7 +12,7 @@ subroutine xttemip(pa, xemis, pltop,                  &
                    ztmst, throw, pressg, zh, ph, shj, fact3d, &
                    il1, il2, ilg, ilev, ntrac)
   !
-  use tracers_info_mod, only: ibco, ioco, iso2
+  use tracers_info_mod, only: iso2
   use agcm_types_mod,   only: phys_arrays_type, phys_options
   use sdemi,            only: sue1, sue2, sue3, sue4
 
@@ -28,7 +28,7 @@ subroutine xttemip(pa, xemis, pltop,                  &
   integer, intent(in) :: levwf    !< Number of vertical layers for wildfire emissions input data \f$[unitless]\f$
   !
   real, intent(in), dimension(levair) :: zair   !< Reference heights for aircraft emissions \f$[m]\f$
-  real, intent(in), dimension(levair) :: zwf    !< Reference heights for wildfire emissions \f$[m]\f$
+  real, intent(in), dimension(levwf)  :: zwf    !< Reference heights for wildfire emissions \f$[m]\f$
   real, intent(in) :: ztmst
   !
   type(phys_arrays_type), intent(inout) :: pa
@@ -158,8 +158,8 @@ subroutine xttemip(pa, xemis, pltop,                  &
   !              else: include CLASSIC surface fires now
   !          else: 
   !              lltrans sectors ABB + SAV
-  !                  ABB = anthro biomass/biofuel burning
-  !                  SAV = sava, peat, agri burning
+  !                  ABB = anthro biomass/biofuel burning incl agri waste
+  !                  SAV = sava and peat burning
   !
   !  combine sectors
   !
@@ -194,7 +194,7 @@ subroutine xttemip(pa, xemis, pltop,                  &
   !      Category 1, 3D
   !          if ctem_fire: 
   !              if cffeps_plume: inject all simulated fire emissions in this step
-  !             else: include CLASSIC 3D fires now
+  !             else: include CLASSIC 3D fires now, removing surface contribution
   !          else: 
   !              lltrans sector FIR
   !              FIR = boreal forest, temperate forest, deforestation burning
@@ -226,20 +226,20 @@ subroutine xttemip(pa, xemis, pltop,                  &
   ! hence the temporary use of x2demisf 
   if (phys_options%cffeps_plume) then
     x2demisf(:,:) = 0.
-    ! temporarily use ibco, ioco, iso2 to hold emis
-    x2demisf(il1:il2,ibco) = tmpemibc(il1:il2)
-    x2demisf(il1:il2,ioco) = tmpemioc(il1:il2)
-    x2demisf(il1:il2,iso2) = tmpemiso2(il1:il2)
+    ! temporarily use indices 1, 2, 3 to hold emis
+    x2demisf(il1:il2,1) = tmpemibc(il1:il2)
+    x2demisf(il1:il2,2) = tmpemioc(il1:il2)
+    x2demisf(il1:il2,3) = tmpemiso2(il1:il2)
     ! call plume height algorithm
     call plumeheight(x2demisf,pa%fienrow,pa%fabrow,throw,pressg, &
                      il1,il2,ilg,ilev,ntrac,zfire,pltop,zh,ph,shj)
     ! distribute emissions at heights calculated in plumeheight()
     do l = 1,ilev
       do il = il1,il2
-        dbcem1(il,l) = dbcem1(il,l) + zfire(il,l,ibco) * fact3d(il,l) / ztmst
-        docem1(il,l) = docem1(il,l) + zfire(il,l,ioco) * fact3d(il,l) / ztmst * oc2pom
-        dsuem1(il,l) = dsuem1(il,l) + zfire(il,l,iso2) * fact3d(il,l) / ztmst * psuef1 * wamsul/ws
-        xemis(il,l,iso2) = xemis(il,l,iso2) + zfire(il,l,iso2) * fact3d(il,l) / ztmst * (1.-psuef1)
+        dbcem1(il,l) = dbcem1(il,l) + zfire(il,l,1) * fact3d(il,l) / ztmst
+        docem1(il,l) = docem1(il,l) + zfire(il,l,2) * fact3d(il,l) / ztmst * oc2pom
+        dsuem1(il,l) = dsuem1(il,l) + zfire(il,l,3) * fact3d(il,l) / ztmst * psuef1 * wamsul/ws
+        xemis(il,l,iso2) = xemis(il,l,iso2) + zfire(il,l,3) * fact3d(il,l) / ztmst * (1.-psuef1)
       end do
     end do
   

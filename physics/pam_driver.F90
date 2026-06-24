@@ -260,7 +260,7 @@
   !**
   !
   zfsh(il1:il2) = 0.
-  leva = 22
+  leva = phys_options%pam_levels
   ilga = il2 - il1 + 1
   tmin(:) = modl_tracers(:) % tmin
   savepam = saverad * real(phys_options%pam_step_factor)

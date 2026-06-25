@@ -233,16 +233,15 @@
   end do
 
   if (phys_diag%switch_cosp_diag) then
-      do jk=1,ilev
-         do il=il1,il2
-            pa%rmixrol(il,jk) = rmixrox(il,jk)
-            pa%smixrol(il,jk) = smixrox(il,jk)
-            pa%rrefrol(il,jk) = rrefrox(il,jk)
-            pa%srefrol(il,jk) = srefrox(il,jk)
-         end do ! il
-      end do  ! l
+     do jk=1,ilev
+        do il=il1,il2
+           pa%rmixrol(il,jk) = rmixrox(il,jk)
+           pa%smixrol(il,jk) = smixrox(il,jk)
+           pa%rrefrol(il,jk) = rrefrox(il,jk)
+           pa%srefrol(il,jk) = srefrox(il,jk)
+        end do ! il
+     end do  ! l
   end if
-
   !
   !     * zero out liquid/ice and cloud amount in upper stratosphere.
   !

@@ -73,7 +73,7 @@
            CL4C,CL4M,CI1C,CI1M,CI2C,CI2M,CI3C,CI3M,CI4C,CI4M,CLCP,CLCM,
            CLPP,CLPM,CIPP,CIPM,CHMK,MDTC,MDWC,MDIC,MDHC,MDMC,MDLC,MDTT,
            MDWT,MDIT,MDGT,MDGW,MDGI,MDRE,MDRI,MDPT,MDWP,MDIP,MLN1,MLN2,MDLQ,
-           RELL,CLDL,CTLN,CLLN]                                 , grid, 1, levels, 1, steps, 2, accum)
+           LNC, CLIQ,RELL,CLDL,CTLN,CLLN]                       , grid, 1, levels, 1, steps, 2, accum)
 
  sortie_p([CVEG,CDEB,CHUM,CLAI,CFNP,CFNE,CFRV,CFGP,CFNB,CFFV,CFFD,
            CFLV,CFLD,CFLH,CBRN,CFRH,CFHT,CFLF,CFRD,CFRG,CFRM,CVGL,

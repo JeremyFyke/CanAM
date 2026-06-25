@@ -306,6 +306,7 @@
   integer :: mtop
   integer :: nrf
   integer :: icolumn_sw ! Starting subcolumn for solar calculations when using a common "pool" of subcolumns
+  logical :: cosp_sims_l
 
   real :: cpograv
   !
@@ -664,6 +665,9 @@
       savecosp = 1./real(israd)!/iscosp)
       iceres(il1:il2) = 1
       iswath          = 0
+      cosp_sims_l     = (phys_diag%Lisccp_sim .or. phys_diag%Llidar_sim .or. &
+                         phys_diag%Lmisr_sim .or. phys_diag%Lmodis_sim .or. &
+                         phys_diag%lradar_sim .or. phys_diag%Lceres_sim)
       if (lscosp) then
         ! Aggregated surface emissivity
         emisrox = 0
@@ -672,6 +676,7 @@
               emisrox(il) = emisrox(il) + pa%emisrot(il,jk) * pa%farerot(il,jk)
            end do
         end do
+        if (cosp_sims_l) &
         call cosp_sim_driver(clw_sub, & ! cloud liquid water  (subcolumn input)
                              cic_sub, & ! cloud ice water
                              rel_sub, & ! liquid particle sizes

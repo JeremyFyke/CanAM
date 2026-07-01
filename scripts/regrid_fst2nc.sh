@@ -37,8 +37,10 @@ start_yyyymmddhh=${start_yyyymmdd}${start_hh}
 
 nc_deflate=.false.
 if [[ -n ${with_nc_compress} ]] ; then
-  if (( with_nc_compress > 0 )) ; then
-     nc_deflate=.true.
+  if (( with_delhistFE==0 || with_dump_hist==1 )) && (( with_nc_compress > 0 )) ; then
+     if [[ " ${canesm_dump_hist_suffix_list_agcm}" =~ " nc" ]] ; then
+        nc_deflate=.true.
+     fi
   fi
 fi
 

@@ -10,10 +10,9 @@
  public :: radiation
 
  contains
- subroutine radiation(pa, xrow, unotnd, rhc, pressg, shtj, shj, shxkj, dshj, dz, tfrow, &
-                      hrow, qlwc, qiwc, qcwvar, rmixrol, smixrol, rrefrol, srefrol,     &
-                      zclf, zcdn, sclfrow, scdnrow, slwcrow, bcyload, dlonrow, qc,      &
-                      lclw, lcsw, lscosp, radj, kount, jlat, idimr, israd,              &
+ subroutine radiation(pa, xrow, unotnd, rhc, pressg, shtj, shj, shxkj, dshj, dz, tfrow,  &
+                      hrow, qlwc, qiwc, qcwvar, sclfrow, scdnrow, slwcrow,               &
+                      zclf, zcdn, bcyload, dlonrow, qc, radj, kount, jlat, idimr, israd, &
                       saverad, savebeg, save6hr, save3hr, save1hr, il1, il2, lev)
 
   use times_mod,        only : delt
@@ -27,6 +26,7 @@
   use agcm_types_mod,   only : phys_options
   use agcm_types_mod,   only : phys_diag
   use sdet_mod,         only : rrsq
+  use intervals,        only : lcsw, lclw, lscosp
   use mamrad_sizes
   use rad_force2,       only : rf_scenario, rf_adj
   use cosp_defs,        only : iscosp, lev_cosp_max, temp_cosp_max
@@ -46,11 +46,6 @@
   integer, intent(in) :: jlat
   integer, intent(in) :: kount  !< Current model timestep \f$[unitless]\f$
   integer, intent(in) :: lev  !< Number of vertical layers \f$[unitless]\f$
-  logical, intent(in) :: lcsw   !< Switch to do solar radiative transfer
-                                !! (.true.= use, .false. = don't use) \f$[unitless]\f$
-  logical, intent(in) :: lclw   !< Switch to do thermal radiative transfer
-                                !! (.true.= use, .false. = don't use) \f$[unitless]\f$
-  logical, intent(in) :: lscosp   !< Switch to use COSP (.true.= use, .false. = don't use) \f$[unitless]\f$
   real,    intent(in) :: save6hr !< Reciprocal of timestep interval to save 6-hour output \f$[unitless]\f$
   real,    intent(in) :: save3hr !< Reciprocal of timestep interval to save 3-hour output \f$[unitless]\f$
   real,    intent(in) :: save1hr !< Reciprocal of timestep interval to save 1-hour output \f$[unitless]\f$
@@ -86,11 +81,6 @@
   real,    intent(in), dimension(ilg,ilev)         :: scdnrow !< cloud droplet number concentration in 1/m3.
   real,    intent(in), dimension(ilg,ilev)         :: slwcrow !< grid-cell mean cloud water content in kg/kg
 
-  real,    intent(in), dimension(ilg,ilev)         :: rmixrol !< rain mixing ratios   (3d input)
-  real,    intent(in), dimension(ilg,ilev)         :: smixrol !< snow mixing ratios
-  real,    intent(in), dimension(ilg,ilev)         :: rrefrol !< mean rain particle size
-  real,    intent(in), dimension(ilg,ilev)         :: srefrol !< mean snow particle size
-
   real,    intent(in), dimension(ilg,ilev)         :: qcwvar !<
 
   real,    intent(in),   dimension(ilg)            :: radj   !< Latitude \f$[radians]\f$
@@ -108,10 +98,8 @@
   real,    dimension(ilg,ilev)       :: radeqvw !<
   real,    dimension(ilg,ilev)       :: radeqvi !<
   real,    dimension(ilg,ilev)       :: delp !<
-  real,    dimension(ilg,ilev)       :: cldrox !<
   real,    dimension(ilg,ilev)       :: clwrox !<
   real,    dimension(ilg,ilev)       :: cicrox !<
-  real,    dimension(ilg,ilev)       :: rhrox !<
   !
   !     * Aerosols optical properties.
   !
@@ -318,6 +306,7 @@
   integer :: mtop
   integer :: nrf
   integer :: icolumn_sw ! Starting subcolumn for solar calculations when using a common "pool" of subcolumns
+  logical :: cosp_sims_l
 
   real :: cpograv
   !
@@ -337,6 +326,12 @@
   integer, dimension(ilg) :: iceres !<
   real    :: savecosp
   !
+  ! lcsw   !< Switch to do solar radiative transfer
+                                !! (.true.= use, .false. = don't use) \f$[unitless]\f$
+  ! lclw   !< Switch to do thermal radiative transfer
+                                !! (.true.= use, .false. = don't use) \f$[unitless]\f$
+  ! lscosp !< Switch to use COSP (.true.= use, .false. = don't use) \f$[unitless]\f$
+
   if (phys_diag%aodpth) then
      isvaod = 1
   else
@@ -347,9 +342,9 @@
   !     * set clouds (done every icsw steps).
   !
   !      if (lcsw .or. lclw) then
-  call clouds18(ccld, cldrox, rhrox, clwrox, cicrox, &
-                wcdw, wcdi, radeqvw, radeqvi, cldcdd, eta, &
-                shj, dz, qlwc, qiwc, unotnd, hrow, zclf, zcdn, &
+  call clouds18(ccld, clwrox, cicrox, &
+                wcdw, wcdi, radeqvw, radeqvi, cldcdd, eta,  &
+                shj, dz, qlwc, qiwc, unotnd, zclf, zcdn,    &
                 sclfrow, scdnrow, slwcrow, pressg, bcyload, &
                 il1, il2, ilg, ilev, phys_options%pla)
   !
@@ -386,7 +381,7 @@
      call cld_gen_driver3(ncldy, clw_sub, cic_sub, & ! output
                           rlc_cf, rlc_cw, sigma_qcw, & ! input
                           ipph, ioverlap, & ! input
-                          cldrox, shj, clwrox, cicrox, &
+                          ccld, shj, clwrox, cicrox, &
                           unotnd, pressg, iseedrow, &
                           il1, il2, ilg, ilev, nxloc, mtop)
 
@@ -412,8 +407,8 @@
   end if
 
   ! Save instantaneous cloud fields back to the Physics array
-  pa%cldrow(il1:il2, 1:ilev) = cldrox(il1:il2, 1:ilev)
-  pa%rhrow(il1:il2, 1:ilev)  = rhrox(il1:il2, 1:ilev)
+  pa%cldrow(il1:il2, 1:ilev) = ccld(il1:il2, 1:ilev)
+  pa%rhrow(il1:il2, 1:ilev)  = hrow(il1:il2, 1:ilev)
   pa%clwrow(il1:il2, 1:ilev) = clwrox(il1:il2, 1:ilev)
   pa%cicrow(il1:il2, 1:ilev) = cicrox(il1:il2, 1:ilev)
   !
@@ -445,27 +440,23 @@
   !     * interpolate radiative ozone to model levels every radiation step.
   !
   if (lcsw .or. lclw) then
-    call ozon15(ozphs,oztop,pa%ozrow,pressg,shtj,shj, &
-                levoz,ilev,il1,il2,ilg,ioztyp)
+    call ozon15(ozphs, oztop, pa%ozrow, pressg, shtj, shj, &
+                levoz, ilev, il1, il2, ilg, ioztyp)
     !
-    if (phys_options%use_mcica .or. phys_diag%switch_cosp_diag) then
+    if (phys_options%use_mcica .and. phys_diag%switch_cosp_diag) then
 
-       if (phys_diag%xtrals) then
 ! compute the 3d cloud microphysical properties
-          call cloud_props_3d(pa%rliqrol, pa%ricerol, &
-                              pa%cliqrol, & ! output
-                              pa%cicerol,pa%rlncrol, &
-                              clw_sub, cic_sub, rel_sub, & ! input
-                              rei_sub, cldcdd, cldwatmin, ilg, il1, il2, ilev, klev, nxloc)
+       call cloud_props_3d(pa%rliqrol, pa%ricerol, pa%cliqrol, & ! output
+                           pa%cicerol, pa%rlncrol,             & ! output
+                           clw_sub, cic_sub, rel_sub, rei_sub, cldcdd, & ! input
+                           cldwatmin, ilg, il1, il2, ilev, klev, nxloc)  ! input
 
 ! compute the cloud top effective radius for liquid and ice clouds
 
-          call cloud_top_props(pa%reliqrol, pa%reicerol, &
-                               pa%cldliqrol, & ! output
-                               pa%cldicerol, pa%ctlncrol, &
-                               pa%cllncrol, clw_sub, cic_sub, rel_sub, & ! input
-                               rei_sub, cldcdd, dz, cldwatmin, ilg, il1, il2, ilev, nxloc)
-       end if
+       call cloud_top_props(pa%reliqrol, pa%reicerol, pa%cldliqrol, & ! output
+                            pa%cldicerol, pa%ctlncrol, pa%cllncrol, & ! output
+                            clw_sub, cic_sub, rel_sub, rei_sub, cldcdd, & ! input
+                            dz, cldwatmin, ilg, il1, il2, ilev, nxloc)
     end if
 !
     !====================================================================
@@ -674,6 +665,9 @@
       savecosp = 1./real(israd)!/iscosp)
       iceres(il1:il2) = 1
       iswath          = 0
+      cosp_sims_l     = (phys_diag%Lisccp_sim .or. phys_diag%Llidar_sim .or. &
+                         phys_diag%Lmisr_sim .or. phys_diag%Lmodis_sim .or. &
+                         phys_diag%lradar_sim .or. phys_diag%Lceres_sim)
       if (lscosp) then
         ! Aggregated surface emissivity
         emisrox = 0
@@ -682,15 +676,16 @@
               emisrox(il) = emisrox(il) + pa%emisrot(il,jk) * pa%farerot(il,jk)
            end do
         end do
+        if (cosp_sims_l) &
         call cosp_sim_driver(clw_sub, & ! cloud liquid water  (subcolumn input)
                              cic_sub, & ! cloud ice water
                              rel_sub, & ! liquid particle sizes
                              rei_sub, & ! ice particle sizes
                              tfrow, & ! interface temperatures
-                             rmixrol, & ! rain mixing ratios   (3d input)
-                             smixrol, & ! snow mixing ratios
-                             rrefrol, & ! mean rain particle size
-                             srefrol, & ! mean snow particle size
+                             pa%rmixrol, & ! rain mixing ratios   (3d input)
+                             pa%smixrol, & ! snow mixing ratios
+                             pa%rrefrol, & ! mean rain particle size
+                             pa%srefrol, & ! mean snow particle size
                              qc, & ! specific humidity
                              hrow, & ! relative humidity
                              unotnd, & ! temperature consistent with radiation
@@ -711,11 +706,11 @@
                              llidar, & ! lidar vertical grid
                              lradar, & ! radar vertical grid
                              llidartemp, & ! lidar temperature grid
-                             iseedrow, & ! Random number seed
                              il1, & ! sizes, cutoffs and flags
                              il2, &
                              ilg, &
                              ilev, &
+                             klev, &
                              lev, &
                              nxloc, &
                              nxloc_cosp, &
@@ -729,10 +724,10 @@
 
         do jk = 1, ilev
           do il = il1, il2
-             pa%rmixrow(il,jk) = pa%rmixrow(il,jk)+rmixrol(il,jk)*savecosp
-             pa%smixrow(il,jk) = pa%smixrow(il,jk)+smixrol(il,jk)*savecosp
-             pa%rrefrow(il,jk) = pa%rrefrow(il,jk)+rrefrol(il,jk)*savecosp
-             pa%srefrow(il,jk) = pa%srefrow(il,jk)+srefrol(il,jk)*savecosp
+             pa%rmixrow(il,jk) = pa%rmixrow(il,jk) + pa%rmixrol(il,jk) * savecosp
+             pa%smixrow(il,jk) = pa%smixrow(il,jk) + pa%smixrol(il,jk) * savecosp
+             pa%rrefrow(il,jk) = pa%rrefrow(il,jk) + pa%rrefrol(il,jk) * savecosp
+             pa%srefrow(il,jk) = pa%srefrow(il,jk) + pa%srefrol(il,jk) * savecosp
           end do
         end do
       end if
@@ -1393,7 +1388,7 @@
      end do ! nrf
   end if ! radforce
   !
-  if (phys_diag%xtrals .and. (phys_options%use_mcica .or. phys_diag%switch_cosp_diag)) then
+  if (phys_options%use_mcica .and. phys_diag%switch_cosp_diag) then
      do il = il1, il2
         pa%reliqrow(il)  = pa%reliqrow(il) + (pa%reliqrol(il)*pa%cldliqrol(il))*saverad
         pa%reicerow(il)  = pa%reicerow(il) + (pa%reicerol(il)*pa%cldicerol(il))*saverad

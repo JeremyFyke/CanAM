@@ -153,14 +153,9 @@
              lev_dim_name = "vegtype"
            case('T', 'M', 'G')
              unit_str = "1"
-             ! Temporarily set a lie as in amor.py, until the CMOR CV is official updated
-             ! for the Log pressure coordinate system
-             std_name = "atmosphere_hybrid_sigma_pressure_coordinate"
-             lng_name = "hybrid sigma pressure coordinate"
+             std_name = "atmosphere_hybrid_sigma_ln_pressure_coordinate"
+             lng_name = "hybrid sigma log-pressure coordinate"
              lev_dim_name = "alevel"
-             ! std_name = "atmosphere_hybrid_sigma_ln_pressure_coordinate"
-             ! lng_name = "hybrid sigma log pressure coordinate"
-             ! lev_dim_name = "alevel"
 !           case('M')
 !             unit_str = "unitless"
 !             lng_name = "Momentum Model Hybrid Levels"
@@ -186,12 +181,8 @@
          !if (std_name(1:1) /= " ") then
          if (vert_typ == "T" .or. vert_typ == "M") then !# Field on either therm. or mom. levels
             call nc_check(nf90_put_att(fid, lev_var_id, "standard_name", trim(std_name)))
-             ! As above, temporarily set a lie as in amor.py, until the CMOR CV is official updated
-             ! for the Log pressure coordinate system
-            call nc_check(nf90_put_att(fid, lev_var_id, "CMIP7_coordinate", "alternate_hybrid_sigma"))
-            call nc_check(nf90_put_att(fid, lev_var_id, "formula", "p = ap + b*ps"))
-            !call nc_check(nf90_put_att(fid, lev_var_id, "CMIP7_coordinate", "hybrid_sigma_ln_pressure"))
-            !call nc_check(nf90_put_att(fid, lev_var_id, "formula", "p = ap + b*ln(ps)"))
+            call nc_check(nf90_put_att(fid, lev_var_id, "CMIP7_coordinate", "hybrid_sigma_ln_pressure"))
+            call nc_check(nf90_put_att(fid, lev_var_id, "formula", "ln(p) = ap + b*ln(ps)"))
             call nc_check(nf90_put_att(fid, lev_var_id, "formula_terms", "ap: ap b: b ps: ps"))
 !            call nc_check(nf90_def_dim(fid, "hyb_coeffs", nlev, hyb_coeff_id))
             call nc_check(nf90_def_var(fid, "ap", NF90_DOUBLE, zdim_id, hyb_a_id))

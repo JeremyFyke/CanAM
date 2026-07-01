@@ -78,7 +78,7 @@ module pbl_diag_mod
            integer :: l    !< loop-index for atmospheric levels
            integer :: ipbl_t !< Number of diagnostic thermodynamic levels in the atmospheric boundary layer
            integer :: ipbl_m !< Number of diagnostic momentum levels in the atmospheric boundary layer
-           integer :: l_100m(1) !< index of 100m level (1 element array due to how minloc works)
+           integer :: l_100m !< index of 100m level (1 element array due to how minloc works)
 
             ! Model level temperatues "tt" are also  temperature at thermodynamic level midpoints
 
@@ -120,26 +120,19 @@ module pbl_diag_mod
                ! For CMIP7 data request we need the winds at 100m.  Find the
                ! level with 100m winds, and sample for 1-hour output and
                ! accumulate for 3-hour average
-               l_100m = minloc(abs(z_pbl_m-100.0))
+               l_100m = minloc(abs(z_pbl_m-100.0), 1)
                ! Check that array element is indeed close to 100 m (10 m difference threshold)
-               if (abs(z_pbl_m(l_100m(1))-100.0) > 10.0) WRITE(6,*) 'Issue find 100m PBL level'
-               do il=il1,il2
-                  pa%upbl3hrow(il) = pa%upbl3hrow(il) + pbl_u(il,l_100m(1)) * save3hr
-                  pa%vpbl3hrow(il) = pa%vpbl3hrow(il) + pbl_v(il,l_100m(1)) * save3hr
-                  pa%upbl1irol(il) = pbl_u(il,l_100m(1))
-                  pa%vpbl1irol(il) = pbl_v(il,l_100m(1))
-               end do
-              
-               if (ishf/=0) then
+               if (abs(z_pbl_m(l_100m)-100.0) > 10.0) WRITE(6,*) 'Issue find 100m PBL level'
+               if (phys_diag%extra_diag_3h) then
                   do il=il1,il2
-                    do l=1,ipbl_m
-                        pa%upblrow(il,l) = pa%upblrow(il,l) + pbl_u(il,l) * savehf
-                        pa%vpblrow(il,l) = pa%vpblrow(il,l) + pbl_v(il,l) * savehf
-                    end do
-                    do l=1,ipbl_t
-                        pa%tpblrow(il,l) = pa%tpblrow(il,l) + pbl_t(il,l) * savehf
-                        pa%qpblrow(il,l) = pa%qpblrow(il,l) + pbl_q(il,l) * savehf
-                    end do
+                     pa%upbl3hrow(il) = pa%upbl3hrow(il) + pbl_u(il,l_100m) * save3hr
+                     pa%vpbl3hrow(il) = pa%vpbl3hrow(il) + pbl_v(il,l_100m) * save3hr
+                  end do
+               end if
+               if (phys_diag%extra_diag_1h) then
+                  do il=il1,il2
+                     pa%upbl1irol(il) = pbl_u(il,l_100m)
+                     pa%vpbl1irol(il) = pbl_v(il,l_100m)
                   end do
                end if
            end if
@@ -153,7 +146,7 @@ module pbl_diag_mod
        end subroutine pbl_diag
 
 
-       subroutine pbl_state_heights( pbl_t, pbl_q, pbl_u, pbl_v, tt, qq, uu, vv,                  &
+       subroutine pbl_state_heights( pbl_t, pbl_q, pbl_u, pbl_v, tt, qq, uu, vv,              &
                                      z_therm_mid,  shtxkj, shxkj, p_therm_mid,                &
                                      p_therm_interface, z_therm_interface, z_pbl_m, z_pbl_t,  &
                                      ilg, il1, il2, ilev,  ntile, ipbl_m, ipbl_t,             &

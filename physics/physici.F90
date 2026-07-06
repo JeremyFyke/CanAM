@@ -1225,9 +1225,9 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
   !========================================================================
   !     * calculation of precipitable water.
   !
-  pwatrol(il1:il2) = vertical_integral_hydrostatic_mass_weighted (qrow(il1:il2,:), &
-                                                                  dpog(il1:il2,:), &
-                                                                  ilev,ilg,il1,il2)
+  pwatrol = vertical_integral_hydrostatic_mass_weighted (qrow(:,:), &
+                                                         dpog(:,:), &
+                                                         ilev,ilg,il1,il2)
   !=======================================================================
   ! * Accumulate diagnostic output fields.
 

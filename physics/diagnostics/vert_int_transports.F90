@@ -61,13 +61,13 @@ module diag_ver_int_transport
         u_trans_q(il1:il2,:) = u(il1:il2,:) * q(il1:il2,:)
         v_trans_q(il1:il2,:) = v(il1:il2,:) * q(il1:il2,:)
 
-        pa%vertinttrans01row(il1:il2) = pa%vertinttrans01row(il1:il2) + vertical_integral_hydrostatic_mass_weighted(u_trans_dse(il1:il2,:),dpog(il1:il2,:),ilev,ilg,il1,il2) * saverad
-        pa%vertinttrans02row(il1:il2) = pa%vertinttrans02row(il1:il2) + vertical_integral_hydrostatic_mass_weighted(v_trans_dse(il1:il2,:),dpog(il1:il2,:),ilev,ilg,il1,il2) * saverad
-        pa%vertinttrans03row(il1:il2) = pa%vertinttrans03row(il1:il2) + vertical_integral_hydrostatic_mass_weighted(u_trans_q(il1:il2,:),dpog(il1:il2,:),ilev,ilg,il1,il2) * saverad
-        pa%vertinttrans04row(il1:il2) = pa%vertinttrans04row(il1:il2) + vertical_integral_hydrostatic_mass_weighted(v_trans_q(il1:il2,:),dpog(il1:il2,:),ilev,ilg,il1,il2) *saverad
+        pa%vertinttrans01row = pa%vertinttrans01row + vertical_integral_hydrostatic_mass_weighted(u_trans_dse(:,:),dpog(:,:),ilev,ilg,il1,il2) * saverad
+        pa%vertinttrans02row = pa%vertinttrans02row + vertical_integral_hydrostatic_mass_weighted(v_trans_dse(:,:),dpog(:,:),ilev,ilg,il1,il2) * saverad
+        pa%vertinttrans03row = pa%vertinttrans03row + vertical_integral_hydrostatic_mass_weighted(u_trans_q(:,:),dpog(:,:),ilev,ilg,il1,il2) * saverad
+        pa%vertinttrans04row = pa%vertinttrans04row + vertical_integral_hydrostatic_mass_weighted(v_trans_q(:,:),dpog(:,:),ilev,ilg,il1,il2) *saverad
         if (pd%extra_diag_6h) then
-            pa%vertinttrans036irol(il1:il2) = vertical_integral_hydrostatic_mass_weighted(u_trans_q(il1:il2,:),dpog(il1:il2,:),ilev,ilg,il1,il2)
-            pa%vertinttrans046irol(il1:il2) = vertical_integral_hydrostatic_mass_weighted(v_trans_q(il1:il2,:),dpog(il1:il2,:),ilev,ilg,il1,il2)
+            pa%vertinttrans036irol = vertical_integral_hydrostatic_mass_weighted(u_trans_q(:,:),dpog(:,:),ilev,ilg,il1,il2)
+            pa%vertinttrans046irol = vertical_integral_hydrostatic_mass_weighted(v_trans_q(:,:),dpog(:,:),ilev,ilg,il1,il2)
         end if
     end subroutine 
 end module 

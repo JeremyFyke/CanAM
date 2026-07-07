@@ -1554,7 +1554,7 @@ kn(10:12) = 0.46, 0.44, 0.00,
     !>Rita Wania's thesis suggests about 0.25, but we get a better agreement to outputs from the Walter's model if we use 0.16.
     !>Note that this scaling factor likely is temperature dependent, and increases with temperature, but it is difficult to
     !>know the function, so leave constant for now ratio is \f$mol ch_4\f$ to \f$mol co_2\f$
-    ratioch4     = 0.125, ! New value based on Vivek's work of Aug 2016.
+    ratioch4     = 0.280, ! New value based on Vivek's work of June 2026.
 
     !>ratio of wetland to upland respiration\n
     !>Use the heterotrophic respiration outputs for soil and litter as the ecosystem basis.  These were summed as "hetrores".

@@ -726,6 +726,14 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
       where(isndrot == -3) clr%thlqrot = 0.0
 
       clr%actLyrThisYrROT(il1:il2,1:ntld) = 0.0
+
+      ! zero-out NH4_mass and NO3_mass over glacier cells
+      do i = il1, il2
+         if (isndrot(i, 1, 1) < -3) then
+            vrot%nh4_mass(i,:,:) = 0.0
+            vrot%no3_mass(i,:,:) = 0.0
+         end if
+      end do
       !
     else
       clr%fcanrot  = pa%fcanmxrot                  !< real, dimension(:,:,:) :
@@ -828,6 +836,15 @@ subroutine classic_interface(pa, hfsrol, hflrol, qfsrol, cdmrot,              &
   
     if (ncount == nday) then
        vrot%nppveg(il1:il2,1:ntld,:) = pa%nppvegrot(il1:il2,1:ntld,:)
+       if (c_switch%Ncycle_on) then
+          ! zero out N deposition and N fertilizer over glacier cells
+          do i = il1, il2
+             if (isndrot(i, 1, 1) < -3) then
+                vrot%nfertil (i, :) = 0.0 !< nitrogen fertilizer \f$(g N m^{-2} cropland yr^{-1}\f$
+                vrot%ndeposit(i, :) = 0.0 !< nitrogen deposition \f$(g N m^{-2} yr^{-1}\f$
+             end if
+          end do
+       end if
     end if
     !***********************************************************************
     ! * Call CLASSIC.

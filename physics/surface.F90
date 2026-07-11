@@ -411,6 +411,11 @@
     pa%pcpnrow(il)  = pa%pcpnrow(il)   + spcprow(il)*rhsirow(il) * saverad
     pa%pcpnrol(il)  = spcprow(il)*rhsirow(il)
   end do
+  if(phys_diag%extra_diag_1h) then
+    do il=il1, il2
+      pa%pcpn1hrow(il)= pa%pcpn1hrow(il) + spcprow(il)*rhsirow(il) * save1hr
+    end do
+  end if  
   if(phys_diag%extra_diag_3h) then
     do il=il1, il2
       pa%pcpn3hrow(il)= pa%pcpn3hrow(il) + spcprow(il)*rhsirow(il) * save3hr
@@ -571,8 +576,6 @@
       ! 1-hour output (averaged)
       pa%hfs1hrow (il)=pa%hfs1hrow (il)+hfsrol (il)*save1hr
       pa%hfl1hrow (il)=pa%hfl1hrow (il)+hflrol (il)*save1hr
-      pa%hfs1hrow (il)=pa%hfs1hrow (il)+hfsrol (il)*save1hr
-      pa%hfl1hrow (il)=pa%hfl1hrow (il)+hflrol (il)*save1hr
       pa%srh1hrow(il) =pa%srh1hrow(il) +sfchrow(il)*save1hr
       pa%sq1hrow(il)  =pa%sq1hrow(il)  +sfcqrow(il)*save1hr
       pa%swa1hrow(il) =pa%swa1hrow(il) +swmod*save1hr
@@ -582,8 +585,8 @@
       pa%sv1hrow(il)  =pa%sv1hrow(il)  +sfcvrow(il)*save1hr
 
       pa%pmsl1irol(il) = pmsl(il)
-      pa%su1hrow(il)  = sfcurow(il)
-      pa%sv1hrow(il)  = sfcvrow(il)
+      pa%su1irol(il)  = sfcurow(il)
+      pa%sv1irol(il)  = sfcvrow(il)
     end if
 
     pa%sq3hrow(il)=sfcqrow(il)

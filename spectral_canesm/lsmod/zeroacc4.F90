@@ -293,6 +293,7 @@ if (phys_diag%extra_diag_1h) then
   call pkzeros2(su1hpak,ijpak,    1)
   call pkzeros2(sv1hpak,ijpak,    1)
   call pkzeros2(pblh1hpak,ijpak,  1)
+  call pkzeros2(pcpn1hpak,ijpak,  1)
 end if
 !
   if (phys_options%cslm) then

@@ -413,6 +413,7 @@ IF_BLOCK(diag_options%extra_diag_1h)
   MKARR1DN(su1hrow,          su1hpak,              ILG                   , 1H16, Average anemometer-level {10m} zonal wind [m/sec]                                      ,  p, 0, )
   MKARR1DN(sv1hrow,          sv1hpak,              ILG                   , 1H17, Average anemometer-level {10m} meridional wind [m/sec]                                 ,  p, 0, )
   MKARR1DN(pblh1hrow,        pblh1hpak,            ILG                   , 1H18, Height of planetary boundary layer [metres]                                            ,  p, 0, )
+  MKARR1DN(pcpn1hrow,        pcpn1hpak,            ILG                   , 1H19, Higher saving frequency snow precipitation rate [Kg/{m2-sec}]                          ,  p, 0, )
 
   !
   !     * 1-hour save fields (sampled)
@@ -423,8 +424,8 @@ IF_BLOCK(diag_options%extra_diag_1h)
     MKARR1DN(upbl1irol,      upbl1ipal,            ILG                   , 1I02, Instantaneous magnitude of westerly wind compnent at heights above ground  [m/s]       ,  p, 0, )
     MKARR1DN(vpbl1irol,      vpbl1ipal,            ILG                   , 1I03, Instantaneous magnitude of northerly wind compnent at heights above ground  [m/s]      ,  p, 0, )
   IF_BLOCK_END   
-  MKARR1DN(su1hrol,          su1hpal,              ILG                   , 1H04, Instantaneous magnitude of anemometer-level {10m} zonal wind [m/sec]                   ,  p, 0, )
-  MKARR1DN(sv1hrol,          sv1hpal,              ILG                   , 1H05, Instantaneous magnitude of anemometer-level {10m} meridional wind [m/sec]              ,  p, 0, )
+  MKARR1DN(su1irol,          su1ipal,              ILG                   , 1I04, Instantaneous magnitude of anemometer-level {10m} zonal wind [m/sec]                   ,  p, 0, )
+  MKARR1DN(sv1irol,          sv1ipal,              ILG                   , 1I05, Instantaneous magnitude of anemometer-level {10m} meridional wind [m/sec]              ,  p, 0, )
 IF_BLOCK_END
 
   !

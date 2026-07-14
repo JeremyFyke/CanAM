@@ -162,8 +162,8 @@
   !=======================================================================
   !     * inject general tracer.
   !
-  pa%xsfxrow(il1:il2, 1:ntrac) = 0.0
   if ((.not. phys_options%specified_co2) .and. lsbeg) then
+     pa%xsfxrow(il1:il2, ico2) = 0.0
      pa%xsfxrow(il1:il2, ico2) = pa%xsfxrow(il1:il2, ico2) + pa%eco2row(il1:il2)
      !       
      !* Add CO2 flux from coupler over non-land (fcoorow > 0.0 only if the coupler's
@@ -238,6 +238,8 @@
         pa%xsfxrow(il,nn) = (xmmrf - xrow(il,ilev,nn)) * dp(il,ilev) / facsf
         xrow(il,ilev,nn) = xmmrf
       end do
+    else
+      pa%xsfxrow(il1:il2,nn) = 0.0
     end if
   end do  ! end loop NN over NTRAC tracers
   

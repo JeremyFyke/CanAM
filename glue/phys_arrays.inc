@@ -1122,10 +1122,10 @@ IF_BLOCK_END
  IF_BLOCK_END
 
   MKARR1DN(cprdrow,          cprdpak,              ILG                   , CPRD, Carbon Mass in Products of Land-Use Change [KgC/m2]                                    ,  p, 0, 0, )
-  MKARR1DN(nprdrow,          nprdpak,              ILG                   , NPRD, Nitrogen Mass in Products of Land-Use Change [Kg/m2]                                   ,  p, 0, 0, )
   MKARR1DN(cfpdrow,          cfpdpak,              ILG                   , CFPD, Decomposition out of Product Pools to CO2 in Atmosphere as Carbon Mass Flux [u-mol CO2/m2.s] ,  p, 0, 0, )
 
   IF_BLOCK(ctem_options%Ncycle_on)
+  MKARR1DN(nprdrow,          nprdpak,              ILG                   , NPRD, Nitrogen Mass in Products of Land-Use Change [Kg/m2]                                   ,  p, 0, 0, )
   MKARR1DN(nnh4row,          nnh4pak,              ILG                   , NH4M, N mass in ammonium pool [kgN/m2]                                                       ,  p, 0, 0, )
   MKARR1DN(nno3row,          nno3pak,              ILG                   , NO3M, N mass in nitrate pool [kgN/m2]                                                        ,  p, 0, 0, )
   MKARR1DN(nvegrow,          nvegpak,              ILG                   , NVEG, N mass in vegetation pool [kgN/m2]                                                     ,  p, 0, 0, )

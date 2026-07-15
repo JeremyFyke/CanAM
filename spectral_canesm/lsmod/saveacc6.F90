@@ -3085,7 +3085,7 @@
      call pkzeros2(ttpspak,ijpak,ilev)
      call pkzeros2(ttplpak,ijpak,ilev)
      call pkzeros2(ttscpak,ijpak,ilev)
-     call pkzeros2(ttscpak,ijpak,ilev)
+     call pkzeros2(ttlcpak,ijpak,ilev)
 
      if (phys_diag%qprhsc) then
 

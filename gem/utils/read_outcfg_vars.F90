@@ -92,12 +92,14 @@
       call rpn_fortran_callback('sortie'  ,set_var  ,' ',p1a,p1b)
       call rpn_fortran_callback('sortie_p',set_var  ,' ',p1a,p1b)
 
-      istat= process_f_callback(trim(Path_outcfg_S))
+      istat = process_f_callback(trim(Path_outcfg_S))
 
       if (STDOUT > 0) then
-         write(STDOUT,*) 'read_outcfg:Number of warnings =', istat
+         write(STDOUT,*) " "
+         write(STDOUT,*) 'read_outcfg_vars.F90: Number of warnings =', istat
       end if
       read_outcfg=istat
+      write(6,*) " "
 
       return
       end function read_outcfg

@@ -42,7 +42,7 @@
            WVL,WVF,MV,TFX,QFX,CHFX,CQFX,CBML,PBLT,TCV,TG,
            WGL,WGF,VSXX,TDOX,TDOY]                              , grid, 1, levels, 1, steps, 7)
 
- sortie_p([TDOX,TDOY]                                           , grid, 1, levels, 2, steps, 7)
+ sortie_p([TDOX,TDOY]                                           , grid, 1, levels, 5, steps, 7)
 
  sortie_p([DR,FSO,FSG,FSD,FSV,FSS,FSDC,FSSC,FDLC,OLR,OLRC,FLAM,
            FLAN,OFSG,HSEA,FDL,FLG,FSLO,CLDT,CLDO,CLDA,FSR,FSRC,

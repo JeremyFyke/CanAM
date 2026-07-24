@@ -3,9 +3,9 @@
 !!
 !! @author Routine author name(s)
 !
-subroutine clouds18(ccld, cld, rh, clw, cic, &
+subroutine clouds18(ccld, clw, cic, &
                     wcdw, wcdi, radeqvw, radeqvi, cldcdd, eta, &
-                    shj,  dz,   qlwc, qiwc, t, h, &
+                    shj,  dz,   qlwc, qiwc, t, &
                     zclf, zcdn, sclf, scdn, slwc, psfc, bcyload, &
                     il1, il2, ilg, lay, switch_pla)
   use psizes_19,   only : lev1
@@ -21,8 +21,6 @@ subroutine clouds18(ccld, cld, rh, clw, cic, &
   !
 
   real, intent(out),   dimension(ilg,lay) :: ccld !< Variable description \f$[units]\f$
-  real, intent(out),   dimension(ilg,lay) :: cld !< Variable description \f$[units]\f$
-  real, intent(out),   dimension(ilg,lay) :: rh !< Variable description \f$[units]\f$
   real, intent(out),   dimension(ilg,lay) :: clw !< Variable description \f$[units]\f$
   real, intent(out),   dimension(ilg,lay) :: cic !< Variable description \f$[units]\f$
   real, intent(out),   dimension(ilg,lay) :: wcdw !< Variable description \f$[units]\f$
@@ -39,7 +37,6 @@ subroutine clouds18(ccld, cld, rh, clw, cic, &
   real, intent(in), dimension(ilg,lay) :: qlwc !< Variable description \f$[units]\f$
   real, intent(in), dimension(ilg,lay) :: qiwc !< Variable description \f$[units]\f$
   real, intent(in), dimension(ilg,lay) :: t !< Variable description \f$[units]\f$
-  real, intent(in), dimension(ilg,lay) :: h !< Variable description \f$[units]\f$
   real, intent(in), dimension(ilg,lay) :: zclf !< Variable description \f$[units]\f$
   real, intent(in), dimension(ilg,lay) :: zcdn !< Variable description \f$[units]\f$
   real, intent(in), dimension(ilg,lay) :: bcyload !< Variable description \f$[units]\f$
@@ -96,7 +93,6 @@ subroutine clouds18(ccld, cld, rh, clw, cic, &
       wcdw(k,j) = 0.
       wcdi(k,j) = 0.
       ccld(k,j) = 0.
-      cld (k,j) = 0.
       eta (k,j) = 0.
     end do
   end do ! loop 80
@@ -134,11 +130,6 @@ subroutine clouds18(ccld, cld, rh, clw, cic, &
       !     * called at the beginning of the model.
       cvol = tclf
       if (j > lev1) ccld(k,j) = min(cvol, one)
-      !
-      !         * assign ccld and h to cld and rh
-      !
-      cld(k,j)  =  ccld(k,j)
-      rh (k,j)  =  h(k,j)
 
     end do ! loop 85
   end do ! loop 95

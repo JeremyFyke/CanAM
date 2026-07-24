@@ -9,7 +9,7 @@
 
   integer :: lon_var_id, lat_var_id, time_var_id, lon_bnds_id, lat_bnds_id
   integer :: plev_var_id, vlev_var_id, tlev_var_id, glev_var_id, alev_var_id, &
-             slev_var_id, mlev_var_id, hyb_a_id, hyb_b_id, lev_bnds_id
+             slev_var_id, mlev_var_id, elev_var_id, hyb_a_id, hyb_b_id, lev_bnds_id
   character(len=19)   :: ncf_start_time
   character(len=1024) :: ncf_outdir
   logical :: is_pressure_L
@@ -17,6 +17,7 @@
   integer, parameter :: nbnds2 = 2
   integer, parameter :: nbnds4 = 4
   logical :: grid_def_2d = .false.
+  logical :: include_a_zfactor = .false.
 
   contains
 
@@ -90,7 +91,7 @@
    character(len=40) :: lng_name
    character(len=50) :: std_name
    character(len=3)  :: unit_str
-   character(len=7)  :: lev_dim_name
+   character(len=8)  :: lev_dim_name
    logical :: file_exist
 
    filename = trim(ncf_outdir) // "/" // trim(flabel) // ".nc"
@@ -151,16 +152,11 @@
              unit_str = ""
              lng_name = "Vegetation or Land Cover Type"
              lev_dim_name = "vegtype"
-           case('T', 'M', 'G')
+           case('T', 'M', 'G', 'E')
              unit_str = "1"
-             ! Temporarily set a lie as in amor.py, until the CMOR CV is official updated
-             ! for the Log pressure coordinate system
-             std_name = "atmosphere_hybrid_sigma_pressure_coordinate"
-             lng_name = "hybrid sigma pressure coordinate"
+             std_name = "atmosphere_hybrid_sigma_ln_pressure_coordinate"
+             lng_name = "hybrid sigma log-pressure coordinate"
              lev_dim_name = "alevel"
-             ! std_name = "atmosphere_hybrid_sigma_ln_pressure_coordinate"
-             ! lng_name = "hybrid sigma log pressure coordinate"
-             ! lev_dim_name = "alevel"
 !           case('M')
 !             unit_str = "unitless"
 !             lng_name = "Momentum Model Hybrid Levels"
@@ -174,6 +170,9 @@
              lng_name = "Model multi-levels"
              lev_dim_name = "level"
          end select
+
+         if (vert_typ == 'E') lev_dim_name = "alevhalf"
+
          call nc_check(nf90_def_dim(fid, trim(lev_dim_name), nlev, zdim_id))
          if (vert_typ == 'V') then
             call nc_check(nf90_def_dim(fid, "vegtype_len", veg_type_len, vdim_id))
@@ -184,17 +183,21 @@
          call nc_check(nf90_put_att(fid, lev_var_id, "units", trim(unit_str)))
          call nc_check(nf90_put_att(fid, lev_var_id, "long_name", trim(lng_name)))
          !if (std_name(1:1) /= " ") then
-         if (vert_typ == "T" .or. vert_typ == "M") then !# Field on either therm. or mom. levels
+         if (vert_typ == "T" .or. vert_typ == "M" .or. vert_typ == "E") then !# Field on either therm. or mom. levels
             call nc_check(nf90_put_att(fid, lev_var_id, "standard_name", trim(std_name)))
-             ! As above, temporarily set a lie as in amor.py, until the CMOR CV is official updated
-             ! for the Log pressure coordinate system
-            call nc_check(nf90_put_att(fid, lev_var_id, "CMIP7_coordinate", "alternate_hybrid_sigma"))
-            call nc_check(nf90_put_att(fid, lev_var_id, "formula", "p = ap + b*ps"))
-            !call nc_check(nf90_put_att(fid, lev_var_id, "CMIP7_coordinate", "hybrid_sigma_ln_pressure"))
-            !call nc_check(nf90_put_att(fid, lev_var_id, "formula", "p = ap + b*ln(ps)"))
-            call nc_check(nf90_put_att(fid, lev_var_id, "formula_terms", "ap: ap b: b ps: ps"))
-!            call nc_check(nf90_def_dim(fid, "hyb_coeffs", nlev, hyb_coeff_id))
-            call nc_check(nf90_def_var(fid, "ap", NF90_DOUBLE, zdim_id, hyb_a_id))
+            if (vert_typ == 'E') then
+               call nc_check(nf90_put_att(fid, lev_var_id, "CMIP7_coordinate", "hybrid_sigma_ln_pressure_half"))
+            else
+               call nc_check(nf90_put_att(fid, lev_var_id, "CMIP7_coordinate", "hybrid_sigma_ln_pressure"))
+            end if
+            if (include_a_zfactor) then
+               call nc_check(nf90_put_att(fid, lev_var_id, "formula", "ln(p) = ap + b*ln(ps)"))
+               call nc_check(nf90_put_att(fid, lev_var_id, "formula_terms", "ap: ap b: b ps: ps"))
+               call nc_check(nf90_def_var(fid, "ap", NF90_DOUBLE, zdim_id, hyb_a_id))
+            else
+               call nc_check(nf90_put_att(fid, lev_var_id, "formula", "p = p0*lev*(ps/p0)**b"))
+               call nc_check(nf90_put_att(fid, lev_var_id, "formula_terms", "p0: p0 b: b ps: ps"))
+            end if
             call nc_check(nf90_def_var(fid, "b",  NF90_DOUBLE, zdim_id, hyb_b_id))
 !            call nc_check(nf90_put_att(fid, hyb_a_id, "long_name", "hybrid_ap_coefficient"))
 !            call nc_check(nf90_put_att(fid, hyb_b_id, "long_name", "hybrid_b_coefficient"))
@@ -225,6 +228,8 @@
              mlev_var_id = lev_var_id
            case('G')
              glev_var_id = lev_var_id
+           case('E')
+             elev_var_id = lev_var_id
            case default
              alev_var_id = lev_var_id
          end select
@@ -364,6 +369,8 @@
           lev_var_id = mlev_var_id
         case('G')
           lev_var_id = glev_var_id
+        case('E')
+          lev_var_id = elev_var_id
         case default
           lev_var_id = alev_var_id
       end select
@@ -373,10 +380,10 @@
          call nc_check(nf90_put_var(fid, lev_var_id, vert_levs))
       end if
 
-      if (vert_typ == "T" .or. vert_typ == "M") then !# Field on either therm. or mom. levels
-        call nc_check(nf90_put_var(fid, hyb_a_id, hyb_ap_arr))
+      if (vert_typ == "T" .or. vert_typ == "M" .or. vert_typ == "E") then !# Field on either therm. or mom. levels
+        if (include_a_zfactor) call nc_check(nf90_put_var(fid, hyb_a_id, hyb_ap_arr))
         call nc_check(nf90_put_var(fid, hyb_b_id, hyb_b_arr))
-        if (vert_typ == "T") then
+        if (vert_typ == "T" .or. vert_typ == "E") then
            stagg_lev_bnds(1:num_levs) = lev_bnds(1:num_levs)
            stagg_lev_bnds(num_levs + 1) = 1.0
         else ! vert_typ == "M"

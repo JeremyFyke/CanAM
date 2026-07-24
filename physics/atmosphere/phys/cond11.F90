@@ -538,6 +538,12 @@
     zclrs(il) = 1.
     zclfs(il) = 0.
   end do ! loop 202
+  if (switch_use_cosp) then
+     rmixrol(:, :) = 0.0
+     rrefrol(:, :) = 0.0
+     smixrol(:, :) = 0.0
+     srefrol(:, :) = 0.0
+  end if
   !
   !*         2.1    calculate water/ice fraction.
   !
@@ -1364,8 +1370,6 @@
         zxrp1 = 0.
         vtr(il) = 0.
         akr = 141.4
-        rmixrol(il,jk) = 0.0
-        rrefrol(il,jk) = 0.0
         if (zrnft(il) > zepclc) then
           zrflnl = zrfln(il)/zrnft(il)
           zrflnl = min(zrflnl,zrflnl_max)
@@ -1382,8 +1386,6 @@
         !
         !         * snow parameters.
         !
-        smixrol(il,jk) = 0.0
-        srefrol(il,jk) = 0.0
         if (zsnft(il) > zepclc .AND. (zsfln(il) > 0.0)) then
           zsflnl = zsfln(il)/zsnft(il)
           zxsp1 = (1./zrho0) * (zsflnl/3.23) ** (1./1.17)

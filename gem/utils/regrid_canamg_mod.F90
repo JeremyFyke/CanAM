@@ -302,9 +302,17 @@
      end if
 
      if (regrid_type(1:4) == "ESMF") then
-        ! Define ESMF fields and setup Goddard weight correction field (based on the Physics grid)
+        ! Define ESMF fields and setup Goddard weight correction field (based on the Physics grid),
+        ! returning the route routehandles
         allocate(grid_mask_corr(ni_g, nj_g), stat=err)
-        call yyg_esmf_fields_definition(grid_mask_sub, goddard_weighting_corr)
+        call yyg_esmf_fields_definition(grid_mask_sub, goddard_weighting_corr, &
+                                        erh_yan_to_gu, erh_yin_to_gu)
+
+        ! Update the Yin-Yang ESMF grids with land masks
+        call yyg_esmf_add_land_mask(fdin, nip, njp)
+
+       ! call yyg_esmf_fields_definition(grid_mask_sub, goddard_weighting_corr, &
+       !                                 erh_yan_masked, erh_yin_masked)
      else
         allocate(grid_mask_corr_r4(ni_g, nj_g))
         if (goddard_weighting_corr) then
@@ -452,6 +460,12 @@
      call close_fstfile(fdin)
   end do
 
+  ! Release the route handle
+  if (yinyang_grd_l .and. regrid_type(1:4) == "ESMF") then
+     call ESMF_FieldRegridRelease(erh_yan_to_gu, rc=rc)
+     call ESMF_FieldRegridRelease(erh_yin_to_gu, rc=rc)
+  end if
+
   if (write_netcdf_output) then
      ! Write the various dimensions metadata to the netCDF file attributes
      nullify(vert_cord, hyb_a_ptr, hyb_b_ptr)
@@ -468,7 +482,7 @@
            case('G') ! Field on both thermodynamic and momentum levels
              nlevs = (therm_nlevs - 1) + (mom_nlevs - 1)
              vert_cord(1:nlevs) => hybg(1:nlevs)
-           case('T') ! Field on thermodynamic level
+           case('T', 'E') ! Field on thermodynamic level
              nlevs = therm_nlevs - 1
              vert_cord(1:nlevs) => hybt(1:nlevs)
              lev_bnds(1:nlevs) => hybm(1:nlevs)
@@ -804,6 +818,9 @@
    character(len=15) :: datetime_s
    integer, external :: fstinl, fstluk, fstprm, fstlir, fstlis, newdate
 
+   ! Physics thermodynamic fields on flux interface ("alevhalf" vertical coordinate)
+   character(len=4), dimension(4) :: alevhalf_vars = ['DMC ', 'DMCD', 'DMCU', 'SMC ']
+
    nlevs = 0
 
    vert_dim_type(ncidx) = '$'
@@ -932,6 +949,7 @@
    end if
    if (is_thermo) vert_dim_type(ncidx) = 'T'
    if (is_mom) vert_dim_type(ncidx) = 'M'
+   if (any(flabel == alevhalf_vars)) vert_dim_type(ncidx) = 'E'
    if (nlevs > 1 .and. vert_dim_type(ncidx) == '$') vert_dim_type(ncidx) = 'L'
 
    if (nlevs == 0) return
@@ -1376,15 +1394,15 @@
  end subroutine define_esmf_field
 
 !============================================================================
- subroutine yyg_esmf_fields_definition(gweights, apply_goddard_correction)
+ subroutine yyg_esmf_fields_definition(gweights, apply_goddard_correction, erh_yan_grid, erh_yin_grid)
    implicit none
 
    real(ESMF_KIND_R4), dimension(nip, njp/2), intent(in) :: gweights ! Goddard weights (same on the Yin and Yang grids)
-   logical, intent(in) :: apply_goddard_correction
+   logical, intent(in)                                   :: apply_goddard_correction
+   type(ESMF_routeHandle), intent(out) :: erh_yin_grid, erh_yan_grid
 
    type(ESMF_field) :: fld_gweights_yin, fld_gweights_yan, fld_correction
-   type(ESMF_field) :: fld_srcfrc_yin, fld_srcfrc_yan
-   type(ESMF_field) :: fgu_yan, fgu_yin, fld_dstfrc_yin, fld_dstfrc_yan
+   type(ESMF_field) :: fgu_yan, fgu_yin
 
    real(ESMF_KIND_R8), dimension(:, :), allocatable :: tmp_correction
   ! Common pointer and array used for Goddard weighting correction
@@ -1394,20 +1412,16 @@
    ! Yin field
    call define_esmf_field(esmf_yygrid1, gweights, fld_gweights_yin)
    call define_esmf_field(esmf_yygrid1, field=fld_fyin)
-   call define_esmf_field(esmf_yygrid1, field=fld_srcfrc_yin)
 
    ! Yang field
    call define_esmf_field(esmf_yygrid2, gweights, fld_gweights_yan)
    call define_esmf_field(esmf_yygrid2, field=fld_fyan)
-   call define_esmf_field(esmf_yygrid2, field=fld_srcfrc_yan)
 
    ! Yin field on global uniform (GU) grid
    call define_esmf_field(esmf_gu, field=fgu_yin)
-   call define_esmf_field(esmf_gu, field=fld_dstfrc_yin)
 
    ! Yang field on global uniform (GU) grid
    call define_esmf_field(esmf_gu, field=fgu_yan)
-   call define_esmf_field(esmf_gu, field=fld_dstfrc_yan)
 
    ! Global field
    ! Goddard weight correction
@@ -1424,9 +1438,7 @@
                               regridmethod=ESMF_REGRIDMETHOD_CONSERVE, &
                               normType=ESMF_NORMTYPE_FRACAREA, &
                               unmappedaction=ESMF_UNMAPPEDACTION_IGNORE, &
-                              routeHandle=erh_yin_to_gu,   &
-                              srcfracfield=fld_srcfrc_yin, &
-                              dstfracfield=fld_dstfrc_yin, &
+                              routeHandle=erh_yin_grid,   &
                               rc=rc)
 
    if (rc /= ESMF_SUCCESS) call ESMF_Finalize(endflag=ESMF_END_ABORT)
@@ -1439,9 +1451,7 @@
                               regridmethod=ESMF_REGRIDMETHOD_CONSERVE, &
                               normType=ESMF_NORMTYPE_FRACAREA, &
                               unmappedaction=ESMF_UNMAPPEDACTION_IGNORE, &
-                              routeHandle=erh_yan_to_gu,   &
-                              srcfracfield=fld_srcfrc_yan, &
-                              dstfracfield=fld_dstfrc_yan, &
+                              routeHandle=erh_yan_grid,   &
                               rc=rc)
    if (rc /= ESMF_SUCCESS) call ESMF_Finalize(endflag=ESMF_END_ABORT)
 
@@ -1460,7 +1470,7 @@
 
       ! Do the Yin regrid
       call ESMF_FieldRegrid(fld_gweights_yin, fld_correction, &
-                            routeHandle=erh_yin_to_gu, zeroregion=ESMF_REGION_TOTAL,rc=rc)
+                            routeHandle=erh_yin_grid, zeroregion=ESMF_REGION_TOTAL,rc=rc)
       if (rc /= ESMF_SUCCESS) call ESMF_Finalize(endflag=ESMF_END_ABORT)
       call ESMF_FieldGet(field=fld_correction, farrayPtr=ptr_correction, rc=rc)
       if (rc /= ESMF_SUCCESS) call ESMF_Finalize(endflag=ESMF_END_ABORT)
@@ -1468,7 +1478,7 @@
 
       ! Do the Yang regrid
       call ESMF_FieldRegrid(fld_gweights_yan, fld_correction, &
-                            routeHandle=erh_yan_to_gu, zeroregion=ESMF_REGION_TOTAL,rc=rc)
+                            routeHandle=erh_yan_grid, zeroregion=ESMF_REGION_TOTAL,rc=rc)
       if (rc /= ESMF_SUCCESS) call ESMF_Finalize(endflag=ESMF_END_ABORT)
       call ESMF_FieldGet(field=fld_correction, farrayPtr=ptr_correction, rc=rc)
       if (rc /= ESMF_SUCCESS) call ESMF_Finalize(endflag=ESMF_END_ABORT)
@@ -1483,6 +1493,50 @@
    deallocate(tmp_correction)
    return
  end subroutine yyg_esmf_fields_definition
+
+ subroutine yyg_esmf_add_land_mask(fdin, nip, njp)
+   implicit none
+!
+    integer,  intent(in)  :: fdin
+    integer,  intent(in)  :: nip, njp
+!
+    ! Local variables
+    integer :: err, nx, ny, nk
+    integer :: njpo2
+    integer :: esmfComm, rc
+
+ !
+    real, dimension(nip, njp) :: fland
+    integer, dimension(nip, njp), target :: flnd_int_mask
+    integer, dimension(:, :), pointer :: flnd_yin, flnd_yan
+    integer, dimension(:, :), pointer :: ptr_mask_data => null()
+
+    ! External functions
+    integer, external :: fstlir
+!
+    err = fstlir(fland, fdin, nx, ny, nk, -1, ' ', -1, -1, -1, ' ', 'FLND')
+    ! Create land binary mask, baseddon FLND fraction
+    flnd_int_mask = merge(0, 1, fland > 1.0e-6)
+
+    njpo2 = njp * 0.5
+    flnd_yin(1:nip, 1:njpo2) => flnd_int_mask(1:nip, 1:njpo2)
+    flnd_yan(1:nip, 1:njpo2) => flnd_int_mask(1:nip, (njpo2+1):njp)
+
+    ! Update the YIn and Yan ESMF grids with fland masks
+    call ESMF_GridAddItem(esmf_yygrid1, itemflag=ESMF_GRIDITEM_MASK, &
+                          staggerloc=ESMF_STAGGERLOC_CENTER, rc=rc)
+    call ESMF_GridGetItem(esmf_yygrid1, itemflag=ESMF_GRIDITEM_MASK, &
+                          staggerloc=ESMF_STAGGERLOC_CENTER, farrayPtr=ptr_mask_data, rc=rc)
+    ptr_mask_data = flnd_yin(:,:)
+    !
+    call ESMF_GridAddItem(esmf_yygrid2, itemflag=ESMF_GRIDITEM_MASK, &
+                          staggerloc=ESMF_STAGGERLOC_CENTER, rc=rc)
+    call ESMF_GridGetItem(esmf_yygrid2, itemflag=ESMF_GRIDITEM_MASK, &
+                          staggerloc=ESMF_STAGGERLOC_CENTER, farrayPtr=ptr_mask_data, rc=rc)
+    ptr_mask_data = flnd_yan(:,:)
+
+    return
+ end subroutine yyg_esmf_add_land_mask
 
 !============================================================================
  subroutine regrid_yg_field_esmf(inarray_yin, inarray_yan, out_array, nig, njg)

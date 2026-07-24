@@ -573,7 +573,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
   use psizes_19
   use times_mod,   only : delt, kount, gmt
   use phys_consts, only : grav, rgas, rgasv, cpres, rgocp, pi, daylnt, eps1
-  use intervals,   only : lcsw, lclw, lscosp, isbeg, israd, ismon, ishf
+  use intervals,   only : isbeg, israd, ismon, ishf
   use agcm_types_mod,   only: phys_arrays_type
   use agcm_types_mod,   only: phys_options
   use agcm_types_mod,   only: phys_diag
@@ -725,10 +725,6 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
   real,   dimension(ilg,ilev)         :: zfsubl !<
   real,   dimension(ilg,ilev)         :: pf !<
   real,   dimension(ilg,ilev)         :: zf !<
-  real,   dimension(ilg,ilev)         :: rmixrol !<
-  real,   dimension(ilg,ilev)         :: smixrol !<
-  real,   dimension(ilg,ilev)         :: rrefrol !<
-  real,   dimension(ilg,ilev)         :: srefrol !<
   real,   dimension(ilg,ilev)         :: bcyload !<
   real,   dimension(ilg,ilev)         :: sclfrow_pre !<
   real,   dimension(ilg,ilev)         :: scdnrow_pre !<
@@ -980,8 +976,7 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
   call condensation(phys_arrays, throw, qrow, xrow, pressg, tfrow, hrow, zclf,    &
                     qlwc, qiwc, qc, rhc, dshj, shj, shtj, dpog, snow, rainls,     &
                     qcwvar, zfevap, zmratep, zfsnow, zmlwc, zfrain, zfsubl, zcdn, &
-                    clrfr, clrfs, rmixrol, smixrol, rrefrol, srefrol, qtn, hmn,   &
-                    il1, il2, lev, dtadv, saverad)
+                    clrfr, clrfs, qtn, hmn, il1, il2, lev, dtadv, saverad)
   !=======================================================================
   !
   call xtchem(phys_arrays, throw, qrow, xrow, pressg, dlonrow, radj, dshj, &
@@ -1061,10 +1056,9 @@ subroutine physici(jlat, qg, tg, xg, ug, vg, pressg, wg,  &
      xrow(il1:il2,1:ilev,ico2) = rmco2
   end if
   !
-  call radiation(phys_arrays, xrow, unotnd, rhc, pressg, shtj, shj, shxkj, dshj, dz,  &
-                 tfrow, hrow, qlwc, qiwc, qcwvar, rmixrol, smixrol, rrefrol, srefrol, &
-                 zclf, zcdn, sclfrow_pre, scdnrow_pre, slwcrow_pre, bcyload, dlonrow, &
-                 qc, lclw, lcsw,  lscosp, radj, kount, jlat, idimr, israd,            &
+  call radiation(phys_arrays, xrow, unotnd, rhc, pressg, shtj, shj, shxkj, dshj, dz,     &
+                 tfrow, hrow, qlwc, qiwc, qcwvar, sclfrow_pre, scdnrow_pre, slwcrow_pre, &
+                 zclf, zcdn, bcyload, dlonrow, qc, radj, kount, jlat, idimr, israd,      &
                  saverad, savebeg, save6hr, save3hr, save1hr, il1, il2, lev)
   !
   !=======================================================================

@@ -385,8 +385,9 @@
 
   call close_fstfile(fdin)
 
-  ! Main body of the program that loop through all the specified model output files
-  ! to perform the regridding of all output fields from YYG to global uniform grid
+  ! Main body of the program that loops through all the specified model output 
+  ! files to perform regridding of all output fields from YYG to global uniform
+  ! grid
   phy_wind_flds = ['SU  ', 'SV  ', 'UFS ', 'VFS ', 'OUFS', 'OVFS', &
                    'UFSI', 'VFSI', 'UFSO', 'VFSO', 'UFII', 'VFII', &
                    'SUL ', 'SVL ', 'UAI ', 'VAI ', '3H22', '3H23', &
@@ -652,8 +653,8 @@
     end if
 
     if (regrid_type(1:4) == "ESMF") then
-       ! Initialize the ESMF subsystem; while nesting ESMF on a single subset of each MPI rank,
-       ! to avoid ESM spliting data
+       ! Initialize the ESMF subsystem, while nesting ESMF on a single subset of
+       ! each MPI rank to avoid ESM spliting data
        write(rank_S, "(i4.4)") irank
        call MPI_Comm_split(MPI_COMM_WORLD, irank, 0, esmfComm, err)
        call ESMF_Initialize(mpiCommunicator=esmfComm, &
@@ -738,14 +739,14 @@
 
      var1 = wind_flds(nw)
      ncidx1 = wncid(nw)
-     call read_field(var1, field1, ip1Indx, cccLevs, nlevs, iunit, ni, nj, nkM, &
+     call read_field(var1, field1, ip1Indx,cccLevs, nlevs, iunit, ni, nj, nkM, &
                      xoff, yoff, calc_datetime_l, nseconds, ncidx1)
      ! No point in continuing if the first field of the pair is not found
      if (nlevs == 0) cycle
 
      var2 = wind_flds(nw + 1)
      ncidx2 = wncid(nw + 1)
-     call read_field(var2, field2, ip1Indx, cccLevs, nlevs, iunit, ni, nj, nkM, &
+     call read_field(var2, field2, ip1Indx,cccLevs, nlevs, iunit, ni, nj, nkM, &
                      xoff, yoff, calc_datetime_l, nseconds, ncidx2)
      if (nlevs == 0) cycle
      ! Rotate the wind fields, sub-grid by sub-grid, level by level
@@ -1625,9 +1626,9 @@
            endif
 
          else  ! regular CanAM
-       elseif (hyb_levels(kk) < 0.1 .and. hyb_levels(kk) >= 0.01) then
  !          new_levels(kk) = 99000 + nint(hyb_levels(kk) * 1.0e4) !99-level encoding
            new_levels(kk) = nint(hyb_levels(kk) * 1.0e3)
+         endif
 
        elseif (hyb_levels(kk) < 0.01 .and. hyb_levels(kk) >= 0.001) then
            new_levels(kk) = 0 - nint(hyb_levels(kk) * 1.0e5)
@@ -1642,7 +1643,8 @@
        else
            new_levels(kk) = -5000 - nint(hyb_levels(kk) * 1.0e10)
        end if
-     end do
+
+     enddo
 
  end function convert_hybrid_to_cccma
 

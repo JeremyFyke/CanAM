@@ -23,7 +23,7 @@
  sortie_p([LA,LO,DX,GMSK,FLND,FLKU,FLKR,DZG,PORG,PORF,DPTH]     , grid, 1, levels, 1, steps, 1)
 
  sortie_p([SRHN,SRHX,STMX,STMN,SWX,SWXU,SWXV,HBL,ILMO,
-           WTAB,LUIN,LUIM,LRIM,TSLK,T0LK,LZIC]                  , grid, 1, levels, 1, steps, 2)
+           WTAB,LUIN,LUIM,LRIM,TSLK,T0LK,LZIC,PHMN,PHMX]        , grid, 1, levels, 1, steps, 2)
 
  sortie_p([UFSO,VFSO,UFSI,VFSI,FSGO,FSGI,BEGO,BEGI,RFOL,ROFL,
            RAIL,SNOL,BWGO,BWGI,SLIM,SWAL,PSLL,CO2L,
@@ -32,10 +32,9 @@
  sortie_p([SICN,SIC,FARE,GTT,SNOT,ANT,FNT,TNT,RHNT,
            BCNT,REFT,ECO2,GR,FCOO,PHIS]                         , grid, 1, levels, 1, steps, 5)
 
- sortie_p([SWI,SRHI,PCPI,PCNI,PCCI,QFSI,QFNI,QFVI,UFII,VFII,HFLI,
-           HFSI,FDLL,FLGI,FSSI,FSIG,FSCI,FGCI,FLCI,FSOI,FSRI,OLRI,
-           OLCI,FRCI,PWTI,CLDL,CLWI,CICI,BLTI,PSMI,CDCI,CSCI,GTL,
-           TCDI,BCDI,STL,STDL,SUL,SVL]                          , grid, 1, levels, 1, steps, 6)
+ sortie_p([SRHI,PCPI,FDLL,FSSI,FSCI,FLCI,FSRI,OLRI,
+           OLCI,FRCI,PWTI,CLTI,CLWI,CICI,PBLI,
+           GTL,ISQ,STL,SUL,SVL]                                 , grid, 1, levels, 1, steps, 6)
 
  sortie_p([CLD,RH,CLW,CIC,OMET,TROP,TBAS,CO2,
            GT,GTA,SNO,WSNO,ZPND,REF,BCSN,DEPB,AN,RHON,TV,TN,
@@ -56,7 +55,7 @@
            VIXX,ALTI,TBND,EA55,RKM,RKH,RKQ,CAPE,CINH,BCD,BCS,TCD,
            TCS,CDCB,CSCB,DMC,SMC,DMCD,DMCU,PBLH]                , grid, 1, levels, 1, steps, 2, accum)
 
- sortie_p([DD4,DOX4,DOXD,
+ sortie_p([DD4,DOX4,DOXD,TTPS,TTPL,TTSC,TTLC,
            EAB4,EABB,EABO,EDSL,EDSO,ESVC,ESVE,NOXD,WDD4,WDS4,
            ESD,ESDA,ESDC,ESDX,DMSK,GUST,ZSPD,VGFR,SMFR,
            ODBV,ODSV,EXS1,EXS2,EXS3,EXS4,EXS5,EXST,ODS1,ODS2,

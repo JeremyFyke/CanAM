@@ -70,6 +70,7 @@ module fst_read_mod
    integer,parameter :: MYMSG_QUIET = 99
    integer, parameter :: FST_MIN_TIME_RES = 40  !fstinf min time/datev (sec) resolution in search
    integer, parameter :: FST_MIN_TIME_RES_PRE80 = 1840  !fstinf min time/datev (sec) resolution in search
+   integer, parameter :: FST_MIN_TIME_RES_PRE1900 = 86400  !fstinf min time/datev (sec) resolution in search
    real(REAL64), parameter :: SEC_PER_HR = 3600.d0
 
 contains
@@ -131,8 +132,11 @@ contains
       min_time_res = FST_MIN_TIME_RES
       if (searchdate /= RMN_ERR) then
          searchyear = cmcdate_year(searchdate)
-         if ((searchyear <= 1980) .or. (searchyear >= 2236)) &
+         if ((searchyear <= 1900) .or. (searchyear >= 2236)) then
+              min_time_res = FST_MIN_TIME_RES_PRE1900
+         else if (searchyear <= 1980) then
               min_time_res = FST_MIN_TIME_RES_PRE80
+         end if
          select case(fuzzopr)
          case(FST_FIND_GT)
             nhours_8 = dble(min_time_res)/SEC_PER_HR

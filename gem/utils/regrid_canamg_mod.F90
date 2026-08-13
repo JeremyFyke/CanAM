@@ -957,13 +957,9 @@
    if (nlevs == num_pfts) vert_dim_type(ncidx) = 'V' ! Assumes a land scheme field with PFTS
 
    ! For CMAM input (80 model levels), want CMAM-worthy pressure level output
-   ! (on 63 p-levs). Here I assume only CMAM has 63 or 80 (160 for GZ) levels;
-   ! this may need revisiting if anyone else goes crazy with tons of levels.
-   if ( pres_levels_L .and. nlevs==cmam_plevs ) then
-      is_CMAM = .true.
-      vert_dim_type(ncidx) = 'C'
-   endif
-   if (nlevs == cmam_modlev .or. nlevs == 2*cmam_modlev) is_CMAM = .true.
+   ! (on 63 p-levs). Here I assume only CMAM is written to 63 pressure levels;
+   ! may need revisiting if anyone else goes crazy with tons of levels.
+   if ( pres_levels_L .and. nlevs==cmam_plevs ) vert_dim_type(ncidx) = 'C'
 
    ! Reset "is_mom" and "is_thermo" for fields that we want to produce on both set of levels
    if (is_GZ_diag ) vert_dim_type(ncidx) = 'G'
@@ -971,7 +967,6 @@
    if (is_mom) vert_dim_type(ncidx) = 'M'
    if (any(flabel == alevhalf_vars)) vert_dim_type(ncidx) = 'E'
    if (nlevs > 1 .and. vert_dim_type(ncidx) == '$') vert_dim_type(ncidx) = 'L'
-
 
    return
  end subroutine read_field
@@ -1149,10 +1144,22 @@
    if (pres_levels_L) then
       ip1_kind = 2
       do k = 1, F_nkeys
+         ! cf /CanAM/gem/RPN_GEM/src/rpn-si/rmn/src/fstd98/convip_plus.f90
          call convip_plus(F_ip1s(k), zp1, ip1_kind, -1, dummy_S, .false.)
-         new_indx = findloc(pLevs, value=zp1, dim=1)
+
+         if (F_nkeys == cmam_plevs) then ! use CMAM pressure levels
+           if (F_ip1s(k) == 0) then      ! bad code for highest CMAM level
+             new_indx = 1
+           else
+             new_indx = findloc(CMAMplevs, value=zp1, dim=1)
+           endif
+           F_clevs(new_indx) = CMAMplevs(new_indx)
+
+         else   ! regular low-top pressure levels
+           new_indx = findloc(pLevs, value=zp1, dim=1)
+           F_clevs(new_indx) = pLevs(new_indx)
+         endif
          F_ip1_ind(k) = new_indx
-         F_clevs(new_indx) = pLevs(new_indx)
       end do
    else
 

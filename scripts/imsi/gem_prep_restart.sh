@@ -36,7 +36,7 @@ if (( _using_previous_restart == 1 )); then
       touch ${gem_input_dir}/cfg_0000/BUSPER.tar
       mkdir ${gem_config_dir}/busper
       for gemsrt in input_agcm_restart/GEMPHYS_RESTART/* ; do
-        ln -sf $gemrst ${gem_config_dir}/busper/$(basename ${gemrst})
+        ln -sf $(pwd)/$gemrst ${gem_config_dir}/busper/$(basename ${gemrst})
       done
    fi
 fi
@@ -54,9 +54,9 @@ mkdir -p $dyn_fields_dir
 #-- store files and store names in content
 # dyn fields
 if (( _using_previous_restart == 1 )); then
-   ln -sf input_agcm_restart/GEMDYN_RESTART.fst $dyn_fields_dir/dynfields.fst
+   ln -sf $(pwd)/input_agcm_restart/GEMDYN_RESTART.fst $dyn_fields_dir/dynfields.fst
 else
-   ln -sf gemdyn_init_file $dyn_fields_dir/dynfields.fst
+   ln -sf $(pwd)/gemdyn_init_file $dyn_fields_dir/dynfields.fst
 fi
 echo "1" > $dyn_fields_dir/content
 echo "dynfields.fst" >> $dyn_fields_dir/content

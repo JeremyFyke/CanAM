@@ -160,9 +160,39 @@ mv canam_gem_forcings.fst $phys_forcing_dir/canam_gem_forcings.fst
 # Add AMIP boundary condition fields (SST,SIC, and SICN)
 if [[ "${model_config}" != "ESM" && "$cpl_bc_to_gem" = .false. ]] ; then
 
-   editfst -s amip_bc_inputs -d analysis.fst -m errors -i <<EOF
+   if (( amip_bc_mode < 0 )) || (( amip_bc_mode == job_start_year )) ; then # transient AMIP boundary condition mode
+      editfst -s amip_bc_inputs -d analysis.fst -m errors -i <<EOF
  desire(-1,['SST','SIC','SICN'])
  desire(-1,['^^','>>','^>'])
  end
 EOF
+   else # repeated annual cycle mode
+     refyear=$(printf "%04d" ${amip_bc_mode})
+     refyear_prev=$((10#${refyear} - 1))
+     modelyear_prev=$(( modelyear - 1 ))
+     modelyear_next=$(( modelyear + 1 ))
+     refyear_next=$(( 10#${refyear} + 1 ))
+
+     amip_mid_month_dates=(1216 0116 0215 0316 0416 0516 0616 0716 0816 0916 1016 1116 1216 0116)
+     refdatetime=( $(echo ${refyear_prev}${amip_mid_month_dates[0]}"000000") )
+     modeldatetime=( $(echo ${modelyear_prev}${amip_mid_month_dates[0]}"000000") )
+     modelyear=$(printf "%04d" $job_start_year)
+     for mm in {1..12} ; do
+        refdatetime+=( $(echo ${refyear}${amip_mid_month_dates[$mm]}"000000") )
+        modeldatetime+=( $(echo ${modelyear}${amip_mid_month_dates[$mm]}"000000") )
+     done
+     refdatetime+=( $(echo ${refyear_next}${amip_mid_month_dates[13]}"000000") )
+     modeldatetime+=( $(echo ${modelyear_next}${amip_mid_month_dates[13]}"000000") )
+     rm -f dir_amip_bc
+     echo "  desire(-1,['^^','>>','^>'])" >>dir_amip_bc
+     for dt in ${!refdatetime[@]} ; do
+        incmcdate=$(r.date ${refdatetime[$dt]})
+        oucmcdate=$(r.date ${modeldatetime[$dt]})
+        echo " desire(-1,['SST','SIC','SICN'],-1,${incmcdate},-1,-1,-1)" >>dir_amip_bc
+        echo " zap(-1,-1,-1,${oucmcdate},-1,-1,-1)" >>dir_amip_bc
+        echo " stdcopi(-1)" >>dir_amip_bc
+     done
+     echo " end" >>dir_amip_bc
+     editfst -s amip_bc_inputs -d analysis.fst -i ./dir_amip_bc
+   fi
 fi

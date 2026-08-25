@@ -96,16 +96,8 @@ module diagnostics_main_mod
    !========================================================================
    !     * calculation of precipitable water.
    !
-   !pwatrol(il1:il2) = vertical_integral_hydrostatic_mass_weighted (qrow(il1:il2,:), &
-   !                                                                dpog(il1:il2,:), &
-   !                                                                ilev,ilg,il1,il2)
-   pwatrol(il1:il2) = 0.0
+   pwatrol = vertical_integral_hydrostatic_mass_weighted(qrow, dpog, ilev, ilg, il1, il2)
    !
-   do l=1,ilev
-      do il=il1,il2
-         pwatrol(il) = pwatrol(il) + dpog(il,l)*qrow(il,l)
-      end do
-   end do
    !=======================================================================
    ! * Accumulate diagnostic output fields.
 

@@ -1194,7 +1194,8 @@
   !
   if (phys_diag%extra_diag_1h) then
     do il = il1, il2
-         pa%flg1hrow (il)=pa%flg1hrow (il) + pa%flgrol(il)*save1hr
+         pa%flg1hrow (il)=pa%flg1hrow (il) + pa%flgrol(il) * save1hr
+         pa%fdl1hrow (il)=pa%fdl1hrow (il) + pa%fdlrol(il) * save1hr
          pa%fss1hrow (il)=pa%fss1hrow (il) + max((pa%fsvrol(il)+pa%fsirol(il)), zero) * save1hr
          pa%fsg1hrow (il)=pa%fsg1hrow (il) + max(pa%fsgrol(il), zero) * save1hr
          pa%fsd1hrow (il)=pa%fsd1hrow (il) + (max(pa%fsdrol(il), zero)) * save1hr

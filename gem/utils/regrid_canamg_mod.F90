@@ -873,9 +873,6 @@
 !         is_mom = .true.
 !         cycle
 !      end if
-
-      ! For CMAM pressure levels, use NLEV as the switch for overwriting
-      ! vert_dim_type from 'P' to 'C'; see below (around line 958)
       if (pres_levels_L) then
          vert_dim_type(ncidx) = 'P'
 

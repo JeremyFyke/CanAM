@@ -5,7 +5,7 @@
 !
 
  subroutine prep_phystep(F_stepcount, F_dt, inputobj, nbvar_input, imonth)
-   use phy_options,       only: jdateo, cplocn_l, phy_fst_restart_l
+   use phy_options,       only: jdateo, cplocn_l, phy_fst_restart_l, amip_bc_hint
    use msizes,            only: lndcvrmod
    use ctem_time,         only: c_clim_time, month, lndcvryr2
    use intervals
@@ -119,7 +119,7 @@
       if (.not. cplocn_l) then
          incfg_S = '(prep_phystep) Adding SST, sea ice mass/concentration to the input list'
          if (mynode == 0) write(*, *) trim(incfg_S)
-         incfg_S = 'freq=hour,0,24; search=ANAL; hinterp=linear; tinterp=linear;'
+         incfg_S = 'freq=hour,0,24; search=ANAL; tinterp=linear; hinterp=' // trim(amip_bc_hint) // ';'
          istat = min(inputio_add(inputobj%cfg, 'in=SST ; ' // trim(incfg_S)), istat)
          istat = min(inputio_add(inputobj%cfg, 'in=SIC ; ' // trim(incfg_S)), istat)
          istat = min(inputio_add(inputobj%cfg, 'in=SICN; ' // trim(incfg_S)), istat)

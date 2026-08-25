@@ -150,9 +150,12 @@ module phy_options
    logical           :: cplocn_l = .true.
    ! Logical to indicate if the ocean bio-geochemistry option is enabled or not
    logical           :: biogeochem_l = .true.
+
+   ! Horizontal interpolation method for AMIP boundary conditions input forcings
+   character(len=8)  :: amip_bc_hint = 'nearest'
    namelist /canam_gem_cfgs/ zt, zu, &
                              phy_fst_restart_l, &
-                             cplocn_l, biogeochem_l
+                             cplocn_l, biogeochem_l, amip_bc_hint
 
  contains
 

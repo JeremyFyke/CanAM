@@ -100,7 +100,6 @@
   !     * molecular weight of dry air for conversion between vmr and mmr.
   real, parameter :: air_mwg = 28.970
   real    :: sicn_crt !<
-  real    :: swmod
   real,   dimension(ilg,im) :: cdhrot !< Variable description\f$[units]\f$
   real,   dimension(ilg) :: cdh !<
   real,   dimension(ilg) :: depbrox !<
@@ -483,6 +482,7 @@
   !     * get mslp at this step (in mbs).
   !
   call mslp(pmsl, tref, pressg, pa%phisrow, shjlev, ilg, il1, il2)
+
   !===========================================================================
   !     * accumulate required diagnostic fields.
   !     * accumulate screen/annemometer level fields and update diurnal
@@ -499,16 +499,15 @@
     pa%rainsrol(il)=pa%rainsrol(il)+rain   (il)*savebeg
     pa%snowsrol(il)=pa%snowsrol(il)+snow   (il)*savebeg
     !
-    swmod=(sfcurow(il)**2+sfcvrow(il)**2)**0.5
-
+    pa%swrol(il) = (sfcurow(il)**2 + sfcvrow(il)**2)**0.5
     pa%strow(il)=pa%strow(il)+sfctrow(il)*saverad
     pa%stdarow(il)=pa%stdarow(il)+sfctdrow(il)*saverad
     pa%sqrow(il)=pa%sqrow(il)+sfcqrow(il)*saverad
     pa%surow(il)=pa%surow(il)+sfcurow(il)*saverad
     pa%svrow(il)=pa%svrow(il)+sfcvrow(il)*saverad
     pa%srhrow(il)=pa%srhrow(il)+sfchrow(il)*saverad
-    pa%swarow (il)=pa%swarow (il)+swmod   *saverad
-    pa%swarol (il)=pa%swarol (il)+swmod   *savebeg
+    pa%swarow (il)=pa%swarow (il)+pa%swrol(il)*saverad
+    pa%swarol (il)=pa%swarol (il)+pa%swrol(il)*savebeg
     pa%pmslrol(il)=pa%pmslrol(il)+pmsl(il)*savebeg
     !
     pa%strol(il)=sfctrow(il)
@@ -517,7 +516,6 @@
     pa%svrol(il)=sfcvrow(il)
     pa%sqrol(il)=sfcqrow(il)
 
-    pa%swrol(il)   = swmod
     pa%srhrol(il)  = sfchrow(il)
 
     pa%gtrol(il)   = pa%gtrow(il)
@@ -529,7 +527,7 @@
       pa%srhxrow (il)=sfchrow(il)
       pa%stmxrow(il)=sfctrow(il)
       pa%stmnrow(il)=sfctrow(il)
-      pa%swxrow (il)=swmod
+      pa%swxrow (il)=pa%swrol(il)
       pa%swxurow(il)=sfcurow(il)
       pa%swxvrow(il)=sfcvrow(il)
     end do
@@ -543,8 +541,8 @@
       end if
       pa%stmxrow(il)=max(sfctrow(il),pa%stmxrow(il))
       pa%stmnrow(il)=min(sfctrow(il),pa%stmnrow(il))
-      if (swmod>pa%swxrow(il)) then
-        pa%swxrow (il)=swmod
+      if (pa%swrol(il) > pa%swxrow(il)) then
+        pa%swxrow (il)=pa%swrol(il)
         pa%swxurow(il)=sfcurow(il)
         pa%swxvrow(il)=sfcvrow(il)
       end if
@@ -556,7 +554,7 @@
     do il = il1,il2
       pa%hfs3hrow (il)=pa%hfs3hrow (il)+hfsrol (il)*save3hr
       pa%hfl3hrow (il)=pa%hfl3hrow (il)+hflrol (il)*save3hr
-      pa%swa3hrow(il) =pa%swa3hrow(il)  +swmod*save3hr
+      pa%swa3hrow(il) =pa%swa3hrow(il) +pa%swrol(il)*save3hr
       pa%wgl3hrow(il)=pa%wglrow(il,1)
       pa%wgf3hrow(il)=pa%wgfrow(il,1)
     end do
@@ -566,7 +564,7 @@
       ! 6-hour output (averaged)
     do il = il1,il2
       pa%srh6hrow(il)  =pa%srh6hrow(il)   +sfchrow(il)*save6hr
-      pa%swa6hrow(il)  =pa%swa6hrow(il)   +swmod*save6hr
+      pa%swa6hrow(il)  =pa%swa6hrow(il)   +pa%swrol(il)*save6hr
       pa%st6hrow(il)   =pa%st6hrow(il)    +sfctrow(il)*save6hr
       pa%gt6hrow(il)   =pa%gt6hrow(il)    +pa%gtrow(il)*save6hr
       pa%su6hrow(il)   =pa%su6hrow(il)    +sfcurow(il)*save6hr
@@ -584,7 +582,7 @@
       pa%hfs1hrow (il)=pa%hfs1hrow (il)+hfsrol (il)*save1hr
       pa%hfl1hrow (il)=pa%hfl1hrow (il)+hflrol (il)*save1hr
       pa%srh1hrow(il) =pa%srh1hrow(il) +sfchrow(il)*save1hr
-      pa%swa1hrow(il) =pa%swa1hrow(il) +swmod*save1hr
+      pa%swa1hrow(il) =pa%swa1hrow(il) +pa%swrol(il)*save1hr
       pa%st1hrow(il)  =pa%st1hrow(il)  +sfctrow(il)*save1hr
       pa%gt1hrow(il)  =pa%gt1hrow(il)  +pa%gtrow(il)*save1hr
       pa%ps1hrow(il)  =pa%ps1hrow(il)  + pressg(il)*save1hr

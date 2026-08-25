@@ -71,7 +71,6 @@
   real, intent(in),    dimension(ilg,ilev)       :: dpog   !< Mass of air in grid cell area \f$[kg/m2]\f$
   !
   !
-  real,   dimension(ilg)            :: prerow !<
   real,   dimension(ilg)            :: raindc !<
   real,   dimension(ilg)            :: rainsc !<
   real,   dimension(ilg)            :: wstrol !<
@@ -396,14 +395,12 @@
     rainls (il) = max (zero, rainls(il))
     rain   (il) = rainls(il) + raindc(il) + rainsc(il)
     snow   (il) = max (zero, snow(il))
-    prerow (il) = rain(il) + snow(il)
-    pa%pcprow (il) = pa%pcprow (il) + prerow(il)*saverad
+    pa%pcprol (il) = rain(il) + snow(il)
+    pa%pcprow (il) = pa%pcprow (il) + pa%pcprol(il)*saverad
     pa%pcpcrow(il) = pa%pcpcrow(il) + raindc(il)*saverad
     pa%pcpsrow(il) = pa%pcpsrow(il) + rainsc(il)*saverad
 
     !         * sample the precipitation
-
-    pa%pcprol(il)  = prerow(il)
 !    pa%pcpcrol(il) = raindc(il)
     !
     !         * surface wind speed with gustiness factor (now only
@@ -416,17 +413,16 @@
     gustrol(il)=sqrt(gustfac)
   end do
   if (phys_diag%extra_diag_1h) then
-     pa%pcpr1hrow(il1:il2)  = pa%pcpr1hrow(il1:il2) + rain(il1:il2) * save1hr
+     pa%pcp1hrow(il1:il2)  = pa%pcp1hrow(il1:il2) + pa%pcprol(il1:il2) * save1hr
 !     pa%pcpc1hrow(il1:il2)  = pa%pcpc1hrow(il1:il2) + raindc(il1:il2)*save1hr
 !     pa%pcpl1hrow(il1:il2)  = pa%pcpl1hrow(il1:il2) + rainls(il1:il2)*save1hr
 !     pa%pcps1hrow(il1:il2)  = pa%pcps1hrow(il1:il2) + rainsc(il1:il2)*save1hr
   end if
   if (phys_diag%extra_diag_3h) then
-     pa%pcp3hrow(il1:il2)   = pa%pcp3hrow (il1:il2) + prerow(il1:il2)*save3hr
+     pa%pcp3hrow(il1:il2)   = pa%pcp3hrow (il1:il2) + pa%pcprol(il1:il2)*save3hr
   end if
   if (phys_diag%extra_diag_6h) then
      pa%pcpr6hrow (il1:il2) = pa%pcpr6hrow (il1:il2) + rain(il1:il2)*save6hr
-     pa%pcpn6hrow (il1:il2) = pa%pcpn6hrow (il1:il2) + snow(il1:il2)*save6hr
   end if
   !
   if (ishf/=0) then

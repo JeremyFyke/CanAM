@@ -125,7 +125,6 @@
   integer :: xoffset, yoffset
   integer :: maxlevs
 
-  integer, dimension(:), allocatable :: ip1Indx
   integer, dimension(:), allocatable :: cccLevs
   real, dimension(:, :, :), pointer :: fld3D
   real, dimension(:, :),  allocatable, target :: lat_sub1, lon_sub1, lat_sub2, lon_sub2
@@ -350,7 +349,7 @@
 
   maxlevs = nkM * 2
   allocate(fld3D(nip, njp, maxlevs), stat=err)
-  allocate(ip1Indx(maxlevs), cccLevs(maxlevs))
+  allocate(cccLevs(maxlevs))
 
   if (pres_levels_L) then
      file_prefix = trim(Path_workdir_S) // "/input/pres/" // start_date // "_0000"
@@ -364,9 +363,9 @@
      do iv = 1, num_invariant_flds
         nomvar = invariant_flds(iv)
 
-        call read_field(nomvar, fld3D, ip1Indx, cccLevs, nlevs, fdin, nip, njp, &
+        call read_field(nomvar, fld3D, cccLevs, nlevs, fdin, nip, njp, &
                         maxlevs, xoffset, yoffset, do_datetime, ntime, iv)
-        call write_field(nomvar, fld3D, ip1Indx, cccLevs, maxlevs, nlevs, ntime, iv)
+        call write_field(nomvar, fld3D, cccLevs, maxlevs, nlevs, ntime, iv)
      end do
   end if
   write(stdout, *) "file_prefix: ", trim(file_prefix)
@@ -408,9 +407,9 @@
            cycle
         end if
 
-        call read_field(nomvar, fld3D, ip1Indx, cccLevs, nlevs, fdin, nip, njp, &
+        call read_field(nomvar, fld3D, cccLevs, nlevs, fdin, nip, njp, &
                         maxlevs, xoffset, yoffset, do_datetime, ntime, ncidx)
-        call write_field(nomvar, fld3D, ip1Indx, cccLevs, maxlevs, nlevs, ntime, ncidx)
+        call write_field(nomvar, fld3D, cccLevs, maxlevs, nlevs, ntime, ncidx)
 
      end do
      ! Read, regrid and write out the regrridded wind (vector) fields separately
@@ -431,9 +430,9 @@
            cycle
         end if
 
-        call read_field(nomvar, fld3D, ip1Indx, cccLevs, nlevs, fdin, nid, njd, &
+        call read_field(nomvar, fld3D, cccLevs, nlevs, fdin, nid, njd, &
                         maxlevs, xoffset, yoffset, do_datetime, ntime, ncidx)
-        call write_field(nomvar, fld3D, ip1Indx, cccLevs, maxlevs, nlevs, ntime, ncidx)
+        call write_field(nomvar, fld3D, cccLevs, maxlevs, nlevs, ntime, ncidx)
 
      end do
      call read_wind_fields(dyn_wind_flds, num_dyn_wind_flds, subgridids, nsubgrids, &
@@ -515,7 +514,7 @@
   end if
   deallocate(lon_bounds, lat_bounds)
   deallocate(fld3D, stat=err)
-  deallocate(ip1Indx, cccLevs)
+  deallocate(cccLevs)
   if (.not. pres_levels_L) deallocate(ccc_mom_lev, ccc_therm_lev)
 
   if (regrid_type(1:4) == "ESMF") then
@@ -710,7 +709,6 @@
   integer :: nlevs, npts
   integer :: ncidx1, ncidx2
   integer :: ik, nw, ier
-  integer, dimension(nkM) :: ip1Indx
   integer, dimension(nkM) :: cccLevs
   real :: nseconds
 
@@ -723,14 +721,14 @@
 
      var1 = wind_flds(nw)
      ncidx1 = wncid(nw)
-     call read_field(var1, field1, ip1Indx, cccLevs, nlevs, iunit, ni, nj, nkM, &
+     call read_field(var1, field1, cccLevs, nlevs, iunit, ni, nj, nkM, &
                      xoff, yoff, calc_datetime_l, nseconds, ncidx1)
      ! No point in continuing if the first field of the pair is not found
      if (nlevs == 0) cycle
 
      var2 = wind_flds(nw + 1)
      ncidx2 = wncid(nw + 1)
-     call read_field(var2, field2, ip1Indx, cccLevs, nlevs, iunit, ni, nj, nkM, &
+     call read_field(var2, field2, cccLevs, nlevs, iunit, ni, nj, nkM, &
                      xoff, yoff, calc_datetime_l, nseconds, ncidx2)
      if (nlevs == 0) cycle
      ! Rotate the wind fields, sub-grid by sub-grid, level by level
@@ -761,15 +759,15 @@
         end do
      end if
 
-     call write_field(var1, field1, ip1Indx, cccLevs, nkM, nlevs, nseconds, ncidx1)
-     call write_field(var2, field2, ip1Indx, cccLevs, nkM, nlevs, nseconds, ncidx2)
+     call write_field(var1, field1, cccLevs, nkM, nlevs, nseconds, ncidx1)
+     call write_field(var2, field2, cccLevs, nkM, nlevs, nseconds, ncidx2)
   end do
 
   return
  end subroutine read_wind_fields
 
 !============================================================================
- subroutine read_field(flabel, fvar, ip1_indx, ccclevels, nlevs, iun, ni, nj, &
+ subroutine read_field(flabel, fvar, ccclevels, nlevs, iun, ni, nj, &
                        nvk, xoffset, yoffset, calc_datetime, ntime, ncidx)
    implicit none
 
@@ -777,7 +775,6 @@
    integer, intent(in)  :: xoffset, yoffset
    integer, intent(in)  :: ncidx
    integer, intent(out) :: nlevs
-   integer, dimension(nvk), intent(out) :: ip1_indx
    integer, dimension(nvk), intent(out) :: ccclevels
    real, dimension(nip, njp, nvk), intent(out) :: fvar
    character(len=4), intent(in)  :: flabel
@@ -796,6 +793,7 @@
    logical :: is_thermo, is_mom, is_vwind, is_GZ_diag
    integer, dimension(nvk) :: keys
    integer, dimension(nvk) :: ip1s
+   integer, dimension(nvk) :: ip1_indx
    real, dimension(ni, nj) :: fvar2D
    real :: jdat
    real(kind=real64) :: nhours
@@ -845,6 +843,7 @@
                    ip1, ip2x, ip3x, typvarx, nomvar, etiketx, grtyp,           &
                    ig1x, ig2x, ig3x, ig4x, swax, lngx, dltfx, ubcx, ex1x, ex2x, ex3x)
 
+      ip1s(ik) = ip1
       ! Determine if thermodynamic or momentum diagnostic level exist
 !!      if (ip1 == ip1vT(1) .and. nkeys >= (nKT - 2)) then
 !      if (ip1 == ip1vT_diag) then
@@ -856,7 +855,6 @@
 !         is_mom = .true.
 !         cycle
 !      end if
-      ! Deji's modifs from Oct 31 2025
       if (pres_levels_L) then
          vert_dim_type(ncidx) = 'P'
       else !if (.not. pres_levels_L) then
@@ -876,15 +874,7 @@
       end if
 
       jk = jk + 1
-      ip1s(jk) = ip1
 
-      err = fstluk(fvar2D, keys(ik), nx, ny, nz)
-      if (yinyang_grd_l) then
-         fvar(1:nip, 1:njpo2, jk) = fvar2D(istart:iend, jstart:jend) * grid_mask_sub(1:nip, 1:njpo2)
-         fvar(1:nip, (njpo2+1):njp, jk) = fvar2D(istart:iend, jstart2:jend2) * grid_mask_sub(1:nip, 1:njpo2)
-      else
-         fvar(1:nip, 1:njpo2, jk) = fvar2D(istart:iend, jstart:jend)
-      end if
    end do
 
    nhours = dble(npasx * deetx) / 3600.0d0
@@ -901,33 +891,51 @@
       calc_datetime = .true.
    end if
 
-   nlevs = jk
+   if (is_GZ_diag) then
+      is_mom = .false. ; is_thermo = .false.
+      ! Extract only the thermodynamic levels from GZ
+      if (trim(flabel) == 'GZ') then
+         is_thermo = .true.
+         is_GZ_diag = .false.
+      end if
+   end if
+
+   if (jk == 0) return
+
+   if (jk == 1) then
+      ip1_indx(1) = 1
+      ccclevels(1) = 1
+   else
+      call reorder_keys(ip1s, ip1_indx, ccclevels, nkeys, nvk, &
+                        is_mom, is_thermo, is_vwind, is_GZ_diag)
+
+   end if
+
+   ! Re-arrange the data on the vertical axis based on the sorted levels
+   nlevs = 0
+   do ik = 1, nkeys
+      jk = ip1_indx(ik)
+      if (jk < 1) cycle
+      nlevs = nlevs + 1
+      err = fstluk(fvar2D, keys(ik), nx, ny, nz)
+      if (yinyang_grd_l) then
+         fvar(1:nip, 1:njpo2, jk) = fvar2D(istart:iend, jstart:jend) * grid_mask_sub(1:nip, 1:njpo2)
+         fvar(1:nip, (njpo2+1):njp, jk) = fvar2D(istart:iend, jstart2:jend2) * grid_mask_sub(1:nip, 1:njpo2)
+      else
+         fvar(1:nip, 1:njpo2, jk) = fvar2D(istart:iend, jstart:jend)
+      end if
+   end do
 
    if (nlevs == soil_nlevs) vert_dim_type(ncidx) = 'S' ! Assumes a land scheme field with soil levels
    if (nlevs == num_pfts) vert_dim_type(ncidx) = 'V' ! Assumes a land scheme field with PFTS
 
-   if (is_GZ_diag) then
-      is_mom = .false. ; is_thermo = .false.
-      vert_dim_type(ncidx) = 'G'
-      ! Extract only the thermodynamic levels from GZ
-      if (trim(flabel) == 'GZ') then
-         is_GZ_diag = .false. ; is_thermo = .true.
-      end if
-   end if
+   ! Reset "is_mom" and "is_thermo" for fields that we want to produce on both set of levels
+   if (is_GZ_diag ) vert_dim_type(ncidx) = 'G'
    if (is_thermo) vert_dim_type(ncidx) = 'T'
    if (is_mom) vert_dim_type(ncidx) = 'M'
    if (any(flabel == alevhalf_vars)) vert_dim_type(ncidx) = 'E'
    if (nlevs > 1 .and. vert_dim_type(ncidx) == '$') vert_dim_type(ncidx) = 'L'
 
-   if (nlevs == 0) return
-
-   if (nlevs == 1) then
-      ip1_indx(1) = 1
-      ccclevels(1) = 1
-   else
-      call reorder_keys(ip1s, ip1_indx, ccclevels, nkeys, nlevs, nvk, &
-                        is_mom, is_thermo, is_vwind, is_GZ_diag)
-   end if
 
    return
  end subroutine read_field
@@ -981,11 +989,10 @@
  end subroutine close_fstfile
 
 !============================================================================
- subroutine write_field(flabel, fvar, ip1_indx, ccclevels, nvk, nlevs, ntime, ncid)
+ subroutine write_field(flabel, fvar, ccclevels, nvk, nlevs, ntime, ncid)
    implicit none
 
    integer, intent(in)  :: nlevs, nvk, ncid
-   integer, dimension(nvk), intent(in) :: ip1_indx
    integer, dimension(nvk), intent(in) :: ccclevels
    real, dimension(nip, njp, nvk), intent(in), target :: fvar
    character(len=4),  intent(in) :: flabel
@@ -997,7 +1004,7 @@
    ! Diagnostic COSP fields on set cosp_nlevs
    character(len=4), dimension(6) :: cosp_diags = ['CLPP', 'CLPM', 'CLCP', &
                                                    'CLCM', 'CIPP', 'CIPM']
-   integer :: err, ik, jk, nk, nk_out, jkmax
+   integer :: err, ik, jk
    real, dimension(ni_out, nj_out) :: outfld, outfld_yin, outfld_yan
    real, dimension(ni_out, nj_out, nlevs), target :: fvar_g
    real, dimension(:, :), pointer :: fvar2D
@@ -1016,19 +1023,11 @@
 
    if (nlevs < 1) return
 
-   nk = 1
-   nk_out = 0
-   jkmax = 1
-
    split_levels = any(flabel == tracer_diags)
    is_cosp_l = any(flabel == cosp_diags)
 
    if (yinyang_grd_l) then
       do ik = 1, nlevs
-         jk = ip1_indx(ik)
-         if (jk < 1) cycle
-         jkmax = max(jk, jkmax)
-         nk_out = nk_out + 1
          fvar2D_yin(1:nip, 1:njpo2) = fvar(1:nip, 1:njpo2, ik)
          fvar2D_yan(1:nip, 1:njpo2) = fvar(1:nip, (njpo2+1):njp, ik)
 
@@ -1043,17 +1042,10 @@
             outfld = (outfld_yin + outfld_yan) / grid_mask_corr_r4
          end if
 
-         fvar_g(1:ni_out, 1:nj_out, jk) = outfld(1:ni_out, 1:nj_out)
+         fvar_g(1:ni_out, 1:nj_out, ik) = outfld(1:ni_out, 1:nj_out)
       end do
-      if (jkmax > nk_out .or. jkmax /= nk_out) then
-         write(*, *) 'jkmax /= nk_out: ', flabel, jkmax, nk_out, nlevs
-         stop
-      end if
    else
       do ik = 1, nlevs
-         jk = ip1_indx(ik)
-         if (jk < 1) cycle
-         nk_out = nk_out + 1
          fvar_g(1:ni_out, 1:nj_out, jk) = fvar(1:nip, 1:njpo2, ik)
       end do
    end if
@@ -1062,15 +1054,15 @@
    select case (flabel)
       case ("TT")
         fvar_g = fvar_g + tnams    ! converts from deg. C to K
-       case ("UU", "VV")
+      case ("UU", "VV")
         fvar_g = fvar_g * knots2ms ! converts from knots to m/s2
-       case ("GZ")
+      case ("GZ")
         fvar_g = fvar_g * 10.0     ! converts from dam to meters
    end select
 
    if (write_netcdf_output) then
       call ncf_def(flabel, ni_out, nj_out, nlevs, vert_dim_type(ncid), len_land_pft, ncid)
-      call ncf_write(fvar_g, ni_out, nj_out, nk_out, ntime, ncid)
+      call ncf_write(fvar_g, ni_out, nj_out, nlevs, ntime, ncid)
    else
       !if (split_levels) then
       !   do jk = 1, nlevs
@@ -1080,9 +1072,9 @@
       !      call ccc_write(fvar_g(:, :, jk:jk), ni_out, nj_out, 1, olabl, levels_enc(jk:jk), ntime, ncid)
       !   end do
       !else
-         levels_enc(1:nk_out) = ccclevels(1:nk_out)
-         if (is_cosp_l .and. (nk_out == cosp_nlevs)) then
-            levels_enc(1:nk_out) = cosplevs(1:nk_out)
+         levels_enc(1:nlevs) = ccclevels(1:nlevs)
+         if (is_cosp_l .and. (nlevs == cosp_nlevs)) then
+            levels_enc(1:nlevs) = cosplevs(1:nlevs)
          end if
 
          ! Additionally unit conversion for ccc-format writes
@@ -1092,7 +1084,7 @@
             fvar_g = log(fvar_g)
          end if
 
-         call ccc_write(fvar_g, ni_out, nj_out, nk_out, flabel, levels_enc, ntime, ncid)
+         call ccc_write(fvar_g, ni_out, nj_out, nlevs, flabel, levels_enc, ntime, ncid)
       !end if
    end if
 
@@ -1100,12 +1092,11 @@
  end subroutine write_field
 
 !============================================================================
- subroutine reorder_keys(F_ip1s, F_ip1_ind, F_clevs, F_nkeys, F_nlevs, nvk, &
+ subroutine reorder_keys(F_ip1s, F_ip1_ind, F_clevs, F_nkeys, nvk, &
                          is_mom, is_thermo, is_vwind, is_GZ_diag)
    implicit none
 
    integer, intent(in) :: F_nkeys, nvk
-   integer, intent(inout) :: F_nlevs
    logical, intent(in) :: is_mom, is_thermo, is_vwind, is_GZ_diag
    integer, dimension(nvk), intent(in)  :: F_ip1s
    integer, dimension(nvk), intent(out) :: F_ip1_ind
@@ -1118,6 +1109,7 @@
    if (F_nkeys == 1) return
 
    F_ip1_ind(:) = -1
+   F_clevs(:) = -1
    if (pres_levels_L) then
       ip1_kind = 2
       do k = 1, F_nkeys
@@ -1126,34 +1118,9 @@
          F_ip1_ind(k) = new_indx
          F_clevs(new_indx) = pLevs(new_indx)
       end do
-
    else
 
-      if (is_mom) then
-         do k = 1, F_nkeys
-            new_indx = findloc(ip1vM, value=F_ip1s(k), dim=1)
-            if (new_indx < 1 .or. F_ip1s(k) == ip1vM_diag) cycle
-            F_ip1_ind(k) = new_indx
-            F_clevs(new_indx) = ccc_mom_lev(new_indx)
-         end do
-      else if (is_thermo) then
-         jk = 0
-         do k = 1, F_nkeys
-            new_indx = findloc(ip1vT, value=F_ip1s(k), dim=1)
-            if (new_indx < 1 .or. F_ip1s(k) == ip1vT_diag) cycle
-            jk = jk + 1
-            F_ip1_ind(jk) = new_indx
-            F_clevs(new_indx) = ccc_therm_lev(new_indx)
-         end do
-         F_nlevs = jk
-      else if (is_vwind) then
-         do k = 1, F_nkeys
-            new_indx = findloc(ip1vW, value=F_ip1s(k), dim=1)
-            if (new_indx < 1 .or. F_ip1s(k) == ip1vT_diag) cycle
-            F_ip1_ind(k) = new_indx
-            F_clevs(new_indx) = ccc_therm_lev(new_indx)
-         end do
-      else if (is_GZ_diag) then
+      if (is_GZ_diag) then
          do k = 1, F_nkeys
             nm = findloc(ip1vM, value=F_ip1s(k), dim=1)
             if (nm < 1) cycle
@@ -1169,6 +1136,27 @@
             F_ip1_ind(k) = new_indx
             F_clevs(new_indx) = ccc_therm_lev(nm)
             hybg(new_indx) = hybt(nm)
+         end do
+      else if (is_mom) then
+         do k = 1, F_nkeys
+            new_indx = findloc(ip1vM, value=F_ip1s(k), dim=1)
+            if (new_indx < 1 .or. F_ip1s(k) == ip1vM_diag .or. hybm(new_indx) == 1.0) cycle
+            F_ip1_ind(k) = new_indx
+            F_clevs(new_indx) = ccc_mom_lev(new_indx)
+         end do
+      else if (is_thermo) then
+         do k = 1, F_nkeys
+            new_indx = findloc(ip1vT, value=F_ip1s(k), dim=1)
+            if (new_indx < 1 .or. F_ip1s(k) == ip1vT_diag .or. hybt(new_indx) == 1.0) cycle
+            F_ip1_ind(k) = new_indx
+            F_clevs(new_indx) = ccc_therm_lev(new_indx)
+         end do
+      else if (is_vwind) then
+         do k = 1, F_nkeys
+            new_indx = findloc(ip1vW, value=F_ip1s(k), dim=1)
+            if (new_indx < 1 .or. F_ip1s(k) == ip1vT_diag) cycle
+            F_ip1_ind(k) = new_indx
+            F_clevs(new_indx) = ccc_therm_lev(new_indx)
          end do
       else
          ip1_kind = 3

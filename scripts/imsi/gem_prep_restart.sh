@@ -34,7 +34,9 @@ if (( _using_previous_restart == 1 )); then
       # NOTE: we currently need this fake tar file as a signal file for GEM
       touch ${prep_config_dir}/BUSPER.tar
       mkdir ${prep_config_dir}/busper
-      mv input_agcm_restart/GEMPHYS_RESTART/* ${prep_config_dir}/busper/
+      for gemsrt in input_agcm_restart/GEMPHYS_RESTART/* ; do
+        ln -sf $(pwd)/$gemrst ${prep_config_dir}/busper/$(basename ${gemrst})
+      done
    fi
 fi
 
@@ -51,9 +53,9 @@ mkdir -p $dyn_fields_dir
 #-- store files and store names in content
 # dyn fields
 if (( _using_previous_restart == 1 )); then
-   mv input_agcm_restart/GEMDYN_RESTART.fst $dyn_fields_dir/dynfields.fst
+   ln -sf $(pwd)/input_agcm_restart/GEMDYN_RESTART.fst $dyn_fields_dir/dynfields.fst
 else
-   cp gemdyn_init_file $dyn_fields_dir/dynfields.fst
+   ln -sf $(pwd)/gemdyn_init_file $dyn_fields_dir/dynfields.fst
 fi
 echo "1" > $dyn_fields_dir/content
 echo "dynfields.fst" >> $dyn_fields_dir/content

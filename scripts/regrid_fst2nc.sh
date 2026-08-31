@@ -77,11 +77,11 @@ echo " expDate_S = '${exp_start_date}' ,  " >> regridding_settings.nml
 echo " model_resol = ${AGCM_HXY_RES} , " >> regridding_settings.nml
 echo " nc_deflate_L = ${nc_deflate} , " >> regridding_settings.nml
 
-# Run the conversion program monthly, if date range is greater than 1 month (30 days), else run it daily
+# Run the conversion program monthly, if date range is greater than 1 month (31 days), else run it daily
 stop_yyyymmdd=$(echo $job_stop_date | sed "s/-//g" | cut -c1-8)
 numHrs=$(r.date ${stop_yyyymmdd} ${start_yyyymmdd})
 numDays=$(( (numHrs+24) / 24 ))
-if (( numDays >= 31 )) ; then
+if (( numDays > 31 )) ; then
    echo " numDays = 0 , " >> regridding_settings.nml
    echo "/ "  >> regridding_settings.nml
    for mm in $(seq $job_start_month $job_stop_month) ; do
@@ -129,7 +129,7 @@ for vertyp in model pres ; do
    else
       oprefix="pc"
    fi
-   if (( numDays >= 31 )) ; then
+   if (( numDays > 31 )) ; then
       for mm in $(seq ${job_start_month} ${job_stop_month}); do
           mo=$(printf "%02d" ${mm})
           ncdir=${oprefix}_${runid}_${job_start_YYYY}_m${mo}_nc
@@ -137,7 +137,7 @@ for vertyp in model pres ; do
       done
    else
       # TODO: This needs to be updated to handle output across multiple days in the future
-      ncdir=${oprefix}_${runid}_${job_start_YYYY}${job_start_MM}${job_start_DD}_nc
+      ncdir=${oprefix}_${runid}_${start_yyyymmdd}_nc
       save $workdir/output/${vertyp}/ncdir/${start_yyyymmddhh}_00 $ncdir
    fi
 done

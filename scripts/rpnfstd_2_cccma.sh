@@ -204,25 +204,33 @@ rm -f regridding_settings.nml
 echo "&regrid_opt" > regridding_settings.nml
 echo " Path_workdir_S = '$workdir' , " >> regridding_settings.nml
 echo " outfile_type = '${output_type}' , " >> regridding_settings.nml
-echo " runDate_S = '${gem_date_string}00' , " >> regridding_settings.nml
 echo " runStart_S = '${job_yyyymmddhh}' , " >> regridding_settings.nml
 echo " expDate_S = '${exp_start_date}' ,  " >> regridding_settings.nml
 echo " numDays = 0 , " >> regridding_settings.nml
 echo " model_resol = ${AGCM_HXY_RES} , " >> regridding_settings.nml
 echo "/ "  >> regridding_settings.nml
+
 ### Run the ESMF-based regrid program monthly (only on model levels)
-for mm in $(seq $job_start_month $job_stop_month) ; do
+# This assumes model job_start_DD is not 29,30, or 31
+current_date=${job_yyyymmdd}
+end_date=$(echo $job_stop_date | sed "s/-//g" | cut -c1-8)
+mm=0
+while (( current_date < end_date )); do
+    # Increment the date variable by 1 month for the next iteration
+    mm=$(( mm + 1 ))
     mo=$(printf "%02d" ${mm})
     touch error_status_model_$mo
-    (${conv_exec} $mo "model" > ${workdir}/monthly_regrid_model_${mo}_job.log 2>&1) &
+    (${conv_exec} $mo ${current_date} "model" > ${workdir}/monthly_regrid_model_${mo}_job.log 2>&1) &
     sleep 3
+    current_date=$(date -d "$current_date +1 month" +"%Y%m%d")
 done
+total_months=$mm
 wait
 
 #Check if any of the conversion program instances failed
 if compgen -G "${workdir}/error_status_*" > /dev/null; then
    echo "Conversion program failed ..."
-   for mm in $(seq $job_start_month $job_stop_month) ; do
+   for mm in $(seq 1 $total_months) ; do
        mo=$(printf "%02d" ${mm})
        cat ${workdir}/monthly_regrid_model_${mo}_job.log
    done
@@ -231,23 +239,27 @@ else
    echo "All conversion program threads completed succesfully"
 fi
 
-for mm in $(seq ${job_start_month} ${job_stop_month}); do
+for mm in $(seq 1 ${total_months}); do
     mo=$(printf "%02d" ${mm})
     (split_ccc_field $mo > monthly_ccc_field_split_${mo}.log 2>&1) &
     pids[${mm}]=$!
     sleep 3
 done
 
+current_date=${job_yyyymmdd}
 # Wait for each pid explicitly and check their exit status, and
 # Save the monthly CCCma output to the run database.
 failures=""
-for mm in $(seq ${job_start_month} ${job_stop_month}); do
+for mm in $(seq 1 ${total_months}); do
     mo=$(printf "%02d" ${mm})
 
     wait ${pids[${mm}]} || failures="${failures} $mm"
 
-    gsdir=${uxxx}_${runid}_${job_start_YYYY}_m${mo}_gs
+    current_year=$(echo $current_date | cut -c1-4)
+    current_month=$(echo $current_date | cut -c5-6)
+    gsdir=${uxxx}_${runid}_${current_year}_m${current_month}_gs
     save $workdir/output/model/gsdir/${gem_date_string}00_${mo} $gsdir
+    current_date=$(date -d "$current_date +1 month" +"%Y%m%d")
 done
 
 cd ${workdir}

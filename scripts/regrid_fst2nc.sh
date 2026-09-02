@@ -65,13 +65,11 @@ ln -sf ${PWD}/gem_output/pres $workdir/input/pres
 
 mv output_settings $workdir/input/
 
-### Run the ESMF-based regrid program monthly
 # First create input namelist for the conversion/regridding program
 rm -f regridding_settings.nml
 echo "&regrid_opt" > regridding_settings.nml
 echo " Path_workdir_S = '$workdir' , " >> regridding_settings.nml
 echo " outfile_type = '${output_type}' , " >> regridding_settings.nml
-echo " runDate_S = '${start_yyyymmddhh}' , " >> regridding_settings.nml
 echo " runStart_S = '${start_yyyymmddhh}' , " >> regridding_settings.nml
 echo " expDate_S = '${exp_start_date}' ,  " >> regridding_settings.nml
 echo " model_resol = ${AGCM_HXY_RES} , " >> regridding_settings.nml
@@ -82,24 +80,31 @@ stop_yyyymmdd=$(echo $job_stop_date | sed "s/-//g" | cut -c1-8)
 numHrs=$(r.date ${stop_yyyymmdd} ${start_yyyymmdd})
 numDays=$(( (numHrs+24) / 24 ))
 if (( numDays > 31 )) ; then
+### Run the ESMF-based regrid program monthly
    echo " numDays = 0 , " >> regridding_settings.nml
    echo "/ "  >> regridding_settings.nml
-   for mm in $(seq $job_start_month $job_stop_month) ; do
 
+   # This assumes model job_start_DD is not 29,30, or 31
+   current_date=${start_yyyymmdd}
+   mm=0
+   while (( current_date < stop_yyyymmdd )); do
+     # Increment the date variable by 1 month for the next iteration
+     mm=$(( mm + 1 ))
      mo=$(printf "%02d" ${mm})
      for vertyp in model pres ; do
        touch error_status_${vertyp}_$mo
-       (${conv_exec} $mo ${vertyp} > ${workdir}/monthly_regrid_${vertyp}_${mo}_job.log 2>&1) &
+       (${conv_exec} $mo ${current_date} ${vertyp} > ${workdir}/monthly_regrid_${vertyp}_${mo}_job.log 2>&1) &
        sleep 3
      done
+     current_date=$(date -d "$current_date +1 month" +"%Y%m%d")
    done
+   total_months=$mm
 else
-   # TODO: This needs to be updated to handle output across multiple days in the future
    echo " numDays = $numDays , " >> regridding_settings.nml
    echo "/ "  >> regridding_settings.nml
    for vertyp in model pres ; do
      touch error_status_${vertyp}_00
-     (${conv_exec} 00 ${vertyp} > ${workdir}/monthly_regrid_${vertyp}_00_job.log 2>&1) &
+     (${conv_exec} 00 ${start_yyyymmddhh} ${vertyp} > ${workdir}/monthly_regrid_${vertyp}_00_job.log 2>&1) &
      sleep 3
    done
 fi
@@ -130,13 +135,14 @@ for vertyp in model pres ; do
       oprefix="pc"
    fi
    if (( numDays > 31 )) ; then
-      for mm in $(seq ${job_start_month} ${job_stop_month}); do
+      current_date=${start_yyyymmdd}
+      for mm in $(seq 1 ${total_months}); do
           mo=$(printf "%02d" ${mm})
-          ncdir=${oprefix}_${runid}_${job_start_YYYY}_m${mo}_nc
+          ncdir=${oprefix}_${runid}_${current_date}_nc
           save $workdir/output/${vertyp}/ncdir/${start_yyyymmddhh}_${mo} $ncdir
+          current_date=$(date -d "$current_date +1 month" +"%Y%m%d")
       done
    else
-      # TODO: This needs to be updated to handle output across multiple days in the future
       ncdir=${oprefix}_${runid}_${start_yyyymmdd}_nc
       save $workdir/output/${vertyp}/ncdir/${start_yyyymmddhh}_00 $ncdir
    fi

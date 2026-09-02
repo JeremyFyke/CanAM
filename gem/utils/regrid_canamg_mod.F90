@@ -32,7 +32,6 @@
   integer, dimension(:),  allocatable :: subgridids
   character(len=1), dimension(:),  allocatable :: vert_dim_type
   integer :: exp_offset_hrs
-  real :: offset_steps
 
   ! Target global uniform Gaussian grid (for Yin-Yan grid)
   integer :: ni_g = 360, nj_g = 180
@@ -94,8 +93,8 @@
  contains
 
   ! Extract and regrid all the fields for every file in Path_workdir_S/model/
- subroutine esmf_regrid_canamg(Path_workdir_S, start_date,  runStartDate, exp_Date, &
-                               imonth, total_days, out_file_format, level_type,     &
+ subroutine esmf_regrid_canamg(Path_workdir_S, segment_date, runStartDate, exp_Date,  &
+                               indx, total_days, out_file_format, level_type,         &
                                nc_deflate_L)
   use read_outcfg_vars, only: Outd_var_S, Outp_var_S, &
                               Outd_allvar_max, Outp_allvar_max, &
@@ -104,10 +103,10 @@
   implicit none
 
   character(len=*),  intent(in) :: Path_workdir_S
-  character(len=10), intent(in) :: start_date
+  character(len=10), intent(in) :: segment_date
   character(len=10), intent(in) :: runStartDate
   character(len=10), intent(in) :: exp_Date
-  integer,           intent(in) :: imonth
+  integer,           intent(in) :: indx
   integer,           intent(in) :: total_days
   character(len=3),  intent(in) :: out_file_format
   character(len=5),  intent(in) :: level_type
@@ -116,8 +115,8 @@
   ! Local parameters
   integer, parameter :: LONG_CHAR = 1024
   ! Days in a month
-  integer, dimension(13), parameter :: nmd = &
-                          [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334, 365]
+  integer, dimension(12), parameter :: month_days = &
+                          [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
 
   ! Local variables
   integer :: irank, isize, isub, hour_int
@@ -142,7 +141,7 @@
   integer :: itc, iv, ncidx, wcount, rc, ii, jj
   integer :: nlevs, fkey
   integer :: therm_nlevs, mom_nlevs
-  integer :: last_hr, start_hr, each_mpi_length, nsteps, offset_hrs
+  integer :: last_hr, start_hr, each_mpi_length, nsteps, offset_hrs, imnt
   real    :: ntime
 
   logical :: do_datetime, file_exists
@@ -186,11 +185,11 @@
 
   ! Open the first model output file to
   write(itc_S, "(i4.4)") invariant_output_hour
-  infile = trim(Path_workdir_S) // "/input/model/" // start_date // "_0000" // itc_S
+  infile = trim(Path_workdir_S) // "/input/model/" // runStartDate // "_0000" // itc_S
   call open_fstfile(fdin, nrec, infile, 'RND+OLD+R/O', 'RND')
 
   ! Model (Physics) grid parameters
-  call define_model_yygrid_parameters(fdin, irank, offset_hrs, regrid_type, runStartDate, exp_Date)
+  call define_model_yygrid_parameters(fdin, irank, offset_hrs, regrid_type, exp_Date, segment_date, imnt)
 
   ! The following segment converts the vertical level information into the ccc-formatted
   ! output information for the vertical grid
@@ -208,16 +207,16 @@
   end if
 
   hour_int = 1
-  if (imonth < 1 .or. imonth > 12) then
+  if (indx < 1 .or. indx > 12) then
      each_mpi_length = total_days / isize
      start_hr = (irank * each_mpi_length * 24) + hour_int
      last_hr = start_hr + (each_mpi_length * 24) - hour_int !8760
      if (irank == (isize - 1)) last_hr = total_days * 24
      isub = irank
   else
-     start_hr = (nmd(imonth) * 24) + hour_int - offset_hrs
-     last_hr = (nmd(imonth + 1) * 24) - offset_hrs
-     isub = imonth
+     start_hr = hour_int + offset_hrs
+     last_hr = offset_hrs + (month_days(imnt) * 24)
+     isub = indx
   end if
 
   if (yinyang_grd_l) then
@@ -333,11 +332,11 @@
   nsteps = int((last_hr - start_hr) / hour_int) + 1
   outputdir = trim(Path_workdir_S) // "/output/" // trim(level_type)
   if (write_netcdf_output) then
-     outputdir = trim(outputdir) // "/ncdir/"// start_date
+     outputdir = trim(outputdir) // "/ncdir/"// runStartDate
      call ncf_alloc(total_output_vars, isub, outputdir, exp_Date, nsteps, pres_levels_L, &
                     nc_deflate_L)
   else
-     outputdir = trim(outputdir) // "/gsdir/"// start_date
+     outputdir = trim(outputdir) // "/gsdir/"// runStartDate
      call ccc_alloc(total_output_vars, isub, outputdir)
   end if
 
@@ -352,10 +351,10 @@
   allocate(cccLevs(maxlevs))
 
   if (pres_levels_L) then
-     file_prefix = trim(Path_workdir_S) // "/input/pres/" // start_date // "_0000"
+     file_prefix = trim(Path_workdir_S) // "/input/pres/" // runStartDate // "_0000"
 
   else
-     file_prefix = trim(Path_workdir_S) // "/input/model/" // start_date // "_0000"
+     file_prefix = trim(Path_workdir_S) // "/input/model/" // runStartDate // "_0000"
 
      ! Read the needed model invariant fields from the step 0 model output
      invariant_flds = ['DPTH', 'DZG ', 'PORG', 'FLND', 'FLKR', 'FLKU', 'PORF']
@@ -382,7 +381,7 @@
                    'IT01', 'IT02', 'IT03', 'IT04', '6I07', '6I08' ]
   dyn_wind_flds = ['UU  ', 'VV  ']
 
-  write(stdout, *) 'start_hr, last_hr, hour_int, offset_hrs: : ', start_hr, last_hr, hour_int, offset_hrs
+  write(stdout, *) 'start_hr, last_hr, hour_int, offset_hrs: ', start_hr, last_hr, hour_int, offset_hrs
   do itc = start_hr, last_hr, hour_int
      ! Open input and output files
      write(itc_S, "(i4.4)") itc
@@ -535,15 +534,16 @@
  end subroutine esmf_regrid_canamg
 
 !!============================================================================
- subroutine define_model_yygrid_parameters(fdin, irank, offset_hours, &
-                                           regrid_type, runStart_S, exp_start_date)
+ subroutine define_model_yygrid_parameters(fdin, irank, offset_hours, regrid_type, &
+                                           exp_start_date, segmentStart_S, imonth)
    implicit none
 !
     integer,          intent(in)    :: fdin
     integer,          intent(in)    :: irank
     integer,          intent(out)   :: offset_hours
+    integer,          intent(out)   :: imonth
     character(len=6), intent(inout) :: regrid_type
-    character(len=10), intent(in)   :: runStart_S
+    character(len=10), intent(in)   :: segmentStart_S
     character(len=10), intent(in)   :: exp_start_date
 !
     ! Local variables
@@ -601,24 +601,20 @@
 
     gdgem = ezqkdef(nip, njp, grtyp, ig1, ig2, ig3, ig4, fdin)
 
-!    err = newdate(dateo, dat1, dat2, -3)
-!    iyear = dat1 / 10000
-!    dat1 = (iyear * 10000) + (1*100) + 1 ! Jan 1st of iyear
-
-    read(runStart_S, fmt='(I8.8, I2.2)') dat1, dat2
-    dat2 = dat2 * 1000000
-    err = newdate(cmcdate, dat1, dat2, 3)
-    call difdatr(dateo, cmcdate, nhours)  ! Number of hours since Jan 1st of iyear
-    offset_hours = nint(nhours)
-    offset_steps = real(nhours) * 3600.0 / deet
-    write(stdout, *) 'Run start date: ', runStart_S, dat1, dat2, cmcdate, offset_hours
-
     read(exp_start_date, fmt='(I8.8, I2.2)') dat1, dat2
     dat2 = dat2 * 1000000
     err = newdate(cmcdate, dat1, dat2, 3)
     call difdatr(dateo, cmcdate, nhours)  ! Number of hours since Jan 1st of iyear
     exp_offset_hrs = nint(nhours)
     write(stdout, *) 'experiment start date: ', exp_start_date, dat1, dat2, cmcdate, exp_offset_hrs
+
+    read(segmentStart_S, fmt='(I8.8, I2.2)') dat1, dat2
+    dat2 = dat2 * 1000000
+    err = newdate(cmcdate, dat1, dat2, 3)
+    call difdatr(cmcdate, dateo, nhours)  ! Number of hours since start of run
+    offset_hours = nint(nhours)
+    write(stdout, *) 'Segment start date: ', segmentStart_S, dat1, dat2, cmcdate, offset_hours
+    read(segmentStart_S(5:6), fmt='(I2.2)') imonth
 
     if (grtyp /= "U") then
        yinyang_grd_l = .false.
@@ -879,9 +875,9 @@
 
    nhours = dble(npasx * deetx) / 3600.0d0
    if (write_cccma_output) then
-      ntime = real(npasx) + offset_steps
+      ntime = real(npasx)
    else
-      ntime = nint(nhours) + exp_offset_hrs !  real(deetx) * (npasx + nint(offset_steps))
+      ntime = nint(nhours) + exp_offset_hrs
    end if
    if (.not. calc_datetime) then
       call incdatr(idatev, dateox, nhours)

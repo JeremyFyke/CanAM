@@ -218,7 +218,7 @@
     ! * intra-annual co2 (if "specified_anncycle_co2_lowlev") to the current time
     ! * Also set the solar declination for current day, and
     ! * call saving9() to set the output frequency intervals
-   call phys_curr_step_init(iyear, month, co2_mmr_lowlev, mynode)
+   call phys_curr_step_init(iyear, imonth, co2_mmr_lowlev, mynode)
    
    first_call_L = .false.
    !

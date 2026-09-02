@@ -6,19 +6,19 @@
   implicit none
   integer :: err
   integer :: nml_iu
-  integer :: imonth
+  integer :: indx
   integer :: numDays = 0
   logical :: nc_deflate_L = .false.
   real :: model_resol = 1.0  ! In degrees
   character(len=256) :: Path_workdir_S = "$$$$"
-  character(len=10)  :: expDate_S = "1850010101", runStart_S = "1850010101", runDate_S = "1850010101"
+  character(len=10)  :: expDate_S = "1850010101", runStart_S = "1850010101"
+  character(len=10)  :: segment_start_date_S
   character(len=3)   :: outfile_type = "ncf"
   character(len=5)   :: level_type
-  character(len=2)   :: month_S
+  character(len=2)   :: index_S
 
   namelist /regrid_opt/ Path_workdir_S, &
                         outfile_type,   &
-                        runDate_S,      &
                         runStart_S,     &
                         expDate_S,      &
                         numDays,        &
@@ -30,9 +30,10 @@
   read(nml_iu, nml = regrid_opt)
   write(*, regrid_opt)
   close(nml_iu)
-  call get_command_argument(1, month_S)
-  read(month_S, '(I2)') imonth
-  call get_command_argument(2, level_type)
+  call get_command_argument(1, index_S)
+  read(index_S, '(I2)') indx
+  call get_command_argument(2, segment_start_date_S)
+  call get_command_argument(3, level_type)
   if (level_type(1:4) == "pres") level_type = "pres "
 
   call MPI_init(err)
@@ -41,8 +42,8 @@
 
   ni_g = nint(360.0 / model_resol)
   nj_g = nint(180.0 / model_resol)
-  call esmf_regrid_canamg(Path_workdir_S, runDate_S, runStart_S, expDate_S, imonth,  &
-                          numDays, outfile_type, level_type, nc_deflate_L)
+  call esmf_regrid_canamg(Path_workdir_S, segment_start_date_S, runStart_S, expDate_S, &
+                          indx, numDays, outfile_type, level_type, nc_deflate_L)
 
   call MPI_finalize(err)
 

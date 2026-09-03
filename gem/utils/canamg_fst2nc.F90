@@ -38,6 +38,8 @@
 
   call MPI_init(err)
 
+  write(6,*) "canamg_fst2nc.F90: reading output_settings namelist"
+  write(6,*) " "
   err = read_outcfg(trim(Path_workdir_S) // "/input/output_settings")
 
   ni_g = nint(360.0 / model_resol)

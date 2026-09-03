@@ -19,7 +19,7 @@
   ! Dynamical core grid sizes
   integer :: nid, njd
 
-  !        Staggerred levels ip1 lists and vertical coordinates
+  ! Staggered levels ip1 lists and vertical coordinates
   integer                        :: nkM, nkT, nkW, ip1vM_diag, ip1vT_diag, ip1vG_diag
   integer, dimension(:), pointer :: ip1vM, ip1vT, ip1vW
   real, dimension(:), pointer    :: hybm, hybt, hybg
@@ -33,7 +33,7 @@
   character(len=1), dimension(:),  allocatable :: vert_dim_type
   integer :: exp_offset_hrs
 
-  ! Target global uniform Gaussian grid (for Yin-Yan grid)
+  ! Target global uniform Gaussian grid (for Yin-Yang grid)
   integer :: ni_g = 360, nj_g = 180
   real, dimension(:,:), allocatable :: grid_mask_corr_r4
 
@@ -55,8 +55,8 @@
   type(ESMF_routeHandle) :: erh_yin_to_gu, erh_yan_to_gu
   integer, dimension(2) :: grid_out_shape
 
-  ! Arrays to hold the ccc-formatted vertical pressure coordinate (with 99 levelling information
-  ! and exponent truncation in leading negative numbers)
+  ! Arrays to hold the ccc-formatted vertical pressure coordinate (with 99
+  ! levelling information and exponent truncation in leading negative numbers)
   integer, dimension(:), allocatable :: ccc_therm_lev, ccc_mom_lev
 
   integer, parameter :: pres_nlevs = 26
@@ -70,6 +70,18 @@
 !                    1.00,   1.50,   2.00,   3.00,   5.00,   7.00,  10.00,  15.00,  20.00,  30.00, &
 !                   50.00,  70.00,  80.00,  90.00, 100.00, 115.00, 130.00, 150.00, 170.00, 200.00, &
 !                  250.00, 300.00, 400.00, 500.00, 600.00, 700.00, 850.00, 925.00, 1000.000]
+!
+  integer, parameter :: cmam_plevs=63, cmam_modlev=80
+  real, dimension(cmam_plevs), target :: CMAMplevs = &
+               [0.0007, 0.001, 0.0015, 0.002, 0.003, 0.004, 0.005, 0.007,  &
+                0.01  , 0.015, 0.02  , 0.03 , 0.04 , 0.05 , 0.07 , 0.1  ,  &
+                0.15  , 0.2  , 0.3   , 0.4  , 0.5  , 0.7  , 1.0  , 1.5  ,  &
+                2.0   , 3.0  , 4.0   , 5.0  , 7.0  , 10.0 , 15.0 , 20.0 ,  &
+                25.0  , 30.0 , 35.0  , 40.0 , 50.0 , 60.0 , 70.0 , 80.0 ,  &
+                90.0  , 100.0, 115.0 , 130.0, 150.0, 170.0, 200.0, 250.0,  &
+                285.0 , 300.0, 350.0 , 400.0, 450.0, 500.0, 600.0, 650.0,  &
+                700.0 , 750.0, 780.0 , 800.0, 850.0, 925.0, 1000.0 ]
+!
   integer, parameter :: cosp_nlevs = 40
   integer, dimension(cosp_nlevs), parameter :: cosplevs = &
                [240  , 720  , 1200 , 1680 , 2160 , 2640 , 3120 , 3600 ,  &
@@ -191,8 +203,8 @@
   ! Model (Physics) grid parameters
   call define_model_yygrid_parameters(fdin, irank, offset_hrs, regrid_type, exp_Date, segment_date, imnt)
 
-  ! The following segment converts the vertical level information into the ccc-formatted
-  ! output information for the vertical grid
+  ! The following segment converts the vertical level information into the
+  ! ccc-formatted output information for the vertical grid
   therm_nlevs = size(hybt) - 1
   mom_nlevs = size(hybm) - 1
   if (.not. pres_levels_L) then
@@ -266,7 +278,7 @@
      end if
 
      ! Setup the Yin-Yang individual sub-grid
-     !! Useful for ESMF regridding each sub-grid to target grid, as well as for wind rotation purposes
+     ! Useful for ESMF regridding each sub-grid to target grid, as well as for wind rotation purposes
      allocate(lon_sub1(nip, njpo2), lat_sub1(nip, njpo2))
      allocate(lon_sub2(nip, njpo2), lat_sub2(nip, njpo2))
      err = gdll(subgridids(1), lat_sub1, lon_sub1)
@@ -326,7 +338,7 @@
 
   ! Setup the netCDF/ccc/FST output properties
   total_output_vars = Outp_allvar_max + Outd_allvar_max + num_invariant_flds
-  write(stdout, *) 'total number of vars: ', total_output_vars
+  write(stdout, *) 'regrid_canamg_mod.F90: total number of vars:', total_output_vars
   allocate(vert_dim_type(total_output_vars))
   !
   nsteps = int((last_hr - start_hr) / hour_int) + 1
@@ -340,7 +352,7 @@
      call ccc_alloc(total_output_vars, isub, outputdir)
   end if
 
-  ! Model dynamical core grid dimensions nid and njd, using the surface pressure 'P0' data
+  ! Model dynamical core grid dimensions nid and njd, using the model orography 'ME' data
   nomvar = "ME  "
   fkey = fstinf(fdin, nid, njd, nk, -1, ' ', -1, -1, -1, ' ', nomvar)
 
@@ -367,12 +379,13 @@
         call write_field(nomvar, fld3D, cccLevs, maxlevs, nlevs, ntime, iv)
      end do
   end if
-  write(stdout, *) "file_prefix: ", trim(file_prefix)
+  write(stdout, *) "regrid_canamg_mod.F90: file_prefix: ", trim(file_prefix)
 
   call close_fstfile(fdin)
 
-  ! Main body of the program that loop through all the specified model output files
-  ! to perform the regridding of all output fields from YYG to global uniform grid
+  ! Main body of the program that loops through all the specified model output
+  ! files to perform regridding of all output fields from YYG to global uniform
+  ! grid
   phy_wind_flds = ['SU  ', 'SV  ', 'UFS ', 'VFS ', 'OUFS', 'OVFS', &
                    'UFSI', 'VFSI', 'UFSO', 'VFSO', 'UFII', 'VFII', &
                    'SUL ', 'SVL ', 'UAI ', 'VAI ', '3H22', '3H23', &
@@ -381,7 +394,8 @@
                    'IT01', 'IT02', 'IT03', 'IT04', '6I07', '6I08' ]
   dyn_wind_flds = ['UU  ', 'VV  ']
 
-  write(stdout, *) 'start_hr, last_hr, hour_int, offset_hrs: ', start_hr, last_hr, hour_int, offset_hrs
+  write(6, *) 'regrid_canamg_mod.F90: start_hr, last_hr   :', start_hr, last_hr
+  write(6, *) 'regrid_canamg_mod.F90: hour_int, offset_hrs:',hour_int,offset_hrs
   do itc = start_hr, last_hr, hour_int
      ! Open input and output files
      write(itc_S, "(i4.4)") itc
@@ -411,12 +425,12 @@
         call write_field(nomvar, fld3D, cccLevs, maxlevs, nlevs, ntime, ncidx)
 
      end do
-     ! Read, regrid and write out the regrridded wind (vector) fields separately
+     ! Read, regrid and write out the regridded wind (vector) fields separately
      call read_wind_fields(phy_wind_flds, num_phy_wind_flds, subgridids, nsubgrids, &
                            lat_sub1, lon_sub1, lat_sub2, lon_sub2, &
                            fdin, nip, njp, xoffset, yoffset, wncidp, do_datetime)
 
-     !! Loop over all dynamics fields
+     ! Loop over all dynamics fields
      xoffset = 2 ; yoffset = 2
      wncidd = -1
      do iv = 1, Outd_allvar_max
@@ -439,8 +453,7 @@
                            fdin, nid, njd, xoffset, yoffset, wncidd, do_datetime)
 
      do_datetime = .true.
-
-     write(stdout, *) 'end of step: ', itc !, ' ', datetime_c
+     write(stdout,*) 'regrid_canamg_mod.F90: End of step: ',itc !,' ',datetime_c
 
      ! Close input and output files
      call close_fstfile(fdin)
@@ -462,6 +475,9 @@
            case('P') ! Field on pressure level
              nlevs = pres_nlevs
              vert_cord(1:nlevs) => pLevs(1:nlevs)
+           case('C') ! Field on pressure levels for CMAM (high top model)
+             nlevs = cmam_plevs
+             vert_cord(1:nlevs) => CMAMplevs(1:nlevs)
            case('G') ! Field on both thermodynamic and momentum levels
              nlevs = (therm_nlevs - 1) + (mom_nlevs - 1)
              vert_cord(1:nlevs) => hybg(1:nlevs)
@@ -526,7 +542,7 @@
   err = gdrls(gdgem)
   err = gdrls(gdgauss)
 
-  ! Remove the error status file to signifiy that the prgram successfully ran till completion
+  ! Remove the error status file to signifiy that the program successfully ran till completion
   write(isub_s, "(i2.2)") isub
   call system("rm -f error_status_" // trim(level_type) // "_" // isub_s)
 
@@ -542,7 +558,7 @@
     integer,          intent(in)    :: irank
     integer,          intent(out)   :: offset_hours
     integer,          intent(out)   :: imonth
-    character(len=6), intent(inout) :: regrid_type
+    character(len=6), intent(inout) :: regrid_type  ! default is "ESMF"
     character(len=10), intent(in)   :: segmentStart_S
     character(len=10), intent(in)   :: exp_start_date
 !
@@ -566,13 +582,13 @@
     integer, external :: fstinf, fstlir, fstprm, fstluk, newdate
     integer, external :: ezqkdef, ezget_nsubgrids, ezget_subgridids, gdll, gdllfxy
 !
-    ! Model Staggerred 3D Vertical level attributes
+    ! Model Staggered 3D Vertical level attributes
     err = vgd_new(vgd, unit=fdin, format='fst')
     if (err /= VGD_OK) then
        print*, 'regrid_canamg error: cannot access the coordinate descriptor'
        stop
     end if
-    ! Read in hybrid vertical levels for momentum
+    ! Read in hybrid vertical level information
     if (vgd_get(vgd, 'VCDM - vertical coordinate (m)', hybm) /= VGD_OK) err = -1
     if (vgd_get(vgd, 'VCDT - vertical coordinate (t)', hybt) /= VGD_OK) err = -1
     if (vgd_get(vgd, 'CA_M - vertical A coefficient (m)', coeff_a_m) /= VGD_OK) err = -1
@@ -606,7 +622,7 @@
     err = newdate(cmcdate, dat1, dat2, 3)
     call difdatr(dateo, cmcdate, nhours)  ! Number of hours since Jan 1st of iyear
     exp_offset_hrs = nint(nhours)
-    write(stdout, *) 'experiment start date: ', exp_start_date, dat1, dat2, cmcdate, exp_offset_hrs
+    write(stdout, *) ' Experiment start date: ', exp_start_date, dat1, dat2, cmcdate, exp_offset_hrs
 
     read(segmentStart_S, fmt='(I8.8, I2.2)') dat1, dat2
     dat2 = dat2 * 1000000
@@ -632,8 +648,8 @@
     end if
 
     if (regrid_type(1:4) == "ESMF") then
-       ! Initialize the ESMF subsystem; while nesting ESMF on a single subset of each MPI rank,
-       ! to avoid ESM spliting data
+       ! Initialize the ESMF subsystem, while nesting ESMF on a single subset of
+       ! each MPI rank to avoid ESM splitting data
        write(rank_S, "(i4.4)") irank
        call MPI_Comm_split(MPI_COMM_WORLD, irank, 0, esmfComm, err)
        call ESMF_Initialize(mpiCommunicator=esmfComm, &
@@ -712,7 +728,7 @@
 
   npts = nip * njpo2
   do nw = 1, num_wind_flds, 2
-     ! First check if thiss wind field is available in the list of output variables
+     ! First check if this wind field is available in the list of output variables
      if (wncid(nw) < 1 .or. wncid(nw+1) < 1) cycle
 
      var1 = wind_flds(nw)
@@ -737,7 +753,7 @@
            ier = gdlluvfuv(gridids(1), zwndrot, mwndrot, zwnd, mwnd, lat1, lon1, npts)
            field1(1:nip, 1:njpo2, ik) = zwndrot(1:nip, 1:njpo2)
            field2(1:nip, 1:njpo2, ik) = mwndrot(1:nip, 1:njpo2)
-           ! Second sub (Yan) grid
+           ! Second sub (Yang) grid
            zwnd(1:nip, 1:njpo2) = field1(1:nip, (njpo2+1):njp, ik)
            mwnd(1:nip, 1:njpo2) = field2(1:nip, (njpo2+1):njp, ik)
            ier = gdlluvfuv(gridids(2), zwndrot, mwndrot, zwnd, mwnd, lat2, lon2, npts)
@@ -771,7 +787,7 @@
    integer, intent(in)  :: xoffset, yoffset
    integer, intent(in)  :: ncidx
    integer, intent(out) :: nlevs
-   integer, dimension(nvk), intent(out) :: ccclevels
+   integer, dimension(nvk), intent(out) :: ccclevels  ! 5-digit ccc level codes
    real, dimension(nip, njp, nvk), intent(out) :: fvar
    character(len=4), intent(in)  :: flabel
    logical, intent(inout) :: calc_datetime
@@ -786,7 +802,8 @@
    integer :: nkeys, idatev, datev, hhmmss00
    integer :: err, ik, jk
    integer :: istart, iend, jstart, jend, jstart2, jend2
-   logical :: is_thermo, is_mom, is_vwind, is_GZ_diag
+   integer :: testIP1_M, testIP1_T
+   logical :: is_thermo, is_mom, is_vwind, is_GZ_diag, is_CMAM
    integer, dimension(nvk) :: keys
    integer, dimension(nvk) :: ip1s
    integer, dimension(nvk) :: ip1_indx
@@ -817,6 +834,7 @@
    is_thermo = .false.
    is_mom = .false.
    is_GZ_diag = .false.
+   is_CMAM = .false.
    ip1s = -999
 
    istart = 1 + xoffset ; iend = ni - xoffset
@@ -825,7 +843,7 @@
       jstart2 = nj / 2 + 1 + yoffset ; jend2 = nj - yoffset
       if ((iend - istart + 1) /= nip .or. (jend - jstart + 1) /= njpo2 .or. &
           (jend2 - jstart2 + 1) /= njpo2 ) then
-         write(stdout, *) 'Expected output field dimensions does not match the Physics grid ', nomvar
+         write(stdout, *) 'Expected output field dimensions do not match the Physics grid ', nomvar
          write(stdout, *) istart, iend, jstart, jend, jstart2, jend2, xoffset, yoffset
          write(stdout, *) nx, ny, ni, nj, nip, njp
          stop
@@ -853,25 +871,29 @@
 !      end if
       if (pres_levels_L) then
          vert_dim_type(ncidx) = 'P'
+
       else !if (.not. pres_levels_L) then
-         if (ip1 == ip1vT_diag .or. ip1 == ip1vT(1)) then
+         testIP1_T = findloc(ip1vT, value=ip1, dim=1)
+         testIP1_M = findloc(ip1vM, value=ip1, dim=1)
+
+         if (ip1 == ip1vT_diag .or. testIP1_T > 0) then
             is_thermo = .true.
             if (ip1 == ip1vT_diag) cycle
          end if
-         if (ip1 == ip1vM_diag .or. ip1 == ip1vM(1)) then
+         if (ip1 == ip1vM_diag .or. testIP1_M > 0) then
             is_mom = .true.
             if (ip1 == ip1vM_diag) cycle
          end if
       end if
 
-      if (ip1 == ip1vG_diag .and. nkeys >= (nKT - 2)) then
+      if (ip1 == ip1vG_diag .and. nkeys >= (nkT - 2)) then
          is_GZ_diag = .true.
          cycle
       end if
 
       jk = jk + 1
 
-   end do
+   end do  ! end loop over all keys
 
    nhours = dble(npasx * deetx) / 3600.0d0
    if (write_cccma_output) then
@@ -912,8 +934,10 @@
    do ik = 1, nkeys
       jk = ip1_indx(ik)
       if (jk < 1) cycle
+
       nlevs = nlevs + 1
       err = fstluk(fvar2D, keys(ik), nx, ny, nz)
+
       if (yinyang_grd_l) then
          fvar(1:nip, 1:njpo2, jk) = fvar2D(istart:iend, jstart:jend) * grid_mask_sub(1:nip, 1:njpo2)
          fvar(1:nip, (njpo2+1):njp, jk) = fvar2D(istart:iend, jstart2:jend2) * grid_mask_sub(1:nip, 1:njpo2)
@@ -925,13 +949,17 @@
    if (nlevs == soil_nlevs) vert_dim_type(ncidx) = 'S' ! Assumes a land scheme field with soil levels
    if (nlevs == num_pfts) vert_dim_type(ncidx) = 'V' ! Assumes a land scheme field with PFTS
 
+   ! For CMAM input (80 model levels), want CMAM-worthy pressure level output
+   ! (on 63 p-levs). Here I assume only CMAM is written to 63 pressure levels;
+   ! may need revisiting if anyone else goes crazy with tons of levels.
+   if ( pres_levels_L .and. nlevs==cmam_plevs ) vert_dim_type(ncidx) = 'C'
+
    ! Reset "is_mom" and "is_thermo" for fields that we want to produce on both set of levels
    if (is_GZ_diag ) vert_dim_type(ncidx) = 'G'
    if (is_thermo) vert_dim_type(ncidx) = 'T'
    if (is_mom) vert_dim_type(ncidx) = 'M'
    if (any(flabel == alevhalf_vars)) vert_dim_type(ncidx) = 'E'
    if (nlevs > 1 .and. vert_dim_type(ncidx) == '$') vert_dim_type(ncidx) = 'L'
-
 
    return
  end subroutine read_field
@@ -995,8 +1023,8 @@
    real, intent(in) :: ntime
 
    ! Diagnostic tracer fields to be split by levels into different labels
-    character(len=4), dimension(6) :: tracer_diags = ['VIXX', 'VMXX', 'VSXX', &
-                                                      'XFXX', 'XKXX', 'XLXX']
+   character(len=4), dimension(6) :: tracer_diags = ['VIXX', 'VMXX', 'VSXX', &
+                                                     'XFXX', 'XKXX', 'XLXX']
    ! Diagnostic COSP fields on set cosp_nlevs
    character(len=4), dimension(6) :: cosp_diags = ['CLPP', 'CLPM', 'CLCP', &
                                                    'CLCM', 'CIPP', 'CIPM']
@@ -1094,9 +1122,9 @@
 
    integer, intent(in) :: F_nkeys, nvk
    logical, intent(in) :: is_mom, is_thermo, is_vwind, is_GZ_diag
-   integer, dimension(nvk), intent(in)  :: F_ip1s
-   integer, dimension(nvk), intent(out) :: F_ip1_ind
-   integer, dimension(nvk), intent(out) :: F_clevs
+   integer, dimension(nvk), intent(in)  :: F_ip1s    ! rpn level codes
+   integer, dimension(nvk), intent(out) :: F_ip1_ind ! array of true ip1 indices
+   integer, dimension(nvk), intent(out) :: F_clevs   ! ccc level codes
 
    character(len=12) :: dummy_S
    integer :: ip1_kind, jk, k, new_indx, nm
@@ -1109,10 +1137,22 @@
    if (pres_levels_L) then
       ip1_kind = 2
       do k = 1, F_nkeys
+         ! cf /CanAM/gem/RPN_GEM/src/rpn-si/rmn/src/fstd98/convip_plus.f90
          call convip_plus(F_ip1s(k), zp1, ip1_kind, -1, dummy_S, .false.)
-         new_indx = findloc(pLevs, value=zp1, dim=1)
+
+         if (F_nkeys == cmam_plevs) then ! use CMAM pressure levels
+           if (F_ip1s(k) == 0) then      ! bad code for highest CMAM level
+             new_indx = 1
+           else
+             new_indx = findloc(CMAMplevs, value=zp1, dim=1)
+           endif
+           F_clevs(new_indx) = CMAMplevs(new_indx)
+
+         else   ! regular low-top pressure levels
+           new_indx = findloc(pLevs, value=zp1, dim=1)
+           F_clevs(new_indx) = pLevs(new_indx)
+         endif
          F_ip1_ind(k) = new_indx
-         F_clevs(new_indx) = pLevs(new_indx)
       end do
    else
 
@@ -1240,7 +1280,7 @@
    gdims = [nx, ny]
    select case(gridtype)
        case('noperi')
-           ! Create a non perdioc grid object
+           ! Create a non-periodic grid object
            my_esmf_grid = ESMF_GridCreateNoPeriDim(maxIndex=gdims, &
                    coordSys=ESMF_COORDSYS_SPH_DEG, name=gridname, &
                    rc=rc)
@@ -1353,20 +1393,20 @@
    call define_esmf_field(esmf_yygrid1, gweights, fld_gweights_yin)
    call define_esmf_field(esmf_yygrid1, field=fld_fyin)
 
-   ! Yan field
+   ! Yang field
    call define_esmf_field(esmf_yygrid2, gweights, fld_gweights_yan)
    call define_esmf_field(esmf_yygrid2, field=fld_fyan)
 
    ! Yin field on global uniform (GU) grid
    call define_esmf_field(esmf_gu, field=fgu_yin)
 
-   ! Yan field on global uniform (GU) grid
+   ! Yang field on global uniform (GU) grid
    call define_esmf_field(esmf_gu, field=fgu_yan)
 
    ! Global field
    ! Goddard weight correction
    call define_esmf_field(esmf_gu, field=fld_correction)
-   ! summed Yin+Yan
+   ! summed Yin+Yang
    call define_esmf_field(esmf_gu, field=fld_fgu)
 
    ! Setup routehandles
@@ -1383,7 +1423,7 @@
 
    if (rc /= ESMF_SUCCESS) call ESMF_Finalize(endflag=ESMF_END_ABORT)
 
-   ! Yan to GU
+   ! Yang to GU
    call ESMF_FieldRegridStore(srcField=fld_fyan, &
                               dstField=fgu_yan,  &
                             !   srcMaskValues=(/1/), &
@@ -1396,7 +1436,7 @@
    if (rc /= ESMF_SUCCESS) call ESMF_Finalize(endflag=ESMF_END_ABORT)
 
    ! Define a correction / rescaling of a YG->global remap. This correction term
-   ! is used to rescale the sum of a Yin->global and Yan->global remap (on the global grid).
+   ! is used to rescale the sum of a Yin->global and Yang->global remap (on the global grid).
    ! The correction is defined on the target grid, and is made up of the
    ! sum of the Goddard weights, remapped from the Yin and Yang grids.
    !
@@ -1416,7 +1456,7 @@
       if (rc /= ESMF_SUCCESS) call ESMF_Finalize(endflag=ESMF_END_ABORT)
       tmp_correction(:,:) = ptr_correction(:,:)
 
-      ! Do the Yan regrid
+      ! Do the Yang regrid
       call ESMF_FieldRegrid(fld_gweights_yan, fld_correction, &
                             routeHandle=erh_yan_grid, zeroregion=ESMF_REGION_TOTAL,rc=rc)
       if (rc /= ESMF_SUCCESS) call ESMF_Finalize(endflag=ESMF_END_ABORT)
@@ -1462,7 +1502,7 @@
     flnd_yin(1:nip, 1:njpo2) => flnd_int_mask(1:nip, 1:njpo2)
     flnd_yan(1:nip, 1:njpo2) => flnd_int_mask(1:nip, (njpo2+1):njp)
 
-    ! Update the YIn and Yan ESMF grids with fland masks
+    ! Update the Yin and Yang ESMF grids with fland masks
     call ESMF_GridAddItem(esmf_yygrid1, itemflag=ESMF_GRIDITEM_MASK, &
                           staggerloc=ESMF_STAGGERLOC_CENTER, rc=rc)
     call ESMF_GridGetItem(esmf_yygrid1, itemflag=ESMF_GRIDITEM_MASK, &
@@ -1511,7 +1551,7 @@
    if (rc /= ESMF_SUCCESS) call ESMF_Finalize(endflag=ESMF_END_ABORT)
    tmp_outfield(:,:) = ptr_outfield(:,:)   ! Store this result, as the pointer will get overwritten below.
 
-   ! Remap Yan to global
+   ! Remap Yang to global
    call ESMF_FieldRegrid(fld_fyan, fld_fgu, &
                          routeHandle=erh_yan_to_gu, zeroregion=ESMF_REGION_TOTAL,rc=rc)
    if (rc /= ESMF_SUCCESS) call ESMF_Finalize(endflag=ESMF_END_ABORT)
@@ -1534,6 +1574,11 @@
 
      integer :: nk, kk
 
+     ! Variables required for lvcode_ep code snippet
+     character (len=9) :: string
+     integer :: iaaa, id3, ixp1
+     real :: vc
+
      ! Size of input array
      nk = size(hyb_levels)
 
@@ -1543,22 +1588,40 @@
      do kk = nk, 1, -1
        if (hyb_levels(kk) >= 0.1) then
            new_levels(kk) = nint(hyb_levels(kk) * 1.0e3)
-        else if (hyb_levels(kk) < 0.1 .and. hyb_levels(kk) >= 0.01) then
+
+       else if (hyb_levels(kk) < 0.1 .and. hyb_levels(kk) >= 0.01) then
+         if (nk == cmam_modlev) then
+           ! In-line a section of subroutine lvcode_ep.F90. It can't be called
+           ! as a subroutine because it is not "pure"
+           vc = 1000.0 * hyb_levels(kk)
+           write (string, "(e9.3)") vc
+           read  (string, "(4x,i1,4x)") id3
+
+           if (id3 == 0) then
+             new_levels(kk) = int(vc + 0.5e0)
+           else
+             read (string, "(2x,i3,1x,i3)") iaaa, ixp1
+             new_levels(kk) = 99000 + iaaa
+           endif
+
+         else  ! regular CanAM
  !          new_levels(kk) = 99000 + nint(hyb_levels(kk) * 1.0e4) !99-level encoding
            new_levels(kk) = nint(hyb_levels(kk) * 1.0e3)
-        else if (hyb_levels(kk) < 0.01 .and. hyb_levels(kk) >= 0.001) then
-           new_levels(kk) = 0 - nint(hyb_levels(kk) * 1.0e5)
-        else if (hyb_levels(kk) < 0.001 .and. hyb_levels(kk) >= 0.0001) then
-           new_levels(kk) = -1000 - nint(hyb_levels(kk) * 1.0e6)
-        else if (hyb_levels(kk) < 0.0001 .and. hyb_levels(kk) >= 0.00001) then
-           new_levels(kk) = -2000 - nint(hyb_levels(kk) * 1.0e7)
-        else if (hyb_levels(kk) < 0.00001 .and. hyb_levels(kk) >= 0.000001) then
-           new_levels(kk) = -3000 - nint(hyb_levels(kk) * 1.0e8)
-        else if (hyb_levels(kk) < 0.000001 .and. hyb_levels(kk) >= 0.0000001) then
-           new_levels(kk) = -4000 - nint(hyb_levels(kk) * 1.0e9)
-        else
-           new_levels(kk) = -5000 - nint(hyb_levels(kk) * 1.0e10)
-        end if
+         endif
+
+       elseif (hyb_levels(kk) < 0.01 .and. hyb_levels(kk) >= 0.001) then
+          new_levels(kk) = 0 - nint(hyb_levels(kk) * 1.0e5)
+       elseif (hyb_levels(kk) < 0.001 .and. hyb_levels(kk) >= 0.0001) then
+          new_levels(kk) = -1000 - nint(hyb_levels(kk) * 1.0e6)
+       elseif (hyb_levels(kk) < 0.0001 .and. hyb_levels(kk) >= 0.00001) then
+          new_levels(kk) = -2000 - nint(hyb_levels(kk) * 1.0e7)
+       elseif (hyb_levels(kk) < 0.00001 .and. hyb_levels(kk) >= 0.000001) then
+          new_levels(kk) = -3000 - nint(hyb_levels(kk) * 1.0e8)
+       elseif (hyb_levels(kk) < 0.000001 .and. hyb_levels(kk) >= 0.0000001) then
+          new_levels(kk) = -4000 - nint(hyb_levels(kk) * 1.0e9)
+       else
+          new_levels(kk) = -5000 - nint(hyb_levels(kk) * 1.0e10)
+       end if
      end do
 
  end function convert_hybrid_to_cccma

@@ -113,7 +113,7 @@ function split_ccc_field {
     rm -f WW
   fi
 
-  #Split up single-level tracer diagnostic fields into component vectors
+  # Split up single-level tracer diagnostic fields into component vectors
   source TRACERS_INFO
   for var in ${tracer_diag_fields[@]} ; do
      if [[ -f $var ]] ; then

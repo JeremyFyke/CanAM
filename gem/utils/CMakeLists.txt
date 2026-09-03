@@ -1,4 +1,4 @@
-message(STATUS "Generating CanAMg post-prcoessing utility binary Makefile ")
+message(STATUS "Generating CanAMg post-processing utility binary Makefile ")
 
 find_package(MPI)
 if (MPI_FOUND)

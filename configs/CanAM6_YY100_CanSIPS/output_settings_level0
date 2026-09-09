@@ -1,0 +1,31 @@
+ grid=1,model;
+
+ levels=1,eta,-1;
+ levels=2,pres,[1000.,950.,925.,900.,850.,800.,750.,700.,600.,550.,500.,400.,300.,250.,225.,200.,175.,150.,100.,70.,50.,30.,20.,10.,5.,1.];
+
+ steps=1,hour,0;
+ steps=2,hour,<0,laststep,24>;
+ steps=3,hour,<0,laststep,isbeg_hr>;
+ steps=4,hour,<0,laststep,6>;
+ steps=5,hour,laststep;
+
+ sortie([P0,TT,GZ,HU,HR,UU,VV,WW,
+         SSA,SSC,DUA,DUC,DMS,SO2,SO4,BCO,BCY,OCO,OCY]           , grid, 1, levels, 1, steps, 5)
+
+ sortie([PN]                                                    , grid, 1, levels, 1, steps, 4)
+ sortie([TT,GZ,HU,UU,VV]                                        , grid, 1, levels, 2, steps, 4)
+
+ sortie([ME]                                                    , grid, 1, levels, 1, steps, 1)
+ 
+ sortie_p([LA,LO,DX,GMSK,FLND,FLKU,FLKR,DZG,PORG,DPTH]          , grid, 1, levels, 1, steps, 1)
+
+ sortie_p([UFSO,VFSO,UFSI,VFSI,FSGO,FSGI,BEGO,BEGI,RFOL,ROFL,
+           RAIL,SNOL,BWGO,BWGI,SLIM,SWAL,PSLL,CO2L,
+           QFSL,BEGL,BWGL,QFSO,BEGK,BWGK]                       , grid, 1, levels, 1, steps, 3, accum)
+
+ sortie_p([CLTI,STL,SUL,SVL,STDL,TG,FARE,PHIS,
+           WGL,WGF,GT,SNO]                                      , grid, 1, levels, 1, steps, 4)
+ sortie_p([STMX,STMN,CICI,PWTI,CLWI,RHON,SICN,SIC]              , grid, 1, levels, 1, steps, 2)
+ sortie_p([HFL,HFS,PCP,PCPN,FDL,FLG,FSS,FSG,OLR,
+           ROF,QFS,UFS,VFS,FSO,FSR,ST,SRH,SWA,CLDT]             , grid, 1, levels, 1, steps, 2, accum)
+

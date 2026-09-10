@@ -15,7 +15,7 @@ subroutine phystepinit(phys_arrays, ni, trnch)
   use em_scenarios_defs, only : ivtau
   use ctem_time,      only : month
   use phys_consts,    only : grav, tfrez, gtfsw, sicmin
-  use intervals,      only : lsday_prev
+  use intervals,      only : lsday_prev, lsbeg
   use phybus
 
   use phymem,         only : phymem_getptr1d, phymem_getptr2d, phymem_getptr3d, &
@@ -111,11 +111,35 @@ subroutine phystepinit(phys_arrays, ni, trnch)
      end do
   end if
 
-  if (kount == 0 .or. (.not. cplocn_l)) then
+  gtrot_wat(1:ni) => phys_arrays%gtrot(1:ni, iowat)
+  if (kount == 0 .and. cplocn_l) then
      gtano = 0.
-     gtrot_wat(1:ni) => phys_arrays%gtrot(1:ni, iowat)
      call apply_clipping_gt_sic_sicn(gtrot_wat, gtano, phys_arrays%sicrow, phys_arrays%sicnrow, &
                                      flno, ni, 1, ni, sicmin, gtfsw)
+  end if
+
+  ! Apply clipping for AMIP mode
+  if ((.not. cplocn_l) .and. lsbeg) then
+     do i = 1, ni
+         ! Case 1: over land (note: force sea-ice concentrations to zero)
+        if (flno(i) == 1.0) then
+           phys_arrays%sicnrow(i) = 0.
+           phys_arrays%sicrow(i)  = 0.
+        else
+           ! Clip at freezing point and add anomaly
+           gtrot_wat(i) = max(gtrot_wat(i), gtfsw)
+
+           ! clip at (0...1)
+           phys_arrays%sicnrow(i) = max(0., min(phys_arrays%sicnrow(i), 1.))
+
+           ! Restrict from below when sicn>0.15
+           if (phys_arrays%sicnrow(i) > 0.15) then
+              phys_arrays%sicrow(i) = max(phys_arrays%sicrow(i), sicmin)
+           else ! Define sic when sicn<=0.15
+              phys_arrays%sicrow(i) = (sicmin / 0.15) * phys_arrays%sicnrow(i)
+           end if
+       end if
+     end do
   end if
 
   ! We're currently not using the randel ozone climatology

@@ -89,6 +89,8 @@ subroutine phystepinit(phys_arrays, ni, trnch)
      else
      ! Load the SST read from input from the permanent bus after initial time (for non-coupled runs)
         wrk_array_1d = read_phybus_1d('AMIP_SST', 'P', ni, trnch)
+        ! Clip at freezing point and add anomaly
+        wrk_array_1d = max(wrk_array_1d, gtfsw) + options%amip_bc_gtano
      end if
      do i = 1, ni
         if (phys_arrays%farerot(i, iowat) > 0.0) then
@@ -112,24 +114,27 @@ subroutine phystepinit(phys_arrays, ni, trnch)
   end if
 
   gtrot_wat(1:ni) => phys_arrays%gtrot(1:ni, iowat)
-  if (kount == 0 .and. cplocn_l) then
-     gtano = 0.
-     call apply_clipping_gt_sic_sicn(gtrot_wat, gtano, phys_arrays%sicrow, phys_arrays%sicnrow, &
-                                     flno, ni, 1, ni, sicmin, gtfsw)
+  if (kount == 0) then
+     if (cplocn_l) then
+        gtano = options%amip_bc_gtano
+        call apply_clipping_gt_sic_sicn(gtrot_wat, gtano, phys_arrays%sicrow, phys_arrays%sicnrow, &
+                                        flno, ni, 1, ni, sicmin, gtfsw)
+     else
+        where (flno < 1.0)
+          gtrot_wat = max(gtrot_wat, gtfsw) + options%amip_bc_gtano
+        end where
+     end if
   end if
 
-  ! Apply clipping for AMIP mode
+  ! Apply clipping to SIC and SICN for AMIP mode
   if ((.not. cplocn_l) .and. lsbeg) then
      do i = 1, ni
          ! Case 1: over land (note: force sea-ice concentrations to zero)
-        if (flno(i) == 1.0) then
+        if (flno(i) > 0.99) then
            phys_arrays%sicnrow(i) = 0.
            phys_arrays%sicrow(i)  = 0.
         else
-           ! Clip at freezing point and add anomaly
-           gtrot_wat(i) = max(gtrot_wat(i), gtfsw)
-
-           ! clip at (0...1)
+            ! clip at (0...1)
            phys_arrays%sicnrow(i) = max(0., min(phys_arrays%sicnrow(i), 1.))
 
            ! Restrict from below when sicn>0.15

@@ -1625,7 +1625,7 @@ program canam
   ! * Obtain Hoskins physics filter from file.
   !
   iu=newunit(0)
-  open(iu,file='SPFILT',form='UNFORMATTED')
+  open(iu,file='SPFILT',form='UNFORMATTED', action='read')
   call getspn (iu,hoskf,latotal,lmtotal,la,lm,lsrtotal, &
                nc4to8("SPEC"), -1, nc4to8("FILT"),-1, ok)
   close(iu)

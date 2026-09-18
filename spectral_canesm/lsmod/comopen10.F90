@@ -219,7 +219,7 @@
       rewind(canam_settings_iu)
       call read_cosp_namelist(mynode, canam_settings_iu)
    end if
-
+  
    return
   end subroutine read_phys_namelists
 
@@ -239,40 +239,43 @@
    integer, external :: newunit
 
    !
-   open(nusp, file = 'OLDRS', form = 'UNFORMATTED')
+   open(nusp, file = 'OLDRS', form = 'UNFORMATTED', action='read')
    open(nugg, file = 'AN',    form = 'UNFORMATTED')
-   open(nuch, file = 'CHEM',  form = 'UNFORMATTED')
-   open(nuox, file = 'OXI',   form = 'UNFORMATTED')
+   open(nuch, file = 'CHEM',  form = 'UNFORMATTED', action='read')
+   open(nuox, file = 'OXI',   form = 'UNFORMATTED', action='read')
 
    if (phys_options%transient_aerosol_emissions) then
-     open(nutr, file = 'TRANS', form = 'UNFORMATTED')
+     open(nutr, file = 'TRANS', form = 'UNFORMATTED', action='read')
    end if
    if (phys_options%transient_ozone_concentrations) then
-     open(nuoz_chem, file = 'HISTOZ_CHEM', form = 'UNFORMATTED')
-     open(nuoz_rad,  file = 'HISTOZ_RAD',  form = 'UNFORMATTED')
+     inquire(file='HISTOZ_CHEM', exist=ok)
+     if (ok) then
+       open(nuoz_chem, file = 'HISTOZ_CHEM', form = 'UNFORMATTED', action='read')
+     end if
+     open(nuoz_rad,  file = 'HISTOZ_RAD',  form = 'UNFORMATTED', action='read')
    end if
 
    if (phys_options%gas_chem) then
-     open(nujtab1,  file='JTAB1',    form='unformatted')
-     open(nujtab2,  file='JTAB2',    form='unformatted')
-     open(nusfcem,  file='SFCEMIS',  form='unformatted')
-     open(nuacftem, file='ACFTEMIS', form='unformatted')
-     open(nussad,   file='SSADF',    form='unformatted')
-     open(nuso4,    file='SULPHATE', form='unformatted')
+     open(nujtab1,  file='JTAB1',    form='unformatted', action='read')
+     open(nujtab2,  file='JTAB2',    form='unformatted', action='read')
+     open(nusfcem,  file='SFCEMIS',  form='unformatted', action='read')
+     open(nuacftem, file='ACFTEMIS', form='unformatted', action='read')
+     open(nussad,   file='SSADF',    form='unformatted', action='read')
+     open(nuso4,    file='SULPHATE', form='unformatted', action='read')
    end if
 
    if (agcm_options%relax) then
-     open(iorelax_spc,  file = 'SPCFILE',  form = 'UNFORMATTED')
-     open(iorelax_tspc, file = 'TSPCCLIM', form = 'UNFORMATTED')
-     open(iorelax_tgrd, file = 'TGRDCLIM', form = 'UNFORMATTED')
+     open(iorelax_spc,  file = 'SPCFILE',  form = 'UNFORMATTED', action='read')
+     open(iorelax_tspc, file = 'TSPCCLIM', form = 'UNFORMATTED', action='read')
+     open(iorelax_tgrd, file = 'TGRDCLIM', form = 'UNFORMATTED', action='read')
 
-     open(iorelax_sst,  file = 'SSTFILE',  form = 'UNFORMATTED')
-     open(iorelax_sicn, file = 'SICNFILE', form = 'UNFORMATTED')
-     open(iorelax_sic,  file = 'SICFILE',  form = 'UNFORMATTED')
-     open(iorelax_sss,  file = 'SSSFILE',  form = 'UNFORMATTED')
+     open(iorelax_sst,  file = 'SSTFILE',  form = 'UNFORMATTED', action='read')
+     open(iorelax_sicn, file = 'SICNFILE', form = 'UNFORMATTED', action='read')
+     open(iorelax_sic,  file = 'SICFILE',  form = 'UNFORMATTED', action='read')
+     open(iorelax_sss,  file = 'SSSFILE',  form = 'UNFORMATTED', action='read')
 
-     open(iorelax_tg1,  file = 'TG1FILE',  form = 'UNFORMATTED')
-     open(iorelax_wg1,  file = 'WG1FILE',  form = 'UNFORMATTED')
+     open(iorelax_tg1,  file = 'TG1FILE',  form = 'UNFORMATTED', action='read')
+     open(iorelax_wg1,  file = 'WG1FILE',  form = 'UNFORMATTED', action='read')
    end if
    !
    !     * define units for multi-year sst/ice input files and set
@@ -280,9 +283,9 @@
    !
    if (agcm_options%myrssti) then
    !
-      open(lugc,  file = 'NUGC',  form = 'UNFORMATTED')
-      open(lugt,  file = 'NUGT',  form = 'UNFORMATTED')
-      open(lusic, file = 'NUSIC', form = 'UNFORMATTED')
+      open(lugc,  file = 'NUGC',  form = 'UNFORMATTED', action='read')
+      open(lugt,  file = 'NUGT',  form = 'UNFORMATTED', action='read')
+      open(lusic, file = 'NUSIC', form = 'UNFORMATTED', action='read')
    !
       nugc = lugc
       nugt = lugt
@@ -293,7 +296,10 @@
       nusic = nugg
    end if
 
-   open(luxsfx, file = 'NUXSFX', form = 'UNFORMATTED')
+   inquire(file='NUXSFX', exist=ok)
+   if (ok) then
+     open(luxsfx, file = 'NUXSFX', form = 'UNFORMATTED', action='read')
+   end if
    nuxsfx = luxsfx
 
    if (phys_options%explvol) then
@@ -301,28 +307,28 @@
 !     * open the file containing volcanic optical depth values
 !
       nuvt=newunit(70)
-      open(nuvt, file='VTAU', form='UNFORMATTED')
+      open(nuvt, file='VTAU', form='UNFORMATTED', action='read')
 !
 !     * open a file containing tropopause pressure climatology
 !
       nutp=newunit(70)
-      open(nutp, file='TROPC', form='UNFORMATTED')
+      open(nutp, file='TROPC', form='UNFORMATTED', action='read')
    end if
 !
 !     * open the input ctem restart file.
 !
    luts=newunit(70)
-   open(luts, file='OLDTS', form='UNFORMATTED')
+   open(luts, file='OLDTS', form='UNFORMATTED', action='read')
 !
 !     * open the ctem an file.
 !
    nucteman=newunit(70)
-   open(nucteman, file='CTEM_AN_FILE', form='UNFORMATTED')
+   open(nucteman, file='CTEM_AN_FILE', form='UNFORMATTED', action='read')
 !
 !     * open the ctem land-use-change input file.
 !
    nuluc=newunit(70)
-   open(nuluc, file='LNDCVR18502100', form='UNFORMATTED')
+   open(nuluc, file='LNDCVR18502100', form='UNFORMATTED', action='read')
 !
 !     * assign the output ctem restart file unit number,
 !     * for "OUTTS", ie "..._ts".
@@ -334,7 +340,7 @@
 !     * open the file containing river-routing target info.
 !
       nurt=newunit(80)
-      open(nurt, file='TARGET', form='UNFORMATTED')
+      open(nurt, file='TARGET', form='UNFORMATTED', action='read')
    end if
 
    if (phys_options%carbon) then
@@ -343,7 +349,7 @@
 !     * open the file containing surface anthropogenic emissions values
 !
          nuem=newunit(80)
-         open(nuem, file='EMCO2S', form='UNFORMATTED')
+         open(nuem, file='EMCO2S', form='UNFORMATTED', action='read')
       end if
    end if
 
@@ -353,7 +359,7 @@
 
       if (ok) then
          nughg=newunit(70)
-         open(nughg, file=ghgts_fn, form='UNFORMATTED')
+         open(nughg, file=ghgts_fn, form='UNFORMATTED', action='read')
       else
          write(6,*)'FILE GHGTS IS MISSING.'
          call xit('COMOPEN:GHGTS', -4)
@@ -362,18 +368,18 @@
   !
   if (phys_options%relax_lake == 1) then
      iorelax_cslm_tref=newunit(0) ! lake temp reference
-     open(iorelax_cslm_tref,file = 'CSLMTREFFILE',form = 'UNFORMATTED')
+     open(iorelax_cslm_tref,file = 'CSLMTREFFILE',form = 'UNFORMATTED', action='read')
      iorelax_cslm_iref=newunit(0) ! lake ice reference
-     open(iorelax_cslm_iref,file = 'CSLMIREFFILE',form = 'UNFORMATTED')
+     open(iorelax_cslm_iref,file = 'CSLMIREFFILE',form = 'UNFORMATTED', action='read')
      iorelax_cslm_amsk=newunit(0) ! weight applied to lake nudging
-     open(iorelax_cslm_amsk,file = 'CSLMAMSKFILE',form = 'UNFORMATTED')
+     open(iorelax_cslm_amsk,file = 'CSLMAMSKFILE',form = 'UNFORMATTED', action='read')
   else if(phys_options%relax_lake == 2) then
      iorelax_cslm_sbc=newunit(0) ! lake skin-layer bias correction
-     open(iorelax_cslm_sbc,file = 'CSLMSBCFILE',form = 'UNFORMATTED')
+     open(iorelax_cslm_sbc,file = 'CSLMSBCFILE',form = 'UNFORMATTED', action='read')
   end if
   if (lake_param /= 0) then
      iorelax_cslm_param=newunit(0)
-     open(iorelax_cslm_param,file = 'LAKEPARAMFILE',form = 'UNFORMATTED')
+     open(iorelax_cslm_param,file = 'LAKEPARAMFILE',form = 'UNFORMATTED', action='read')
   endif
   ! Create the 'TRACERS_INFO' output file
    if (mynode == 0) then

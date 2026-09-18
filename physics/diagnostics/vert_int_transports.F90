@@ -54,20 +54,30 @@ module diag_ver_int_transport
         real, dimension(ilg,ilev)   ::  v_trans_dse   !> Norhtward transport term of dry static energy  (v* ds)
         real, dimension(ilg,ilev)   ::  u_trans_q     !> Eastward moisture transport (u* q)
         real, dimension(ilg,ilev)   ::  v_trans_q     !> Northward moisture transport (u* q)
+        real, dimension(ilg)        ::  u_trans_dse_mwgt !> Mass weighted u_trans_dse
+        real, dimension(ilg)        ::  v_trans_dse_mwgt !> Mass weighted v_trans_dse
+        real, dimension(ilg)        ::  u_trans_q_mwgt   !> Mass weighted u_trans_q
+        real, dimension(ilg)        ::  v_trans_q_mwgt !> Mass weighted v_trans_q
 
-        dse(il1:il2,:) =  dry_static_energy(z_thermo(il1:il2,:),temp(il1:il2,:))
+
+        dse(il1:il2,:) =  dry_static_energy(temp(il1:il2,:),z_thermo(il1:il2,:))
         u_trans_dse(il1:il2,:) = u(il1:il2,:) * dse(il1:il2,:)
         v_trans_dse(il1:il2,:) = v(il1:il2,:) * dse(il1:il2,:)
         u_trans_q(il1:il2,:) = u(il1:il2,:) * q(il1:il2,:)
         v_trans_q(il1:il2,:) = v(il1:il2,:) * q(il1:il2,:)
 
-        pa%vertinttrans01row(il1:il2) = pa%vertinttrans01row(il1:il2) + vertical_integral_hydrostatic_mass_weighted(u_trans_dse(il1:il2,:),dpog(il1:il2,:),ilev,ilg,il1,il2) * saverad
-        pa%vertinttrans02row(il1:il2) = pa%vertinttrans02row(il1:il2) + vertical_integral_hydrostatic_mass_weighted(v_trans_dse(il1:il2,:),dpog(il1:il2,:),ilev,ilg,il1,il2) * saverad
-        pa%vertinttrans03row(il1:il2) = pa%vertinttrans03row(il1:il2) + vertical_integral_hydrostatic_mass_weighted(u_trans_q(il1:il2,:),dpog(il1:il2,:),ilev,ilg,il1,il2) * saverad
-        pa%vertinttrans04row(il1:il2) = pa%vertinttrans04row(il1:il2) + vertical_integral_hydrostatic_mass_weighted(v_trans_q(il1:il2,:),dpog(il1:il2,:),ilev,ilg,il1,il2) *saverad
+        u_trans_dse_mwgt = vertical_integral_hydrostatic_mass_weighted(u_trans_dse, dpog, ilev, ilg, il1, il2)
+        v_trans_dse_mwgt = vertical_integral_hydrostatic_mass_weighted(v_trans_dse, dpog, ilev, ilg, il1, il2)
+        u_trans_q_mwgt   = vertical_integral_hydrostatic_mass_weighted(u_trans_q, dpog, ilev, ilg, il1, il2)
+        v_trans_q_mwgt   = vertical_integral_hydrostatic_mass_weighted(v_trans_q, dpog, ilev, ilg, il1, il2)
+        pa%vertinttrans01row(il1:il2) = pa%vertinttrans01row(il1:il2) + u_trans_dse_mwgt(il1:il2) * saverad
+        pa%vertinttrans02row(il1:il2) = pa%vertinttrans02row(il1:il2) + v_trans_dse_mwgt(il1:il2) * saverad
+        pa%vertinttrans03row(il1:il2) = pa%vertinttrans03row(il1:il2) + u_trans_q_mwgt(il1:il2) * saverad
+        pa%vertinttrans04row(il1:il2) = pa%vertinttrans04row(il1:il2) + v_trans_q_mwgt(il1:il2) * saverad
+
         if (pd%extra_diag_6h) then
-            pa%vertinttrans036irol(il1:il2) = vertical_integral_hydrostatic_mass_weighted(u_trans_q(il1:il2,:),dpog(il1:il2,:),ilev,ilg,il1,il2)
-            pa%vertinttrans046irol(il1:il2) = vertical_integral_hydrostatic_mass_weighted(v_trans_q(il1:il2,:),dpog(il1:il2,:),ilev,ilg,il1,il2)
+            pa%vertinttrans036irol(il1:il2) = u_trans_q_mwgt(il1:il2)
+            pa%vertinttrans046irol(il1:il2) = v_trans_q_mwgt(il1:il2)
         end if
     end subroutine 
 end module 

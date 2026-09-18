@@ -1071,6 +1071,7 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
   real :: cmascgat(ilgm,ican) !<
 
   real :: fcancgat (ilgm,ictem) !<
+  real :: sum_fcancgat (ilgm)
   real :: todfcgat (ilgm,ictem) !<
   real :: ailcggat (ilgm,ictem) !<
   real :: slaigat  (ilgm,ictem) !<
@@ -2135,29 +2136,56 @@ subroutine class_ctem( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
 !   new output for CMIP7
 !   this assumed the standard CTEM PFTs
       do k=1,nml
-          cvegtreerow(ilmos(k)) = cvegtreerow(ilmos(k)) + &
-                            (((gleafcgat(k,1)+stemcgat(k,1)+rootcgat(k,1)+bleafcgat(k,1))* fcancgat(k,1) + &
-                            (gleafcgat(k,2)+stemcgat(k,2)+rootcgat(k,2)+bleafcgat(k,2))* fcancgat(k,2) + &
-                            (gleafcgat(k,3)+stemcgat(k,3)+rootcgat(k,3)+bleafcgat(k,3))* fcancgat(k,3) + &
-                            (gleafcgat(k,4)+stemcgat(k,4)+rootcgat(k,4)+bleafcgat(k,4))* fcancgat(k,4) + &
-                            (gleafcgat(k,5)+stemcgat(k,5)+rootcgat(k,5)+bleafcgat(k,5))* fcancgat(k,5)) / &
-                            (fcancgat(k,1)+fcancgat(k,2)+fcancgat(k,3)+fcancgat(k,4)+fcancgat(k,5)))* farea                ! cveg tree
 
-          cveggrassrow(ilmos(k)) = cveggrassrow(ilmos(k)) +  &
-                            (((gleafcgat(k,8)+stemcgat(k,8)+rootcgat(k,8)+bleafcgat(k,8))*fcancgat(k,8) + &
-                            (gleafcgat(k,9)+stemcgat(k,9)+rootcgat(k,9)+bleafcgat(k,9))*fcancgat(k,9)) / &
-                            (fcancgat(k,8)+fcancgat(k,9)))* farea                                                          ! cveg grass
+          if (flndrow(ilmos(k))>0.) then
+            farea=farerot(ilmos(k),jlmos(k))/flndrow(ilmos(k))
+          else
+            farea=0.
+          end if
 
-          vghtreerow(ilmos(k))= vghtreerow(ilmos(k)) +  &
-                            (((veghgat(k,1) * fcancgat(k,1)) + &
-                            (veghgat(k,2) * fcancgat(k,2)) + &
-                            (veghgat(k,3) * fcancgat(k,3)) + &
-                            (veghgat(k,4) * fcancgat(k,4)) + &
-                            (veghgat(k,5) * fcancgat(k,5))) / &
-                            (fcancgat(k,1)+fcancgat(k,2)+fcancgat(k,3)+fcancgat(k,4)+fcancgat(k,5))) * farea                ! veg height tree
+          if ((fcancgat(k,1)+fcancgat(k,2)+fcancgat(k,3)+fcancgat(k,4)+fcancgat(k,5)) /= 0.0) then
+            cvegtreerow(ilmos(k)) = cvegtreerow(ilmos(k)) + &
+                              (((gleafcgat(k,1)+stemcgat(k,1)+rootcgat(k,1)+bleafcgat(k,1))* fcancgat(k,1) + &
+                              (gleafcgat(k,2)+stemcgat(k,2)+rootcgat(k,2)+bleafcgat(k,2))* fcancgat(k,2) + &
+                              (gleafcgat(k,3)+stemcgat(k,3)+rootcgat(k,3)+bleafcgat(k,3))* fcancgat(k,3) + &
+                              (gleafcgat(k,4)+stemcgat(k,4)+rootcgat(k,4)+bleafcgat(k,4))* fcancgat(k,4) + &
+                              (gleafcgat(k,5)+stemcgat(k,5)+rootcgat(k,5)+bleafcgat(k,5))* fcancgat(k,5)) / &
+                              (fcancgat(k,1)+fcancgat(k,2)+fcancgat(k,3)+fcancgat(k,4)+fcancgat(k,5)))* farea                ! cveg tree
+          else
+            cvegtreerow(ilmos(k)) = 0.0
+          end if
+
+          if ((fcancgat(k,8)+fcancgat(k,9)) /= 0.0) then
+            cveggrassrow(ilmos(k)) = cveggrassrow(ilmos(k)) +  &
+                              (((gleafcgat(k,8)+stemcgat(k,8)+rootcgat(k,8)+bleafcgat(k,8))*fcancgat(k,8) + &
+                              (gleafcgat(k,9)+stemcgat(k,9)+rootcgat(k,9)+bleafcgat(k,9))*fcancgat(k,9)) / &
+                              (fcancgat(k,8)+fcancgat(k,9)))* farea                                                          ! cveg grass
+          else
+             cveggrassrow(ilmos(k)) = 0.0
+          end if
+
+          if ((fcancgat(k,1)+fcancgat(k,2)+fcancgat(k,3)+fcancgat(k,4)+fcancgat(k,5)) /= 0.0) then
+            vghtreerow(ilmos(k))= vghtreerow(ilmos(k)) +  &
+                              (((veghgat(k,1) * fcancgat(k,1)) + &
+                              (veghgat(k,2) * fcancgat(k,2)) + &
+                              (veghgat(k,3) * fcancgat(k,3)) + &
+                              (veghgat(k,4) * fcancgat(k,4)) + &
+                              (veghgat(k,5) * fcancgat(k,5))) / &
+                              (fcancgat(k,1)+fcancgat(k,2)+fcancgat(k,3)+fcancgat(k,4)+fcancgat(k,5))) * farea                ! veg height tree
+          else
+             vghtreerow(ilmos(k)) = 0.0
+          end if
+
+          sum_fcancgat(k) = 0.0
           do l=1,ictem
             veghrow(ilmos(k))= veghrow(ilmos(k)) + (veghgat(k,l) * fcancgat(k,l) ) * farea ! veg height
+            sum_fcancgat(k) = sum_fcancgat(k) + fcancgat(k,l)
           end do
+          if (sum_fcancgat(k) /= 0.0) then
+            veghrow(ilmos(k)) = veghrow(ilmos(k))/sum_fcancgat(k)
+          else
+            veghrow(ilmos(k)) = 0.0
+          end if
       end do
 !   end new output for CMIP7
 

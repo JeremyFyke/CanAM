@@ -366,7 +366,6 @@
     end if
     if (phys_diag%extra_diag_6h) then
       pa%pcpr6hrow (il) = pa%pcpr6hrow (il) + rain(il)*save6hr
-      pa%pcpn6hrow (il) = pa%pcpn6hrow (il) + snow(il)*save6hr
       pa%pcp6irol (il)  = prerow(il)
     end if
     !         * sample the precipitation

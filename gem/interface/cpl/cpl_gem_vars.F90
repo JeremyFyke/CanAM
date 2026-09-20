@@ -72,7 +72,7 @@
   integer :: ind_sicn = 0
   integer :: ind_sic  = 0
   integer :: ind_snot = 0
-  integer :: ind_gtt  = 0
+  integer :: ind_sst  = 0
   integer :: ind_gtx  = 0
   integer :: ind_fco2 = 0
   integer :: cpl_recv_nvars = 0

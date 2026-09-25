@@ -61,6 +61,7 @@ if((NOT DEFINED ENV{EC_ARCH}) OR (NOT WITH_SYSTEM_RPN))
   add_subdirectory(rpn-si/cclargs cclargs)
   add_subdirectory(rpn-si/fst-tools fst-tools)
   add_subdirectory(rpn-si/filetype filetype)
+  add_subdirectory(rpn-si/r.date r.date)
 endif()
 
 # To be installed only with GEM package

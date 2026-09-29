@@ -108,7 +108,7 @@
    CPL_VAR(ind_sicn, 'SICNROW', 'SICN  ', 'sea ice fraction')
    CPL_VAR(ind_sic,  'SICROW',  'SIC   ', 'ice water equivalent of sea ice (avg over ocn and ice')
    CPL_VAR(ind_snot, 'CPL_SNO', 'SNO   ', 'snow water equivalent over sea ice')
-   CPL_VAR(ind_gtt,  'CPL_SST', 'GT    ', 'sea surface temperatures')
+   CPL_VAR(ind_sst,  'SSTROW',  'GT    ', 'sea surface temperatures')
    if (F_biogeochem_l) then
    CPL_VAR(ind_fco2, 'FCOOROW', 'CO2flx', 'CO2 flux')
    end if

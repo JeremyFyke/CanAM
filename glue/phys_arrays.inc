@@ -208,6 +208,7 @@ IF_BLOCK_END
   MKARR1DN(roforol,          rofopal,              ILG                   , RFOL, Total overland runoff averaged over coupling period [Kg/{m2-sec}]                      ,  p, 0, 0, )
   MKARR1DN(sicnrow,          sicnpak,              ILG                   , SICN, Sea-ice concentration {current month} [dimensionless]                                  ,  p, 0, 1, )
   MKARR1DN(sicrow,           sicpak,               ILG                   ,  SIC, Sea-ice mass {current month} [Kg/m2]                                                   ,  p, 0, 1, )
+  MKARR1DN(sstrow,           sstpak,               ILG                   ,  SST, Sea surface temperature [K]                                                            ,  p, 0, 1, )
   MKARR1DN(slimrol,          slimpal,              ILG                   , SLIM, Derivative of thermal+latent heat+sensible heat fluxes at the sea-ice surface with res ,  p, 0, 0, )
   MKARR1DN(slimrlw,          slimplw,              ILG                   , SPLW, Derivative of thermal {longwave} flux at the sea-ice surface with respect to temperatu ,  p, 0, 0, )
   MKARR1DN(slimrsh,          slimpsh,              ILG                   , SPSH, Derivative of sensible heat flux at the sea-ice surface with respect to temperature [W ,  p, 0, 0, )

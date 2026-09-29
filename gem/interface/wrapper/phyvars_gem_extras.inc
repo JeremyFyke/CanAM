@@ -37,11 +37,8 @@
   PHYVAR2D(grdmask ,    'VN=grdmask  ;ON=GMSK ;VD=Grid cell mask - Panel weights - for YY        ;VS=A  ;VB=p0' )
 
 IF_BLOCK(cplocn_l)
-  PHYVAR2D(cpl_sst ,    'VN=CPL_SST  ;ON=SSTC ;VD=SST received from the coupler in coupled mode  ;VS=A  ;VB=p0' )
-  PHYVAR2D(cpl_gti ,    'VN=CPL_GTI  ;ON=SSTC ;VD=GTIO received from the coupler in coupled mode ;VS=A  ;VB=p0' )
-  PHYVAR2D(cpl_sno ,    'VN=CPL_SNO  ;ON=SSTC ;VD=Snow water from sea ice from the coupler       ;VS=A  ;VB=p0' )
-IF_BLOCK_ELSE
-  PHYVAR2D(wrk_sst ,    'VN=AMIP_SST ;ON=SST  ;VD=Working bus for reading SST                    ;VS=A  ;VB=p1' )
+  PHYVAR2D(cpl_gti ,    'VN=CPL_GTI  ;ON=SSTI ;VD=GTIO received from the coupler in coupled mode ;VS=A  ;VB=p0' )
+  PHYVAR2D(cpl_sno ,    'VN=CPL_SNO  ;ON=SNWI ;VD=Snow water from sea ice from the coupler       ;VS=A  ;VB=p0' )
 IF_BLOCK_END
 
 IF_BLOCK(index(Bcor_cabcor_S, 'u') > 0)

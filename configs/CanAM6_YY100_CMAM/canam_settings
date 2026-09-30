@@ -298,8 +298,9 @@
                                                ! AM (Abraham & McFarlane scheme), or
                                                ! NIL (for no shallow convection scheme)
 
-      phys_init_mode = .true.                 ! If true, the Physics runs in initialization mode (no restart)
+      phys_init_mode = .true.                  ! If true, the Physics runs in initialization mode (no restart)
       cpl_gtio_l = .false.                     ! Use GT over the sea ice from the coupler (i.e. from SI3)
+      amip_bc_gtano = 0.0                      ! AMIP boundary condition SST offste value
 
 /
 

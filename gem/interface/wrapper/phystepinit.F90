@@ -15,7 +15,7 @@ subroutine phystepinit(phys_arrays, ni, trnch)
   use em_scenarios_defs, only : ivtau
   use ctem_time,      only : month
   use phys_consts,    only : grav, tfrez, gtfsw, sicmin
-  use intervals,      only : lsday_prev
+  use intervals,      only : lsday_prev, lsbeg
   use phybus
 
   use phymem,         only : phymem_getptr1d, phymem_getptr2d, phymem_getptr3d, &
@@ -52,7 +52,6 @@ subroutine phystepinit(phys_arrays, ni, trnch)
 
   real, dimension(ni) :: flno
   real, dimension(ni) :: gtano !<
-  real, pointer, contiguous, dimension(:) :: gtrot_wat
   real, dimension(ni) :: sno_entry
   real, dimension(ni) :: wrk_array_1d
   !
@@ -64,37 +63,24 @@ subroutine phystepinit(phys_arrays, ni, trnch)
      flno(i) = phys_arrays%flndrow(i) + phys_arrays%flkrrow(i) + phys_arrays%flkurow(i)
   end do
 
-  if (kount /= 0) then
-     if (cplocn_l) then
+  if (cplocn_l .and. (kount /= 0)) then
      ! Load the Snow water over sea ice  received from the coupler
-        wrk_array_1d = read_phybus_1d('CPL_SNO', 'P', ni, trnch)
-        do i = 1, ni
-           if (phys_arrays%farerot(i, iosic) > 0.0) then
-              phys_arrays%snorot(i, iosic) = wrk_array_1d(i)
-           end if
-        end do
-
-        if (options%cpl_gtio_l) then
-          ! Load the GT over sea ice  received from the coupler
-          wrk_array_1d = read_phybus_1d('CPL_GTI', 'P', ni, trnch)
-          do i = 1, ni
-             if (phys_arrays%farerot(i, iosic) > 0.0) then
-                phys_arrays%gtrot(i, iosic) = wrk_array_1d(i)
-             end if
-          end do
-        end if
-
-     ! Load the SST received from the coupler
-        wrk_array_1d = read_phybus_1d('CPL_SST', 'P', ni, trnch)
-     else
-     ! Load the SST read from input from the permanent bus after initial time (for non-coupled runs)
-        wrk_array_1d = read_phybus_1d('AMIP_SST', 'P', ni, trnch)
-     end if
+     wrk_array_1d = read_phybus_1d('CPL_SNO', 'P', ni, trnch)
      do i = 1, ni
-        if (phys_arrays%farerot(i, iowat) > 0.0) then
-           phys_arrays%gtrot(i, iowat) = wrk_array_1d(i)
+        if (phys_arrays%farerot(i, iosic) > 0.0) then
+           phys_arrays%snorot(i, iosic) = wrk_array_1d(i)
         end if
      end do
+
+     if (options%cpl_gtio_l) then
+       ! Load the GT over sea ice  received from the coupler
+       wrk_array_1d = read_phybus_1d('CPL_GTI', 'P', ni, trnch)
+       do i = 1, ni
+          if (phys_arrays%farerot(i, iosic) > 0.0) then
+             phys_arrays%gtrot(i, iosic) = wrk_array_1d(i)
+          end if
+       end do
+     end if
   end if
 
   ! Load GTROW, sicrow and sicnrow from the entry bus at initial time
@@ -109,13 +95,38 @@ subroutine phystepinit(phys_arrays, ni, trnch)
      do m = 1, im
         phys_arrays%gtrot(1:ni, m) = phys_arrays%gtrow(1:ni)
      end do
+     phys_arrays%sstrow(1:ni) = phys_arrays%gtrow(1:ni)
   end if
 
-  if (kount == 0 .or. (.not. cplocn_l)) then
-     gtano = 0.
-     gtrot_wat(1:ni) => phys_arrays%gtrot(1:ni, iowat)
-     call apply_clipping_gt_sic_sicn(gtrot_wat, gtano, phys_arrays%sicrow, phys_arrays%sicnrow, &
+  if (kount == 0 .and. cplocn_l) then
+     gtano = options%amip_bc_gtano
+     phys_arrays%sstrow(1:ni) = phys_arrays%gtrot(1:ni, iowat) ! For backward compatibility with older restarts
+     call apply_clipping_gt_sic_sicn(phys_arrays%sstrow, gtano, phys_arrays%sicrow, phys_arrays%sicnrow, &
                                      flno, ni, 1, ni, sicmin, gtfsw)
+  end if
+
+  ! Apply clipping to SIC and SICN for AMIP mode
+  if ((.not. cplocn_l) .and. lsbeg) then
+     do i = 1, ni
+         ! Case 1: over land (note: force sea-ice concentrations to zero)
+        if (flno(i) > 0.999) then
+           phys_arrays%sicnrow(i) = 0.
+           phys_arrays%sicrow(i)  = 0.
+        else
+           ! Clip SST at freezing point and add anomaly
+           phys_arrays%sstrow(i) = max(phys_arrays%sstrow(i), gtfsw) + options%amip_bc_gtano
+
+           ! clip at (0...1)
+           phys_arrays%sicnrow(i) = max(0., min(phys_arrays%sicnrow(i), 1.))
+
+           ! Restrict from below when sicn>0.15
+           if (phys_arrays%sicnrow(i) > 0.15) then
+              phys_arrays%sicrow(i) = max(phys_arrays%sicrow(i), sicmin)
+           else ! Define sic when sicn<=0.15
+              phys_arrays%sicrow(i) = (sicmin / 0.15) * phys_arrays%sicnrow(i)
+           end if
+       end if
+     end do
   end if
 
   ! We're currently not using the randel ozone climatology
@@ -587,6 +598,13 @@ subroutine phystepinit(phys_arrays, ni, trnch)
      end if
 
   end if !kount
+
+  ! Load the SST array into the (ocean) water tile of the surface temperature tiled array.
+  do i = 1, ni
+     if (phys_arrays%farerot(i, iowat) > 0.0) then
+        phys_arrays%gtrot(i, iowat) = phys_arrays%sstrow(i)
+     end if
+  end do
 
   if (kstart == kount) then
 !

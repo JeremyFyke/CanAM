@@ -15,6 +15,7 @@ module agcm_types_mod
  type, public :: phys_options_type
 
    real    :: co2_mult
+   real    :: amip_bc_gtano   ! AMIP boundary condition SST offste value
    integer :: pam_step_factor !< Factor of model time-step at which PAM is run
    integer :: pam_levels !< number of levels for PAM domain
    integer :: ilaun
@@ -394,6 +395,7 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
   integer,                  intent(in   ) :: mynode   !< MPI CPU tile
 
   real    :: co2_mult = 1.0
+  real    :: amip_bc_gtano = 0.0
   integer :: pam_step_factor = 1
   integer :: pam_levels = 22
   integer :: ilaun = 0
@@ -467,7 +469,7 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
     envelop, relax_lake, cslm_mod, use_gem, scheme_min_background_vrtdf, aeromxdata_resoln, &
     scheme_deep_conv, scheme_shallow_conv, switch_rt_column_sample, fine_dust_sed, switch_2nd_indir, &
     pam_step_factor, pam_levels, switch_gwd_sponge, phys_init_mode, reduced_lake_levels, &
-    enable_radon_lead, prognostic_ch4
+    enable_radon_lead, prognostic_ch4, amip_bc_gtano
 
   rewind(nml_unit)
   read(nml_unit, nml=phys_options)
@@ -481,6 +483,7 @@ subroutine initialize_phys_options( self, nml_unit, mynode )
   if (specified_anncycle_co2_lowlev) specified_co2 = .false.
 
   self%co2_mult = co2_mult
+  self%amip_bc_gtano = amip_bc_gtano
   self%rad_flux_nstrm = rad_flux_nstrm
   self%switch_rt_column_sample = switch_rt_column_sample
   self%mam = mam

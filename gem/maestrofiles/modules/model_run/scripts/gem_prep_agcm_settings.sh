@@ -65,7 +65,9 @@ rpy.nml_set -f gem_settings.nml relax_cslm_param/lake_param=${lake_param:-0}
 
 rpy.nml_set -f gem_settings.nml ctem_params/lndcvrmod=${lndcvrmod}
 
-rpy.nml_set -f gem_settings.nml em_scenario_cfgs/em_aerosol_scn_mode=${em_aerosol_scn_mode}
+rpy.nml_set -f gem_settings.nml em_scenario_cfgs/em_aerosol_bc_scn_mode=${em_aerosol_bc_scn_mode}
+rpy.nml_set -f gem_settings.nml em_scenario_cfgs/em_aerosol_oc_scn_mode=${em_aerosol_oc_scn_mode}
+rpy.nml_set -f gem_settings.nml em_scenario_cfgs/em_aerosol_sulf_scn_mode=${em_aerosol_sulf_scn_mode}
 rpy.nml_set -f gem_settings.nml em_scenario_cfgs/em_co2_scn_mode=${em_co2_scn_mode}
 rpy.nml_set -f gem_settings.nml em_scenario_cfgs/conc_ozone_scn_mode=${conc_ozone_scn_mode}
 rpy.nml_set -f gem_settings.nml em_scenario_cfgs/ghg_ch4_scn_mode=${ghg_ch4_scn_mode}

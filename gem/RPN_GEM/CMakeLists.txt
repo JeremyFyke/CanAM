@@ -184,7 +184,7 @@ add_subdirectory(${CMAKE_SOURCE_DIR}/src src)
 # list of binaries depends on built sources
 list(APPEND BINARIES maingemdm)
 if((NOT DEFINED ENV{EC_ARCH}) OR (NOT WITH_SYSTEM_RPN))
-  list(APPEND BINARIES cclargs_lite r.fstinfo r.filetype editfst fstcomp fststat pgsm voir )
+  list(APPEND BINARIES cclargs_lite r.fstinfo r.filetype r.date editfst fstcomp fststat pgsm voir )
   list(APPEND LINKS ${CMAKE_BINARY_DIR}/src/fst-tools/src/editfst/editfst)
   list(APPEND LINKS ${CMAKE_BINARY_DIR}/src/fst-tools/src/fstcomp/fstcomp)
   list(APPEND LINKS ${CMAKE_BINARY_DIR}/src/fst-tools/src/fststat/fststat)

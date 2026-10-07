@@ -174,8 +174,7 @@
       do nn = 1, irst
          nr = nn + isrf
          sname = phy_restart_fields(nr)
-         if ((.not. cplocn_l) .and. (trim(sname) == 'SIC' .or. trim(sname) == 'SICN')) &
-            cycle
+         if ((.not. cplocn_l) .and. any(sname == (/'SST ', 'SIC ', 'SICN'/))) cycle
          ier = min(inputio_add(inputobj%cfg, 'in='//sname//'; ' // trim(incfg_S)), ier)
       end do
       

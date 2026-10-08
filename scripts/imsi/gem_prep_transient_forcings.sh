@@ -51,13 +51,25 @@ for transients in su_emis bc_emis oc_emis co2_emis oz_conc vtau; do
    refmnt=0  # Initialize reference month to '0' for all transients' mode
    input_file=aerosol_inputs
    if [ "${transients}" == "bc_emis" ] ; then
-      transients_mode=${em_aerosol_bc_scn_mode}
+      if [ "${em_aerosol_bc_scn_mode}" == "99999" ]; then
+              transients_mode=${em_aerosol_scn_mode}
+      else
+              transients_mode=${em_aerosol_bc_scn_mode}
+      fi
       transient_fields=${bc_emis_fields}
    elif [ "${transients}" == "oc_emis" ] ; then
-      transients_mode=${em_aerosol_oc_scn_mode}
+      if [ ${em_aerosol_oc_scn_mode} == "99999" ]; then
+              transients_mode=${em_aerosol_scn_mode}
+      else
+              transients_mode=${em_aerosol_oc_scn_mode}
+      fi
       transient_fields=${oc_emis_fields}
    elif [ "${transients}" == "su_emis" ] ; then
-      transients_mode=${em_aerosol_sulf_scn_mode}
+      if [ ${em_aerosol_sulf_scn_mode} == "99999" ]; then
+              transients_mode=${em_aerosol_scn_mode}
+      else
+              transients_mode=${em_aerosol_sulf_scn_mode}
+      fi
       transient_fields=${su_emis_fields}
    elif [ "${transients}" == "co2_emis" ] ; then
       transients_mode=${em_co2_scn_mode}

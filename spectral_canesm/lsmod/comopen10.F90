@@ -166,7 +166,7 @@
 
   subroutine read_phys_namelists(mynode)
    use agcm_config_mod,   only : agcm_options
-   use agcm_types_mod,    only : phys_options
+   use agcm_types_mod,    only : phys_options, phys_diag
    use tracers_defs_mod,  only : tracers_nml_input
    use tileinfo_mod,      only : sfc_tileinfo
    use intervals,         only : intervals_nml_input
@@ -213,6 +213,16 @@
   !     * read/intiialize the site information if necessary
   !
    call init_cf_sites(mynode, agcm_options%cf_sites)
+   ! set xtrals and radforce diagnostics required by cf_sites
+   if (agcm_options%cf_sites) then
+       phys_diag%xtrals = .true.
+       phys_diag%radforce = .true.
+       phys_diag%rad_flux_profs = .true.
+   end if
+   ! read COSP diagnostics namelist to update mod cosp_defs
+   if (phys_diag%switch_cosp_diag) then
+     call read_cosp_namelist(mynode, canam_settings_iu)
+   endif
 
    return
   end subroutine read_phys_namelists

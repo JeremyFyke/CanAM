@@ -228,6 +228,23 @@ call putgg(c4pfpak,lon1,ilat,khem,npgg,k,nutm, &
 !          50. clndpak   ! cland
 call putgg(clndpak,lon1,ilat,khem,npgg,k,nutm, &
                       nc4to8("CLND"),1)
+                      
+! new cmip7 output
+!          cveg for trees
+call putgg(cvegtreepak,lon1,ilat,khem,npgg,k,nutm, &
+                      nc4to8("CVTR"),1)
+
+!          cveg for grass
+call putgg(cveggrasspak,lon1,ilat,khem,npgg,k,nutm, &
+                      nc4to8("CVGA"),1)
+
+!          tree height
+call putgg(vghtreepak,lon1,ilat,khem,npgg,k,nutm, &
+                      nc4to8("VHTR"),1)
+
+!          veg height
+call putgg(veghpak,lon1,ilat,khem,npgg,k,nutm, &
+                      nc4to8("VGHT"),1)
 
 !
 !     *    zero out accumulated fields.

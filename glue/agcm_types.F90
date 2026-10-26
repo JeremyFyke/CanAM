@@ -111,6 +111,9 @@ module agcm_types_mod
    logical :: xtrapla1
    logical :: xtrapla2
    logical :: xtrals
+   logical :: extra_diag_1h
+   logical :: extra_diag_3h
+   logical :: extra_diag_6h
    logical :: aodpth
    logical :: aodpth_masked
    logical :: xtradust
@@ -132,6 +135,7 @@ module agcm_types_mod
    logical :: ocradfrc
    logical :: rad_flux_profs
    logical :: canam_mach
+   logical :: wmo_tropopause  !< Turn on calculation of WMO (2C/km) lapse rate tropopause altitude and pressure.
    integer :: radforce_trop_idx
    character(len=10) :: radforce_scenario !< character variable to identify the set of perturbations to use for radiative forcings \f$[unitless]\f$
 
@@ -240,6 +244,15 @@ module agcm_types_mod
 
    real, allocatable, dimension(:) :: z_pbl_thermo_state     ! Heights above ground at which to evaluate the thermodynamic boundary layer state
    real, allocatable, dimension(:) :: z_pbl_momentum_state   ! Heights above ground at which to evaluate the momentum boundary layer
+
+   !> Calcualte surface indices
+   logical :: switch_human_surface_index_cmip      ! Switch to turn on human surface index calculations for CMIP (such as NOAA heat index)
+                                                   ! which turns on empirical calculations for indices concerning human comfort
+   logical :: switch_human_surface_index_eccc      ! Switch to turn on human surface index calculations for ECCC (such as wind chill HumIDX)
+                                                   ! which turns on empirical calculations for indices concerning human comfort
+
+   !> Calcualate extra vertical integrated energy diagnostics
+   logical :: switch_vert_int_transports   
 
    contains
    ! Initialization of the diagnostic class
@@ -473,6 +486,9 @@ subroutine initialize_phys_diag( self, nml_unit, mynode )
 
   logical :: switch_cosp_diag  = .false.
   logical :: switch_pbl_diag   = .false.
+  logical :: switch_human_surface_index_cmip = .false.   !> Human surface index for CMIP
+  logical :: switch_human_surface_index_eccc = .false.   !> Human surface index for ECCC
+  logical :: switch_vert_int_transports = .false.        !> vertical integrals of transports
 
   logical :: radforce = .false.
   logical :: tprhs = .false.
@@ -492,6 +508,9 @@ subroutine initialize_phys_diag( self, nml_unit, mynode )
   logical :: xtrapla1 = .false.
   logical :: xtrapla2 = .false.
   logical :: xtrals = .false.
+  logical :: extra_diag_1h = .false.
+  logical :: extra_diag_3h = .false.
+  logical :: extra_diag_6h = .false.
   logical :: aodpth = .false.
   logical :: aodpth_masked = .false.
   logical :: xtradust = .false.
@@ -515,17 +534,21 @@ subroutine initialize_phys_diag( self, nml_unit, mynode )
   logical :: ocradfrc = .false.
   logical :: rad_flux_profs = .false.
   logical :: canam_mach = .false.
+  logical :: wmo_tropopause = .false.
   integer :: radforce_trop_idx = 0
   character(len=10) :: radforce_scenario = ' '
 
   ! Namelist for diagnostic switches
   namelist / diag_switches / &
-           switch_cosp_diag, switch_pbl_diag, &
+           switch_cosp_diag, switch_pbl_diag, switch_human_surface_index_cmip, &
+           switch_human_surface_index_eccc, switch_vert_int_transports, &
            radforce, radforce_scenario, radforce_trop_idx, tprhs, qprhs, uprhs, vprhs, &
            qconsav, tprhsc, qprhsc, uprhsc, vprhsc, xconsav, &
            xprhs, xprhsc, xtraconv, xtrachem, xtrapla1, xtrapla2, xtrals, aodpth, &
+           extra_diag_1h, extra_diag_3h, extra_diag_6h, &
            xtradust, x01, x02, x03, x04, x05, x06, x07, x08, x09, pfrc, rad_flux_profs, &
-           cdncfrc, amradfrc, ssradfrc, dsradfrc, bcradfrc, ocradfrc, aodpth_masked, canam_mach
+           cdncfrc, amradfrc, ssradfrc, dsradfrc, bcradfrc, ocradfrc, aodpth_masked, &
+           canam_mach, wmo_tropopause
 
 
   !> Parameters for COSP
@@ -712,6 +735,9 @@ subroutine initialize_phys_diag( self, nml_unit, mynode )
   ! Add switches
   self%switch_cosp_diag = switch_cosp_diag
   self%switch_pbl_diag  = switch_pbl_diag
+  self%switch_human_surface_index_cmip = switch_human_surface_index_cmip
+  self%switch_human_surface_index_eccc = switch_human_surface_index_eccc
+  self%switch_vert_int_transports = switch_vert_int_transports
 
   self%radforce = radforce
   self%radforce_scenario = radforce_scenario
@@ -734,6 +760,9 @@ subroutine initialize_phys_diag( self, nml_unit, mynode )
   self%xtrapla2 = xtrapla2
   self%xtrals = xtrals
   self%aodpth = aodpth
+  self%extra_diag_1h = extra_diag_1h
+  self%extra_diag_3h = extra_diag_3h
+  self%extra_diag_6h = extra_diag_6h
   self%aodpth_masked = aodpth_masked
   self%xtradust = xtradust
   self%x01 = x01
@@ -754,7 +783,8 @@ subroutine initialize_phys_diag( self, nml_unit, mynode )
   self%ocradfrc = ocradfrc
   self%rad_flux_profs = rad_flux_profs
   self%canam_mach = canam_mach
-
+  self%wmo_tropopause = wmo_tropopause
+  
   ! COSP parameters
   if (switch_cosp_diag) then
     self%Lisccp_sim        = Lisccp_sim

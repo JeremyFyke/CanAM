@@ -14,7 +14,7 @@
                        dpog, dshj, shj, sgj, shtj, sgbj, rain, snow, rainls, depbrol, &
                        gustrol, utendcv, vtendcv, ozchm, hno3phs, nh3phs, nh4phs,     &
                        il1, il2, delt, dtadv, jlat, kount, lstag,                     &
-                       saverad, save3hr, ishf, msg)
+                       saverad, save1hr, save3hr, save6hr, savehf, ishf, msg)
   use agcm_types_mod,   only : phys_arrays_type
   use agcm_types_mod,   only : phys_options
   use agcm_types_mod,   only : phys_diag
@@ -33,7 +33,10 @@
   integer, intent(in) :: msg
   real, intent(in) :: delt  !< Timestep for atmospheric model \f$[seconds]\f$
   real, intent(in) :: dtadv  !< Timestep for atmospheric model \f$[seconds]\f$
+  real, intent(in) :: save1hr  !< Reciprocal of timestep interval to save 3-hour output \f$[unitless]\f$
   real, intent(in) :: save3hr  !< Reciprocal of timestep interval to save 3-hour output \f$[unitless]\f$
+  real, intent(in) :: save6hr  !< Reciprocal of timestep interval to save 6-hour output \f$[unitless]\f$
+  real, intent(in) :: savehf   !< Reciprocal of timestep interval to save high frequency output \f$[unitless]\f$
   real, intent(in) :: saverad  !< Reciprocal of timestep interval to save radiative transfer output \f$[unitless]\f$
 
   type(phys_arrays_type), intent(inout)          :: pa
@@ -144,7 +147,6 @@
   real :: gustfac
   real :: pcptmp
   real :: rcdt
-  real :: savehf
   real :: ufac
   integer :: il
   integer :: jk
@@ -351,11 +353,21 @@
     pa%pcpcrow(il) = pa%pcpcrow(il) + raindc(il)*saverad
     pa%pcpsrow(il) = pa%pcpsrow(il) + rainsc(il)*saverad
     !
-    pa%pcp3hrow (il) = pa%pcp3hrow (il) + prerow(il)*save3hr
-    pa%pcpc3hrow(il) = pa%pcpc3hrow(il) + raindc(il)*save3hr
-    pa%pcpl3hrow(il) = pa%pcpl3hrow(il) + rainls(il)*save3hr
-    pa%pcps3hrow(il) = pa%pcps3hrow(il) + rainsc(il)*save3hr
-
+    if (phys_diag%extra_diag_1h) then
+      pa%pcpc1hrow(il)    = pa%pcpc1hrow(il) + raindc(il)*save1hr
+      pa%pcpl1hrow(il)    = pa%pcpl1hrow(il) + rainls(il)*save1hr
+      pa%pcps1hrow(il)    = pa%pcps1hrow(il) + rainsc(il)*save1hr
+    end if
+    if (phys_diag%extra_diag_3h) then
+      pa%pcp3hrow (il) = pa%pcp3hrow (il) + prerow(il)*save3hr
+      pa%pcpc3hrow(il) = pa%pcpc3hrow(il) + raindc(il)*save3hr
+      pa%pcpl3hrow(il) = pa%pcpl3hrow(il) + rainls(il)*save3hr
+      pa%pcps3hrow(il) = pa%pcps3hrow(il) + rainsc(il)*save3hr
+    end if
+    if (phys_diag%extra_diag_6h) then
+      pa%pcpr6hrow (il) = pa%pcpr6hrow (il) + rain(il)*save6hr
+      pa%pcp6irol (il)  = prerow(il)
+    end if
     !         * sample the precipitation
 
     pa%pcprol(il)  = prerow(il)
@@ -372,7 +384,6 @@
   end do
   !
   if (ishf/=0) then
-    savehf         = 1./real(ishf)
     do il=il1,il2
       pa%pchfrow(il)    = pa%pchfrow(il) + raindc(il)*savehf
       pa%plhfrow(il)    = pa%plhfrow(il) + rainls(il)*savehf

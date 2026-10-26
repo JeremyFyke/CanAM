@@ -64,6 +64,7 @@
   use compak
   use agcm_types_mod,    only : phys_options
   use agcm_types_mod,    only : phys_diag
+  use, intrinsic :: ieee_arithmetic
 
   implicit none
 
@@ -73,6 +74,7 @@
   integer :: isf
   integer :: n
   integer :: nrf
+  integer :: ij
 
   call pkzeros2(pchfpak,ijpak,   1)
   call pkzeros2(plhfpak,ijpak,   1)
@@ -219,38 +221,80 @@
   call pkzeros2(rkhpak,ijpak,ilev)
   call pkzeros2(rkqpak,ijpak,ilev)
   !
-  call pkzeros2(cldt3hpak,ijpak,   1)
-  call pkzeros2(hfl3hpak,ijpak,   1)
-  call pkzeros2(hfs3hpak,ijpak,   1)
+  if (phys_diag%extra_diag_3h) then
+    call pkzeros2(cldt3hpak,ijpak,   1)
+    call pkzeros2(hfl3hpak,ijpak,    1)
+    call pkzeros2(hfs3hpak,ijpak,    1)
+    call pkzeros2(wgl3hpak,ijpak,    1)
+    call pkzeros2(wgf3hpak,ijpak,    1)
+    call pkzeros2(pcp3hpak,ijpak,    1)
+    call pkzeros2(pcpc3hpak,ijpak,   1)
+    call pkzeros2(pcpl3hpak,ijpak,   1)
+    call pkzeros2(pcps3hpak,ijpak,   1)
+    call pkzeros2(pcpn3hpak,ijpak,   1)
+    call pkzeros2(fdl3hpak,ijpak,    1)
+    call pkzeros2(fdlc3hpak,ijpak,   1)
+    call pkzeros2(flg3hpak,ijpak,    1)
+    call pkzeros2(fss3hpak,ijpak,    1)
+    call pkzeros2(fssc3hpak,ijpak,   1)
+    call pkzeros2(fsd3hpak,ijpak,    1)
+    call pkzeros2(fsg3hpak,ijpak,    1)
+    call pkzeros2(fsgc3hpak,ijpak,   1)
+    call pkzeros2(st3hpak,ijpak,     1)
+    call pkzeros2(su3hpak,ijpak,     1)
+    call pkzeros2(sv3hpak,ijpak,     1)
+    call pkzeros2(olr3hpak,ijpak,    1)
+    call pkzeros2(fsr3hpak,ijpak,    1)
+    call pkzeros2(olrc3hpak,ijpak,   1)
+    call pkzeros2(fsrc3hpak,ijpak,   1)
+    call pkzeros2(fso3hpak,ijpak,    1)
+    call pkzeros2(pwat3hpak,ijpak,   1)
+    call pkzeros2(clwt3hpak,ijpak,   1)
+    call pkzeros2(cict3hpak,ijpak,   1)
+    call pkzeros2(pmsl3hpak,ijpak,   1)
+    call pkzeros2(stda3hpak,ijpak,   1)
+    call pkzeros2(swa3hpak,ijpak,    1)
+    if (phys_diag%switch_pbl_diag .and. phys_diag%switch_pbl_state_heights) then
+      call pkzeros2(upbl3hpak,ijpak,    1)
+      call pkzeros2(vpbl3hpak,ijpak,    1)
+    end if
+  end if
   call pkzeros2(rof3hpal,ijpak,   1)
-  call pkzeros2(pcp3hpak,ijpak,   1)
-  call pkzeros2(pcpc3hpak,ijpak,   1)
-  call pkzeros2(pcpl3hpak,ijpak,   1)
-  call pkzeros2(pcps3hpak,ijpak,   1)
-  call pkzeros2(pcpn3hpak,ijpak,   1)
-  call pkzeros2(fdl3hpak,ijpak,   1)
-  call pkzeros2(fdlc3hpak,ijpak,   1)
-  call pkzeros2(flg3hpak,ijpak,   1)
-  call pkzeros2(fss3hpak,ijpak,   1)
-  call pkzeros2(fssc3hpak,ijpak,   1)
-  call pkzeros2(fsd3hpak,ijpak,   1)
-  call pkzeros2(fsg3hpak,ijpak,   1)
-  call pkzeros2(fsgc3hpak,ijpak,   1)
-
-  call pkzeros2(olr3hpak,ijpak,    1)
-  call pkzeros2(fsr3hpak,ijpak,    1)
-  call pkzeros2(olrc3hpak,ijpak,   1)
-  call pkzeros2(fsrc3hpak,ijpak,   1)
-  call pkzeros2(fso3hpak,ijpak,    1)
-  call pkzeros2(pwat3hpak,ijpak,   1)
-  call pkzeros2(clwt3hpak,ijpak,   1)
-  call pkzeros2(cict3hpak,ijpak,   1)
-  call pkzeros2(pmsl3hpak,ijpak,   1)
-  call pkzeros2(st3hpak,ijpak,     1)
-  call pkzeros2(stda3hpak,ijpak,     1)
-  call pkzeros2(su3hpak,ijpak,     1)
-  call pkzeros2(sv3hpak,ijpak,     1)
-
+  call pkzeros2(rofo3hpal,ijpak,  1)
+if (phys_diag%extra_diag_6h) then
+  call pkzeros2(srh6hpak,ijpak,   1)
+  call pkzeros2(pcpr6hpak,ijpak,  1)
+  call pkzeros2(pcpn6hpak,ijpak,  1)
+  call pkzeros2(swa6hpak,ijpak,   1)
+  call pkzeros2(st6hpak,ijpak,    1)
+  call pkzeros2(gt6hpak,ijpak,    1)
+  call pkzeros2(su6hpak,ijpak,    1)
+  call pkzeros2(sv6hpak,ijpak,    1)
+  call pkzeros2(sq6hpak,ijpak,    1)
+  call pkzeros2(fss6hpak,ijpak,   1)
+  call pkzeros2(fdl6hpak,ijpak,   1)
+end if
+if (phys_diag%extra_diag_1h) then
+  call pkzeros2(pcpc1hpak,ijpak,  1)
+  call pkzeros2(pcpl1hpak,ijpak,  1)
+  call pkzeros2(pcps1hpak,ijpak,  1)
+  call pkzeros2(hfl1hpak,ijpak,   1)
+  call pkzeros2(hfs1hpak,ijpak,   1)
+  call pkzeros2(srh1hpak,ijpak,   1)
+  call pkzeros2(sq1hpak,ijpak,    1)
+  call pkzeros2(fdl1hpak,ijpak,   1)
+  call pkzeros2(flg1hpak,ijpak,   1)
+  call pkzeros2(fss1hpak,ijpak,   1)
+  call pkzeros2(fsg1hpak,ijpak,   1)
+  call pkzeros2(fsd1hpak,ijpak,   1)
+  call pkzeros2(swa1hpak,ijpak,   1)
+  call pkzeros2(st1hpak,ijpak,    1)
+  call pkzeros2(gt1hpak,ijpak,    1)
+  call pkzeros2(su1hpak,ijpak,    1)
+  call pkzeros2(sv1hpak,ijpak,    1)
+  call pkzeros2(pblh1hpak,ijpak,  1)
+  call pkzeros2(pcpn1hpak,ijpak,  1)
+end if
 !
   if (phys_options%cslm) then
      flglpak = 0.
@@ -273,7 +317,7 @@
   end do
   !
   if (phys_options%explvol) then
-      if (ivtau == 2) then
+      if ((ivtau == 2) .OR. (ivtau == 3)) then
          call pkzeros2(w055_vtau_sa_pak, ijpak,   1)
          call pkzeros2(w110_vtau_sa_pak, ijpak,   1)
          call pkzeros2(w055_ext_gcm_sa_pak, ijpak, ilev)
@@ -304,12 +348,10 @@
       call pkzeros2(ttpppak,ijpak,ilev)
       call pkzeros2(ttpkpak,ijpak,ilev)
   end if
-  if (phys_diag%tprhsc .or. phys_diag%radforce) then
       call pkzeros2(ttpspak,ijpak,ilev)
       call pkzeros2(ttplpak,ijpak,ilev)
       call pkzeros2(ttscpak,ijpak,ilev)
       call pkzeros2(ttlcpak,ijpak,ilev)
-  end if
   if (phys_diag%qprhsc) then
       call pkzeros2(qtpvpak,ijpak,ilev)
       call pkzeros2(qtpmpak,ijpak,ilev)
@@ -905,6 +947,21 @@
   gflxpak = 0.
   petpak = 0.
 
+! Vertically integrated transport
+  if (phys_diag%switch_vert_int_transports) then
+    call pkzeros2(vertinttrans01pak,ijpak,   1)
+    call pkzeros2(vertinttrasn02pak,ijpak,   1)
+    call pkzeros2(vertinttrans03pak,ijpak,   1)
+    call pkzeros2(vertinttrasn04pak,ijpak,   1)
+  end if
+
+! Tropopause information
+  if (phys_diag%wmo_tropopause) then
+    call pkzeros2(wmotrophgtpak, ijpak,   1)
+    call pkzeros2(wmotropprespak,ijpak,   1)
+    call pkzeros2(wmotroptemppak,ijpak,   1)
+  end if
+  
   return
  end subroutine zeroacc4
 !

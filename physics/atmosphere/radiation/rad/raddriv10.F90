@@ -1377,13 +1377,20 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, hrsh2o, hrso3, hrsco2, hrso2,    &
                                      dp(i,k)
                   end if
                   !
-                  if (lrad_flux_profs) then
-                    fscu(j,kp1 + 1) = fscu(j,kp1 + 1) + refl(i,1,kp1) * a1(i,2)
-                    fscd(j,kp1 + 1) = fscd(j,kp1 + 1) + tran(i,1,kp1) * a1(i,2)
-                  end if
-
                 end do ! loop 370
               end do ! loop 375
+
+              if (lrad_flux_profs) then
+                do k = 1, lay
+                  kp1 = k + 1
+                  do i = il1g, il2g
+                    j = isun(i)
+                    fscu(j,kp1 + 1) = fscu(j,kp1 + 1) + refl(i,1,kp1) * a1(i,2)
+                    fscd(j,kp1 + 1) = fscd(j,kp1 + 1) + tran(i,1,kp1) * a1(i,2)
+                  end do ! i 
+                end do ! k
+              end if
+
               !
               do m = 1, ntile
                 do i = il1g, il2g
@@ -1676,12 +1683,20 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, hrsh2o, hrso3, hrsco2, hrso2,    &
                                         max(dfnetc,0.) / dpg(i,k)
                   end if
                   !
-                  if (lrad_flux_profs) then
-                    fscd(j,kp1 + 1) = fscd(j,kp1 + 1) + tran(i,1,kp1) * a1(i,2)
-                  end if
 
                 end do ! loop 440
               end do ! loop 445
+
+              if (lrad_flux_profs) then
+                do k = 1, lay
+                  kp1 = k + 1
+                  do i = il1g, il2g
+                    j = isun(i)
+                    fscd(j,kp1 + 1) = fscd(j,kp1 + 1) + tran(i,1,kp1) * a1(i,2)
+                  end do
+                end do
+              end if
+
               !
               do m = 1, ntile
                 do i = il1g, il2g
@@ -2293,23 +2308,23 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, hrsh2o, hrso3, hrsco2, hrso2,    &
 
                 end if
                 !
-
-                if (lrad_flux_profs) then
-                  flcu(i,kp1) = flcu(i,kp1) + refl(i,1,k) * pgw
-                  flcd(i,kp1) = flcd(i,kp1) + tran(i,1,k) * pgw
-                end if
-
               end do ! loop 600
             end do ! loop 650
+
+            if (lrad_flux_profs) then
+              do k = lev1, lay
+                kp1 = k + 1
+                do i = il1, il2
+                  flcu(i,kp1) = flcu(i,kp1) + refl(i,1,k) * pgw
+                  flcd(i,kp1) = flcd(i,kp1) + tran(i,1,k) * pgw
+                end do
+              end do
+            end if
+
             !
             do i = il1, il2
               flxu(i,lev)         =  flxu(i,lev) + refl(i,2,lev) * pgw
               flxd(i,lev)         =  flxd(i,lev) + tran(i,2,lev) * pgw
-
-              if (lrad_flux_profs) then
-                flcu(i,lev + 1) = flcu(i,lev + 1) + refl(i,1,lev) * pgw
-                flcd(i,lev + 1) = flcd(i,lev + 1) + tran(i,1,lev) * pgw
-              end if
               !
               olrc(i)             =  olrc(i) + (refl(i,1,lev1)) * pgw
               olr(i)              =  olr(i)  + (refl(i,2,lev1)) * pgw
@@ -2320,7 +2335,14 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, hrsh2o, hrso3, hrsco2, hrso2,    &
                                     (refl(i,1,lev) - tran(i,1,lev)) * pgw
               !
             end do ! loop 660
-            !
+            
+            if (lrad_flux_profs) then
+              do i = il1, il2
+                flcu(i,lev + 1) = flcu(i,lev + 1) + refl(i,1,lev) * pgw
+                flcd(i,lev + 1) = flcd(i,lev + 1) + tran(i,1,lev) * pgw
+              end do
+            end if
+
             do m = 1, ntile
               do i = il1, il2
                 if (itile(i,m) > 0) then
@@ -2341,20 +2363,27 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, hrsh2o, hrso3, hrsco2, hrso2,    &
             end do ! loop 665
             !
             if (lev1 > 1) then
+
               do k = lev1 - 1, 1, - 1
                 kp1 =  k + 1
                 do i = il1, il2
                   flxu(i,k)       =  flxu(i,k) + refl(i,2,lev1) * pgw
                   flxd(i,k)       =  flxd(i,k) + c1(i) * pgw
-                  !
-                  if (lrad_flux_profs) then
-                    flcu(i,kp1) = flcu(i,kp1) + refl(i,1,lev1) * pgw
-                    flcd(i,kp1) = flcd(i,kp1) + c1(i) * pgw
-                  end if
-
                 end do ! loop 670
               end do ! loop 680
-            end if
+
+              if (lrad_flux_profs) then
+                do k = lev1 - 1, 1, - 1
+                  kp1 =  k + 1
+                  do i = il1, il2
+                    flcu(i,kp1) = flcu(i,kp1) + refl(i,1,lev1) * pgw
+                    flcd(i,kp1) = flcd(i,kp1) + c1(i) * pgw
+                  end do
+                end do
+              end if ! lrad_flux_profs
+
+            end if ! lev1 > 1
+
             if (lrad_flux_profs) then
               do i = il1, il2
                 ! top of atmosphere
@@ -2532,11 +2561,7 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, hrsh2o, hrso3, hrsco2, hrso2,    &
               kp1 = k + 1
               do i = il1, il2
                 flxu(i,k)     =  flxu(i,k) + refl(i,2,k) * pgw
-                flxd(i,k)     =  flxd(i,k) + tran(i,2,k) * pgw
-                if (lrad_flux_profs) then
-                  flcu(i,kp1) = flcu(i,kp1) + refl(i,1,k) * pgw
-                  flcd(i,kp1) = flcd(i,kp1) + tran(i,1,k) * pgw
-                end if
+                flxd(i,k)     =  flxd(i,k) + tran(i,2,k) * pgw                
                 !
                 ! * for non-mam applications, calculate heating rate in
                 ! * the usual manner.
@@ -2554,6 +2579,17 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, hrsh2o, hrso3, hrsco2, hrso2,    &
 
               end do ! loop 730
             end do ! loop 740
+
+            if (lrad_flux_profs) then
+              do k = 1, lay
+                kp1 = k + 1
+                do i = il1, il2
+                  flcu(i,kp1) = flcu(i,kp1) + refl(i,1,k) * pgw
+                  flcd(i,kp1) = flcd(i,kp1) + tran(i,1,k) * pgw
+                end do
+              end do
+            end if
+
             !
             !----------------------------------------------------------------------
             ! compute the toa olr accounting for the presence of a "moon layer"
@@ -2594,12 +2630,6 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, hrsh2o, hrso3, hrsco2, hrso2,    &
             do i = il1, il2
               flxu(i,lev)       =  flxu(i,lev) + refl(i,2,lev) * pgw
               flxd(i,lev)       =  flxd(i,lev) + tran(i,2,lev) * pgw
-              if (lrad_flux_profs) then
-                flcu(i,lev + 1) = flcu(i,lev + 1) + refl(i,1,lev) * pgw
-                flcd(i,lev + 1) = flcd(i,lev + 1) + tran(i,1,lev) * pgw
-                flcu(i,1) = flcu(i,1) + toa_olr(i,1) * pgw
-                flau(i,1) = flau(i,1) + toa_olr(i,2) * pgw
-              end if
 
               olrc(i)           =  olrc(i) + toa_olr(i,1) * pgw
               olr(i)            =  olr(i)  + toa_olr(i,2) * pgw
@@ -2613,6 +2643,16 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, hrsh2o, hrso3, hrsco2, hrso2,    &
                                   (refl(i,1,lev) - tran(i,1,lev)) * pgw
               !
             end do ! loop 750
+
+            if (lrad_flux_profs) then
+              do i = il1, il2
+                flcu(i,lev + 1) = flcu(i,lev + 1) + refl(i,1,lev) * pgw
+                flcd(i,lev + 1) = flcd(i,lev + 1) + tran(i,1,lev) * pgw
+                flcu(i,1) = flcu(i,1) + toa_olr(i,1) * pgw
+                flau(i,1) = flau(i,1) + toa_olr(i,2) * pgw
+              end do
+            end if
+
             do m = 1, ntile
               do i = il1, il2
                 if (itile(i,m) > 0) then

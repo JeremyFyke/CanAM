@@ -107,7 +107,7 @@
  subroutine saveacc6(imdh, imdho, iyear, ijpak, khem, lon1, isavdts,      &
                      kount, kount_inst_extragwd, lsinst_extragwd, cf_sites_flag)
   use times_mod, only : nsecs, iday, lday
-  use intervals, only : lsgg, lsst, lsrad, lsbeg, lsday, lshf, ls3hr
+  use intervals, only : lsgg, lsst, lsrad, lsbeg, lsday, lshf, ls1hr, ls3hr, ls6hr
   use io_labels, only : ls, lh, lhb, lrp, lg, lctem
   use comopen,   only : nupr, npgg, nu3hr, nutd, nutm, nusite
   use tracers_info_mod, only : modl_tracers
@@ -121,6 +121,7 @@
   use agcm_types_mod,   only : phys_options
   use agcm_types_mod,    only : phys_diag
   use em_scenarios_defs, only : ivtau
+  use, intrinsic :: ieee_arithmetic
 
   implicit none
   integer, intent(in)    :: ijpak
@@ -189,215 +190,265 @@
     call putgg(swxpak,  lon1, ilat, khem, npgg, k, nupr, nc4to8(" SWX"), 1)
     call putgg(swxupak, lon1, ilat, khem, npgg, k, nupr, nc4to8("SWXU"), 1)
     call putgg(swxvpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("SWXV"), 1)
+    call putgg(pblhminpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("PHMN"), 1)
+    call putgg(pblhmaxpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("PHMX"), 1)
+
     do ij=1,ijpak
        srhnpak(ij)=+1.0e+38
        srhxpak(ij)=-1.0e+38
        stmxpak(ij)=-1.0e+38
        stmnpak(ij)=+1.0e+38
        swxpak(ij)=-1.0e+38
+       pblhmaxpak(ij) = -1.0e+38
+       pblhminpak(ij) = +1.0e+38
     end do
+    if (phys_diag%switch_human_surface_index_cmip) then
+       call putgg(srfcindex01pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("SI01"), 1)
+       call putgg(srfcindex02pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("SI02"), 1)
+       call putgg(srfcindex03pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("SI03"), 1)
+       do ij=1,ijpak
+         srfcindex01pak(ij) = ieee_value(0.0, ieee_quiet_nan)
+         srfcindex03pak(ij) = -1.0e+38
+       end do
+       call pkzeros2(srfcindex02pak,ijpak,   1)
+    end if
+    if (phys_diag%switch_human_surface_index_eccc) then
+        call putgg(srfcindex04pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("SI04"), 1)
+        call putgg(srfcindex05pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("SI05"), 1)
+       do ij=1,ijpak
+         srfcindex04pak(ij) = ieee_value(0.0, ieee_quiet_nan)
+         srfcindex05pak(ij) = ieee_value(0.0, ieee_quiet_nan)
+       end do
+    end if
   end if
 
 !     * save selected fields on file nu3hr every is3hr (3-hour) steps.
 
   if (ls3hr) then
     k=kount
-    call putgg(cldt3hpak, lon1, ilat, khem, npgg, k, nu3hr, &
-                      nc4to8("CLDT"), 1)
-    call putgg(hfl3hpak, lon1, ilat, khem, npgg, k, nu3hr, &
-                      nc4to8(" HFL"), 1)
-    call putgg(hfs3hpak, lon1, ilat, khem, npgg, k, nu3hr, &
-                      nc4to8(" HFS"), 1)
+    ! These two variables seem to be required
     call putgg(rof3hpal, lon1, ilat, khem, npgg, k, nu3hr, &
                       nc4to8(" ROF"), 1)
-    call putgg(wgl3hpak, lon1, ilat, khem, npgg, k, nu3hr, &
-                      nc4to8(" WGL"), 1)
-    call putgg(wgf3hpak, lon1, ilat, khem, npgg, k, nu3hr, &
-                      nc4to8(" WGF"), 1)
-    call putgg(pcp3hpak, lon1, ilat, khem, npgg, k, nu3hr, &
-                      nc4to8(" PCP"), 1)
-    call putgg(pcpc3hpak, lon1, ilat, khem, npgg, k, nu3hr, &
-                      nc4to8("PCPC"), 1)
-    call putgg(pcpl3hpak, lon1, ilat, khem, npgg, k, nu3hr, &
-                      nc4to8("PCPL"), 1)
-    call putgg(pcps3hpak, lon1, ilat, khem, npgg, k, nu3hr, &
-                      nc4to8("PCPS"), 1)
-    call putgg(pcpn3hpak, lon1, ilat, khem, npgg, k, nu3hr, &
-                      nc4to8("PCPN"), 1)
-    call putgg(fdl3hpak, lon1, ilat, khem, npgg, k, nu3hr, &
-                      nc4to8(" FDL"), 1)
-    call putgg(fdlc3hpak, lon1, ilat, khem, npgg, k, nu3hr, &
-                      nc4to8("FDLC"), 1)
-    call putgg(flg3hpak, lon1, ilat, khem, npgg, k, nu3hr, &
-                      nc4to8(" FLG"), 1)
-    call putgg(fss3hpak, lon1, ilat, khem, npgg, k, nu3hr, &
-                      nc4to8(" FSS"), 1)
-    call putgg(fssc3hpak, lon1, ilat, khem, npgg, k, nu3hr, &
-                      nc4to8("FSSC"), 1)
-    call putgg(fsd3hpak, lon1, ilat, khem, npgg, k, nu3hr, &
-                      nc4to8(" FSD"), 1)
-    call putgg(fsg3hpak, lon1, ilat, khem, npgg, k, nu3hr, &
-                      nc4to8(" FSG"), 1)
-    call putgg(fsgc3hpak, lon1, ilat, khem, npgg, k, nu3hr, &
-                      nc4to8("FSGC"), 1)
+    call putgg(rofo3hpal, lon1, ilat, khem, npgg, k, nu3hr, &
+                      nc4to8("ROFO"), 1)                      
     call putgg(sq3hpak, lon1, ilat, khem, npgg, k, nu3hr, &
                       nc4to8("  SQ"), 1)
-    call putgg(st3hpak, lon1, ilat, khem, npgg, k, nu3hr, &
-                      nc4to8(" STA"), 1)
-    call putgg(su3hpak, lon1, ilat, khem, npgg, k, nu3hr, &
-                      nc4to8(" SUA"), 1)
-    call putgg(sv3hpak, lon1, ilat, khem, npgg, k, nu3hr, &
-                      nc4to8(" SVA"), 1)
-    call putgg(olr3hpak, lon1, ilat, khem, npgg, k, nu3hr, &
-                      nc4to8(" OLR"), 1)
-    call putgg(fsr3hpak, lon1, ilat, khem, npgg, k, nu3hr, &
-                      nc4to8(" FSR"), 1)
-    call putgg(olrc3hpak, lon1, ilat, khem, npgg, k, nu3hr, &
-                      nc4to8("OLRC"), 1)
-    call putgg(fsrc3hpak, lon1, ilat, khem, npgg, k, nu3hr, &
-                      nc4to8("FSRC"), 1)
-    call putgg(fso3hpak, lon1, ilat, khem, npgg, k, nu3hr, &
-                      nc4to8(" FSO"), 1)
-    call putgg(pwat3hpak, lon1, ilat, khem, npgg, k, nu3hr, &
-                      nc4to8("PWAT"), 1)
-    call putgg(clwt3hpak, lon1, ilat, khem, npgg, k, nu3hr, &
-                      nc4to8("CLWT"), 1)
-    call putgg(cict3hpak, lon1, ilat, khem, npgg, k, nu3hr, &
-                      nc4to8("CICT"), 1)
-    call putgg(pmsl3hpak, lon1, ilat, khem, npgg, k, nu3hr, &
-                      nc4to8("PMSL"), 1)
-    call putgg(stda3hpak, lon1, ilat, khem, npgg, k, nu3hr, &
-                      nc4to8("STDA"), 1)
+    if (phys_diag%extra_diag_3h) then
+        call putgg(cldt3hpak, lon1, ilat, khem, npgg, k, nu3hr, &
+                        nc4to8("CLDT"), 1)
+        call putgg(hfl3hpak, lon1, ilat, khem, npgg, k, nu3hr, &
+                        nc4to8(" HFL"), 1)
+        call putgg(hfs3hpak, lon1, ilat, khem, npgg, k, nu3hr, &
+                        nc4to8(" HFS"), 1)
+        call putgg(wgl3hpak, lon1, ilat, khem, npgg, k, nu3hr, &
+                        nc4to8(" WGL"), 1)
+        call putgg(wgf3hpak, lon1, ilat, khem, npgg, k, nu3hr, &
+                        nc4to8(" WGF"), 1)
+        call putgg(pcp3hpak, lon1, ilat, khem, npgg, k, nu3hr, &
+                        nc4to8(" PCP"), 1)
+        call putgg(pcpc3hpak, lon1, ilat, khem, npgg, k, nu3hr, &
+                        nc4to8("PCPC"), 1)
+        call putgg(pcpl3hpak, lon1, ilat, khem, npgg, k, nu3hr, &
+                        nc4to8("PCPL"), 1)
+        call putgg(pcps3hpak, lon1, ilat, khem, npgg, k, nu3hr, &
+                        nc4to8("PCPS"), 1)
+        call putgg(pcpn3hpak, lon1, ilat, khem, npgg, k, nu3hr, &
+                        nc4to8("PCPN"), 1)
+        call putgg(fdl3hpak, lon1, ilat, khem, npgg, k, nu3hr, &
+                        nc4to8(" FDL"), 1)
+        call putgg(fdlc3hpak, lon1, ilat, khem, npgg, k, nu3hr, &
+                        nc4to8("FDLC"), 1)
+        call putgg(flg3hpak, lon1, ilat, khem, npgg, k, nu3hr, &
+                        nc4to8(" FLG"), 1)
+        call putgg(fss3hpak, lon1, ilat, khem, npgg, k, nu3hr, &
+                        nc4to8(" FSS"), 1)
+        call putgg(fssc3hpak, lon1, ilat, khem, npgg, k, nu3hr, &
+                        nc4to8("FSSC"), 1)
+        call putgg(fsd3hpak, lon1, ilat, khem, npgg, k, nu3hr, &
+                        nc4to8(" FSD"), 1)
+        call putgg(fsg3hpak, lon1, ilat, khem, npgg, k, nu3hr, &
+                        nc4to8(" FSG"), 1)
+        call putgg(fsgc3hpak, lon1, ilat, khem, npgg, k, nu3hr, &
+                        nc4to8("FSGC"), 1)
+        call putgg(st3hpak, lon1, ilat, khem, npgg, k, nu3hr, &
+                        nc4to8(" STA"), 1)
+        call putgg(su3hpak, lon1, ilat, khem, npgg, k, nu3hr, &
+                        nc4to8(" SUA"), 1)
+        call putgg(sv3hpak, lon1, ilat, khem, npgg, k, nu3hr, &
+                        nc4to8(" SVA"), 1)
+        call putgg(olr3hpak, lon1, ilat, khem, npgg, k, nu3hr, &
+                        nc4to8(" OLR"), 1)
+        call putgg(fsr3hpak, lon1, ilat, khem, npgg, k, nu3hr, &
+                        nc4to8(" FSR"), 1)
+        call putgg(olrc3hpak, lon1, ilat, khem, npgg, k, nu3hr, &
+                        nc4to8("OLRC"), 1)
+        call putgg(fsrc3hpak, lon1, ilat, khem, npgg, k, nu3hr, &
+                        nc4to8("FSRC"), 1)
+        call putgg(fso3hpak, lon1, ilat, khem, npgg, k, nu3hr, &
+                        nc4to8(" FSO"), 1)
+        call putgg(pwat3hpak, lon1, ilat, khem, npgg, k, nu3hr, &
+                        nc4to8("PWAT"), 1)
+        call putgg(clwt3hpak, lon1, ilat, khem, npgg, k, nu3hr, &
+                        nc4to8("CLWT"), 1)
+        call putgg(cict3hpak, lon1, ilat, khem, npgg, k, nu3hr, &
+                        nc4to8("CICT"), 1)
+        call putgg(pmsl3hpak, lon1, ilat, khem, npgg, k, nu3hr, &
+                        nc4to8("PMSL"), 1)
+        call putgg(stda3hpak, lon1, ilat, khem, npgg, k, nu3hr, &
+                        nc4to8("STDA"), 1)
+        call putgg(swa3hpak, lon1, ilat, khem, npgg, k, nu3hr, &
+                                nc4to8(" SWA"), 1)                                                
 
-    do m=1,im
-      call putgg(gtpat  (1,m), lon1, ilat, khem, npgg, k, nu3hr, &
-                        nc4to8(" GTT"),m)
-    end do
-    do m=1,im
-      call putgg(farepat(1,m), lon1, ilat, khem, npgg, k, nu3hr, &
-                        nc4to8("FARE"),m)
-    end do
-    !
-    call pkzeros2(cldt3hpak,ijpak,   1)
-    call pkzeros2(hfl3hpak,ijpak,   1)
-    call pkzeros2(hfs3hpak,ijpak,   1)
-    call pkzeros2(rof3hpal,ijpak,   1)
-    call pkzeros2(pcp3hpak,ijpak,   1)
-    call pkzeros2(pcpc3hpak,ijpak,   1)
-    call pkzeros2(pcpl3hpak,ijpak,   1)
-    call pkzeros2(pcps3hpak,ijpak,   1)
-    call pkzeros2(pcpn3hpak,ijpak,   1)
-    call pkzeros2(fdl3hpak,ijpak,   1)
-    call pkzeros2(fdlc3hpak,ijpak,   1)
-    call pkzeros2(flg3hpak,ijpak,   1)
-    call pkzeros2(fss3hpak,ijpak,   1)
-    call pkzeros2(fssc3hpak,ijpak,   1)
-    call pkzeros2(fsd3hpak,ijpak,   1)
-    call pkzeros2(fsg3hpak,ijpak,   1)
-    call pkzeros2(fsgc3hpak,ijpak,   1)
+        do m=1,im
+        call putgg(gtpat  (1,m), lon1, ilat, khem, npgg, k, nu3hr, &
+                                nc4to8(" GTT"),m)
+        end do
+        do m=1,im
+        call putgg(farepat(1,m), lon1, ilat, khem, npgg, k, nu3hr, &
+                                nc4to8("FARE"),m)
+        end do
 
-    call pkzeros2(olr3hpak,ijpak,    1)
-    call pkzeros2(fsr3hpak,ijpak,    1)
-    call pkzeros2(olrc3hpak,ijpak,   1)
-    call pkzeros2(fsrc3hpak,ijpak,   1)
-    call pkzeros2(fso3hpak,ijpak,    1)
-    call pkzeros2(pwat3hpak,ijpak,   1)
-    call pkzeros2(clwt3hpak,ijpak,   1)
-    call pkzeros2(cict3hpak,ijpak,   1)
-    call pkzeros2(pmsl3hpak,ijpak,   1)
-    call pkzeros2(st3hpak,ijpak,     1)
-    call pkzeros2(stda3hpak,ijpak,     1)
-    call pkzeros2(su3hpak,ijpak,     1)
-    call pkzeros2(sv3hpak,ijpak,     1)
+        if (phys_diag%switch_pbl_diag .and. phys_diag%switch_pbl_state_heights) then
+            call putgg(upbl3hpak, lon1, ilat, khem, npgg, k, nu3hr, &
+                       nc4to8("3H35"), 1)    
+            call putgg(vpbl3hpak, lon1, ilat, khem, npgg, k, nu3hr, &
+                       nc4to8("3H36"), 1)    
+        end if
 
-    !
-    ! sampled fields
-    !
-    call putgg(stpal, lon1, ilat, khem, npgg, k, nu3hr, &
-                      nc4to8("  ST"), 1)
-    call putgg(stdapal, lon1, ilat, khem, npgg, k, nu3hr, &
-                      nc4to8("STDL"), 1)
-    call putgg(supal, lon1, ilat, khem, npgg, k, nu3hr, &
-                      nc4to8("  SU"), 1)
-    call putgg(svpal, lon1, ilat, khem, npgg, k, nu3hr, &
-                      nc4to8("  SV"), 1)
-    call putgg(swpal, lon1, ilat, khem, npgg, k, nu3hr, &
-                      nc4to8(" SWI"), 1)
-    call putgg(srhpal, lon1, ilat, khem, npgg, k, nu3hr, &
-                      nc4to8("SRHI"), 1)
-    call putgg(pcppal, lon1, ilat, khem, npgg, k, nu3hr, &
-                      nc4to8("PCPI"), 1)
-    call putgg(pcpnpal, lon1, ilat, khem, npgg, k, nu3hr, &
-                      nc4to8("PCNI"), 1)
-    call putgg(pcpcpal, lon1, ilat, khem, npgg, k, nu3hr, &
-                      nc4to8("PCCI"), 1)
-    call putgg(qfsipal, lon1, ilat, khem, npgg, k, nu3hr, &
-                      nc4to8("QFSI"), 1)
-    call putgg(qfnpal, lon1, ilat, khem, npgg, k, nu3hr, &
-                      nc4to8("QFNI"), 1)
-    call putgg(qfvfpal, lon1, ilat, khem, npgg, k, nu3hr, &
-                      nc4to8("QFVI"), 1)
-    call putgg(ufsinstpal, lon1, ilat, khem, npgg, k, nu3hr, &
-                      nc4to8("UFSI"), 1)
-    call putgg(vfsinstpal, lon1, ilat, khem, npgg, k, nu3hr, &
-                      nc4to8("VFSI"), 1)
-    call putgg(hflipal, lon1, ilat, khem, npgg, k, nu3hr, &
-                      nc4to8("HFLI"), 1)
-    call putgg(hfsipal, lon1, ilat, khem, npgg, k, nu3hr, &
-                      nc4to8("HFSI"), 1)
-    call putgg(fdlpal, lon1, ilat, khem, npgg, k, nu3hr, &
-                      nc4to8("FDLI"), 1)
-    call putgg(flgpal, lon1, ilat, khem, npgg, k, nu3hr, &
-                      nc4to8("FLGI"), 1)
-    call putgg(fsspal, lon1, ilat, khem, npgg, k, nu3hr, &
-                      nc4to8("FSSI"), 1)
-    call putgg(fsgpal, lon1, ilat, khem, npgg, k, nu3hr, &
-                      nc4to8("FSGI"), 1)
-    call putgg(fsscpal, lon1, ilat, khem, npgg, k, nu3hr, &
-                      nc4to8("FSCI"), 1)
-    call putgg(fsgcpal, lon1, ilat, khem, npgg, k, nu3hr, &
-                      nc4to8("FGCI"), 1)
-    call putgg(fdlcpal, lon1, ilat, khem, npgg, k, nu3hr, &
-                      nc4to8("FLCI"), 1)
-    call putgg(fsopal, lon1, ilat, khem, npgg, k, nu3hr, &
-                      nc4to8("FSOI"), 1)
-    call putgg(fsrpal, lon1, ilat, khem, npgg, k, nu3hr, &
-                      nc4to8("FSRI"), 1)
-    call putgg(olrpal, lon1, ilat, khem, npgg, k, nu3hr, &
-                      nc4to8("OLRI"), 1)
-    call putgg(olrcpal, lon1, ilat, khem, npgg, k, nu3hr, &
-                      nc4to8("OLCI"), 1)
-    call putgg(fsrcpal, lon1, ilat, khem, npgg, k, nu3hr, &
-                      nc4to8("FRCI"), 1)
-    call putgg(pwatipal, lon1, ilat, khem, npgg, k, nu3hr, &
-                      nc4to8("PWTI"), 1)
-    call putgg(cldtpal, lon1, ilat, khem, npgg, k, nu3hr, &
-                      nc4to8("CLTI"), 1)
-    call putgg(clwtpal, lon1, ilat, khem, npgg, k, nu3hr, &
-                      nc4to8("CLWI"), 1)
-    call putgg(cictpal, lon1, ilat, khem, npgg, k, nu3hr, &
-                      nc4to8("CICI"), 1)
-    call putgg(baltpal, lon1, ilat, khem, npgg, k, nu3hr, &
-                      nc4to8("BLTI"), 1)
-    call putgg(cdcbpal, lon1, ilat, khem, npgg, k, nu3hr, &
-                      nc4to8("CDCI"), 1)
-    call putgg(cscbpal, lon1, ilat, khem, npgg, k, nu3hr, &
-                      nc4to8("CSCI"), 1)
-    call putgg(pmslipal, lon1, ilat, khem, npgg, k, nu3hr, &
-                      nc4to8("PSMI"), 1)
-    call putgg(gtpal, lon1, ilat, khem, npgg, k, nu3hr, &
-                      nc4to8(" GTI"), 1)
+        !
+        call pkzeros2(cldt3hpak,ijpak,   1)
+        call pkzeros2(hfl3hpak,ijpak,   1)
+        call pkzeros2(hfs3hpak,ijpak,   1)
+        call pkzeros2(rof3hpal,ijpak,   1)
+        call pkzeros2(rofo3hpal,ijpak,  1)
+        call pkzeros2(pcp3hpak,ijpak,   1)
+        call pkzeros2(pcpc3hpak,ijpak,   1)
+        call pkzeros2(pcpl3hpak,ijpak,   1)
+        call pkzeros2(pcps3hpak,ijpak,   1)
+        call pkzeros2(pcpn3hpak,ijpak,   1)
+        call pkzeros2(fdl3hpak,ijpak,   1)
+        call pkzeros2(fdlc3hpak,ijpak,   1)
+        call pkzeros2(flg3hpak,ijpak,   1)
+        call pkzeros2(fss3hpak,ijpak,   1)
+        call pkzeros2(fssc3hpak,ijpak,   1)
+        call pkzeros2(fsd3hpak,ijpak,   1)
+        call pkzeros2(fsg3hpak,ijpak,   1)
+        call pkzeros2(fsgc3hpak,ijpak,   1)
 
-    call putgg(cfgppal, lon1, ilat, khem, npgg, k, nu3hr, &
-               nc4to8("CFGP"), 1)
-    call putgg(cfrvpal, lon1, ilat, khem, npgg, k, nu3hr, &
-               nc4to8("CFRV"), 1)
-    call putgg(cfrhpal, lon1, ilat, khem, npgg, k, nu3hr, &
-               nc4to8("CFRH"), 1)
-    call putgg(cfrdpal, lon1, ilat, khem, npgg, k, nu3hr, &
-               nc4to8("CFRD"), 1)
+        call pkzeros2(olr3hpak,ijpak,    1)
+        call pkzeros2(fsr3hpak,ijpak,    1)
+        call pkzeros2(olrc3hpak,ijpak,   1)
+        call pkzeros2(fsrc3hpak,ijpak,   1)
+        call pkzeros2(fso3hpak,ijpak,    1)
+        call pkzeros2(pwat3hpak,ijpak,   1)
+        call pkzeros2(clwt3hpak,ijpak,   1)
+        call pkzeros2(cict3hpak,ijpak,   1)
+        call pkzeros2(pmsl3hpak,ijpak,   1)
+        call pkzeros2(st3hpak,ijpak,     1)
+        call pkzeros2(stda3hpak,ijpak,   1)
+        call pkzeros2(su3hpak,ijpak,     1)
+        call pkzeros2(sv3hpak,ijpak,     1)
+        call pkzeros2(swa3hpak,ijpak,    1)
 
+        if (phys_diag%switch_pbl_diag .and. phys_diag%switch_pbl_state_heights) then
+            call pkzeros2(upbl3hpak,ijpak,    1)
+            call pkzeros2(vpbl3hpak,ijpak,    1)
+        end if
+        !
+        ! sampled fields
+        !
+        call putgg(stpal, lon1, ilat, khem, npgg, k, nu3hr, nc4to8("  ST"), 1)
+        call putgg(stdapal, lon1, ilat, khem, npgg, k, nu3hr, nc4to8("STDL"), 1)
+        call putgg(supal, lon1, ilat, khem, npgg, k, nu3hr, nc4to8("  SU"), 1)
+        call putgg(svpal, lon1, ilat, khem, npgg, k, nu3hr, nc4to8("  SV"), 1)
+        call putgg(swpal, lon1, ilat, khem, npgg, k, nu3hr, nc4to8(" SWI"), 1)
+        call putgg(srhpal, lon1, ilat, khem, npgg, k, nu3hr, nc4to8("SRHI"), 1)
+        call putgg(pcppal, lon1, ilat, khem, npgg, k, nu3hr, nc4to8("PCPI"), 1)
+        call putgg(pcpnpal, lon1, ilat, khem, npgg, k, nu3hr, nc4to8("PCNI"), 1)
+        call putgg(pcpcpal, lon1, ilat, khem, npgg, k, nu3hr, nc4to8("PCCI"), 1)
+        call putgg(qfsipal, lon1, ilat, khem, npgg, k, nu3hr, nc4to8("QFSI"), 1)
+        call putgg(qfnpal, lon1, ilat, khem, npgg, k, nu3hr, nc4to8("QFNI"), 1)
+        call putgg(qfvfpal, lon1, ilat, khem, npgg, k, nu3hr, nc4to8("QFVI"), 1)
+        call putgg(ufsinstpal, lon1, ilat, khem, npgg, k, nu3hr, nc4to8("UFSI"), 1)
+        call putgg(vfsinstpal, lon1, ilat, khem, npgg, k, nu3hr, nc4to8("VFSI"), 1)
+        call putgg(hflipal, lon1, ilat, khem, npgg, k, nu3hr, nc4to8("HFLI"), 1)
+        call putgg(hfsipal, lon1, ilat, khem, npgg, k, nu3hr, nc4to8("HFSI"), 1)
+        call putgg(fdlpal, lon1, ilat, khem, npgg, k, nu3hr, nc4to8("FDLI"), 1)
+        call putgg(flgpal, lon1, ilat, khem, npgg, k, nu3hr, nc4to8("FLGI"), 1)
+        call putgg(fsspal, lon1, ilat, khem, npgg, k, nu3hr, nc4to8("FSSI"), 1)
+        call putgg(fsgpal, lon1, ilat, khem, npgg, k, nu3hr, nc4to8("FSGI"), 1)
+        call putgg(fsscpal, lon1, ilat, khem, npgg, k, nu3hr, nc4to8("FSCI"), 1)
+        call putgg(fsgcpal, lon1, ilat, khem, npgg, k, nu3hr, nc4to8("FGCI"), 1)
+        call putgg(fdlcpal, lon1, ilat, khem, npgg, k, nu3hr, nc4to8("FLCI"), 1)
+        call putgg(fsopal, lon1, ilat, khem, npgg, k, nu3hr, nc4to8("FSOI"), 1)
+        call putgg(fsrpal, lon1, ilat, khem, npgg, k, nu3hr, nc4to8("FSRI"), 1)
+        call putgg(olrpal, lon1, ilat, khem, npgg, k, nu3hr, nc4to8("OLRI"), 1)
+        call putgg(olrcpal, lon1, ilat, khem, npgg, k, nu3hr, nc4to8("OLCI"), 1)
+        call putgg(fsrcpal, lon1, ilat, khem, npgg, k, nu3hr, nc4to8("FRCI"), 1)
+        call putgg(pwatipal, lon1, ilat, khem, npgg, k, nu3hr, nc4to8("PWTI"), 1)
+        call putgg(cldtpal, lon1, ilat, khem, npgg, k, nu3hr, nc4to8("CLTI"), 1)
+        call putgg(clwtpal, lon1, ilat, khem, npgg, k, nu3hr, nc4to8("CLWI"), 1)
+        call putgg(cictpal, lon1, ilat, khem, npgg, k, nu3hr, nc4to8("CICI"), 1)
+        call putgg(baltpal, lon1, ilat, khem, npgg, k, nu3hr, nc4to8("BLTI"), 1)
+        call putgg(cdcbpal, lon1, ilat, khem, npgg, k, nu3hr, nc4to8("CDCI"), 1)
+        call putgg(cscbpal, lon1, ilat, khem, npgg, k, nu3hr, nc4to8("CSCI"), 1)
+        call putgg(pmslipal, lon1, ilat, khem, npgg, k, nu3hr, nc4to8("PSMI"), 1)
+        call putgg(gtpal, lon1, ilat, khem, npgg, k, nu3hr, nc4to8(" GTI"), 1)
+
+        call putgg(cfgppal, lon1, ilat, khem, npgg, k, nu3hr, nc4to8("CFGP"), 1)
+        call putgg(cfrvpal, lon1, ilat, khem, npgg, k, nu3hr, nc4to8("CFRV"), 1)
+        call putgg(cfrhpal, lon1, ilat, khem, npgg, k, nu3hr, nc4to8("CFRH"), 1)
+        call putgg(cfrdpal, lon1, ilat, khem, npgg, k, nu3hr, nc4to8("CFRD"), 1)
+
+        call putgg(pblh3ipal, lon1, ilat, khem, npgg, k, nu3hr, nc4to8("3I01"), 1)
+    end if ! extra_diag_3h
   end if ! ls3hr
+
+ !     * save selected fields on file nu3hr every is6hr (6-hour) steps.
+
+  if (ls6hr .and. phys_diag%extra_diag_6h) then
+    k=kount
+    ! Save the time averaged fields
+    call putgg(srh6hpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("6H01"), 1)
+    call putgg(pcpr6hpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("6H02"), 1)
+    call putgg(pcpn6hpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("6H03"), 1)
+    call putgg(swa6hpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("6H04"), 1)
+    call putgg(st6hpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("6H05"), 1)
+    call putgg(gt6hpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("6H06"), 1)
+    call putgg(su6hpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("6H07"), 1)
+    call putgg(sv6hpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("6H08"), 1)
+    call putgg(sq6hpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("6H09"), 1)
+    call putgg(fss6hpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("6H10"), 1)
+    call putgg(fdl6hpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("6H11"), 1)
+
+    ! Save the sampled fields
+    call putgg(gt6ipal, lon1, ilat, khem, npgg, k, nupr, nc4to8("6I01"), 1)
+    call putgg(su6ipal, lon1, ilat, khem, npgg, k, nupr, nc4to8("6I02"), 1)
+    call putgg(sv6ipal, lon1, ilat, khem, npgg, k, nupr, nc4to8("6I03"), 1)
+    call putgg(pwat6ipal, lon1, ilat, khem, npgg, k, nupr, nc4to8("6I04"), 1)
+    call putgg(pcp6ipal, lon1, ilat, khem, npgg, k, nupr, nc4to8("6I05"), 1)
+    do l=1,ilev
+      call putgg(ea556ipal(1,l), lon1, ilat, khem, npgg, k, nupr, nc4to8("6I06"), lh(l))
+    end do
+    if (phys_diag%switch_vert_int_transports) then
+        call putgg(vertinttrans036ipal, lon1, ilat, khem, npgg, k, nupr, nc4to8("6I07"), 1)
+        call putgg(vertinttrasn046ipal, lon1, ilat, khem, npgg, k, nupr, nc4to8("6I08"), 1)
+    end if
+
+    call pkzeros2(srh6hpak,ijpak,   1)
+    call pkzeros2(pcpr6hpak,ijpak,  1)
+    call pkzeros2(pcpn6hpak,ijpak,  1)
+    call pkzeros2(swa6hpak,ijpak,   1)
+    call pkzeros2(st6hpak,ijpak,    1)
+    call pkzeros2(gt6hpak,ijpak,    1)
+    call pkzeros2(su6hpak,ijpak,    1)
+    call pkzeros2(sv6hpak,ijpak,    1)
+    call pkzeros2(sq6hpak,ijpak,    1)
+    call pkzeros2(fss6hpak,ijpak,   1)
+    call pkzeros2(fdl6hpak,ijpak,   1)    
+
+  end if ! ls6hr
+
   !
   if (lsbeg) then
     !
@@ -492,7 +543,6 @@
     call putgg(cbmfpal, lon1, ilat, khem, npgg, k, nupr, nc4to8("CBML"), 1)
     call putgg(pbltpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("PBLT"), 1)
     call putgg(tcvpak, lon1, ilat, khem, npgg, k, nupr, nc4to8(" TCV"), 1)
-    call putgg(pblhpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("PBLH"), 1)
     if (phys_options%pla .and. phys_options%pam) then
        if (phys_diag%xtrapla2) then
           if (isdiag > 1) then
@@ -578,6 +628,59 @@
     end do
   end if
 
+!     * save 1-hour fields
+  if (ls1hr .and. phys_diag%extra_diag_1h) then
+    k=kount
+    call putgg(pcpc1hpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("1H01"), 1)
+    call putgg(pcpl1hpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("1H02"), 1)
+    call putgg(pcps1hpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("1H03"), 1)
+    call putgg(hfl1hpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("1H04"), 1)
+    call putgg(hfs1hpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("1H05"), 1)
+    call putgg(srh1hpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("1H06"), 1)
+    call putgg(sq1hpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("1H07"), 1)
+    call putgg(fdl1hpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("1H08"), 1)
+    call putgg(flg1hpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("1H09"), 1)
+    call putgg(fss1hpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("1H10"), 1)
+    call putgg(fsg1hpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("1H11"), 1)
+    call putgg(fsd1hpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("1H12"), 1)
+    call putgg(swa1hpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("1H13"), 1)
+    call putgg(st1hpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("1H14"), 1)
+    call putgg(gt1hpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("1H15"), 1)
+    call putgg(su1hpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("1H16"), 1)
+    call putgg(sv1hpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("1H17"), 1)
+    call putgg(pblh1hpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("1H18"), 1)
+    call putgg(pcpn1hpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("1H19"), 1)    
+
+    call putgg(pmsl1ipal, lon1, ilat, khem, npgg, k, nupr, nc4to8("1I01"), 1)
+    if (phys_diag%switch_pbl_diag .and. phys_diag%switch_pbl_state_heights) then
+        call putgg(upbl1ipal, lon1, ilat, khem, npgg, k, nupr, nc4to8("1I02"), 1)
+        call putgg(vpbl1ipal, lon1, ilat, khem, npgg, k, nupr, nc4to8("1I03"), 1)
+    end if
+    call putgg(su1ipal, lon1, ilat, khem, npgg, k, nupr, nc4to8("1I04"), 1)
+    call putgg(sv1ipal, lon1, ilat, khem, npgg, k, nupr, nc4to8("1I05"), 1)
+
+    call pkzeros2(pcpc1hpak,ijpak,  1)
+    call pkzeros2(pcpl1hpak,ijpak,  1)
+    call pkzeros2(pcps1hpak,ijpak,  1)
+    call pkzeros2(hfl1hpak,ijpak,   1)
+    call pkzeros2(hfs1hpak,ijpak,   1)
+    call pkzeros2(srh1hpak,ijpak,   1)
+    call pkzeros2(sq1hpak,ijpak,    1)
+    call pkzeros2(fdl1hpak,ijpak,   1)
+    call pkzeros2(flg1hpak,ijpak,   1)
+    call pkzeros2(fss1hpak,ijpak,   1)
+    call pkzeros2(fsg1hpak,ijpak,   1)
+    call pkzeros2(fsd1hpak,ijpak,   1)
+    call pkzeros2(swa1hpak,ijpak,   1)
+    call pkzeros2(st1hpak,ijpak,    1)
+    call pkzeros2(gt1hpak,ijpak,    1)
+    call pkzeros2(su1hpak,ijpak,    1)
+    call pkzeros2(sv1hpak,ijpak,    1)
+    call pkzeros2(pblh1hpak,ijpak,  1)
+    call pkzeros2(pcpn1hpak,ijpak,  1)
+    
+  end if ! extra_diag_1h
+
 !     * save high-frequency fields on file nupr every ishf steps.
 
   if (lshf) then
@@ -585,9 +688,10 @@
     call putgg(pchfpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("PCHF"), 1)
     call putgg(plhfpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("PLHF"), 1)
     call putgg(pshfpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("PSHF"), 1)
-    call pkzeros2(pchfpak,ijpak,   1)
-    call pkzeros2(plhfpak,ijpak,   1)
-    call pkzeros2(pshfpak,ijpak,   1)
+
+    call pkzeros2(pchfpak,ijpak,    1)
+    call pkzeros2(plhfpak,ijpak,    1)
+    call pkzeros2(pshfpak,ijpak,    1)
 
     !     * save boundary layer output
     !
@@ -776,6 +880,7 @@
     call putgg(rofspak, lon1, ilat, khem, npgg, k, nupr, nc4to8("ROFS"), 1)
     call putgg(uepak, lon1, ilat, khem, npgg, k, nupr, nc4to8("  UE"), 1)
     call putgg(wtabpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("WTAB"), 1)
+    call putgg(pblhpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("PBLH"), 1)
 
     do l=1,ignd
       call putgg(hfcgpak(1,l), lon1, ilat, khem, npgg, k, nupr, nc4to8("HFCG"),lg(l))
@@ -880,6 +985,27 @@
     call pkzeros2(gflxpak,ijpak,   1)
     call pkzeros2(petpak,ijpak,   1)
     call pkzeros2(uepak,ijpak,   1)
+    call pkzeros2(pblhpak,ijpak,   1)
+
+    if (phys_diag%switch_vert_int_transports) then
+      call putgg(vertinttrans01pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("IT01"), 1)
+      call putgg(vertinttrasn02pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("IT02"), 1)
+      call putgg(vertinttrans03pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("IT03"), 1)
+      call putgg(vertinttrasn04pak, lon1, ilat, khem, npgg, k, nupr, nc4to8("IT04"), 1)
+      call pkzeros2(vertinttrans01pak,ijpak,   1)
+      call pkzeros2(vertinttrasn02pak,ijpak,   1)
+      call pkzeros2(vertinttrans03pak,ijpak,   1)
+      call pkzeros2(vertinttrasn04pak,ijpak,   1)
+    end if
+
+    if (phys_diag%wmo_tropopause) then
+        call putgg(wmotrophgtpak, lon1, ilat, khem, npgg, k, nupr, nc4to8("TTTZ"), 1)
+        call putgg(wmotropprespak, lon1, ilat, khem, npgg, k, nupr, nc4to8("TTTP"), 1)
+        call putgg(wmotroptemppak, lon1, ilat, khem, npgg, k, nupr, nc4to8("TTTT"), 1)
+        call pkzeros2(wmotrophgtpak, ijpak,   1)
+        call pkzeros2(wmotropprespak,ijpak,   1)
+        call pkzeros2(wmotroptemppak,ijpak,   1)
+    end if
     !
     do n=1,ntrac
       call name2(nam,'XF',n)
@@ -2653,7 +2779,7 @@
     end if
 
     if (phys_options%explvol) then
-      if (ivtau == 2) then
+      if ((ivtau == 2) .OR. (ivtau == 3)) then
          call putgg(w055_vtau_sa_pak, lon1, ilat, khem, npgg, k, nupr, &
                   nc4to8("W055"), 1)
          call putgg(w110_vtau_sa_pak, lon1, ilat, khem, npgg, k, nupr, &
@@ -2943,25 +3069,23 @@
           call pkzeros2(ttpkpak,ijpak,ilev)
      end if
 
-     if (phys_diag%tprhsc .or. phys_diag%radforce) then
-          k = kount
+     k = kount
 
-          do l=1,ilev
-              call putgg(ttpspak(1,l), lon1, ilat, khem, npgg, k, nutd, &
+     do l=1,ilev
+        call putgg(ttpspak(1,l), lon1, ilat, khem, npgg, k, nupr, &
                                  nc4to8("TTPS"), lh(l))
-              call putgg(ttplpak(1,l), lon1, ilat, khem, npgg, k, nutd, &
+        call putgg(ttplpak(1,l), lon1, ilat, khem, npgg, k, nupr, &
                                  nc4to8("TTPL"), lh(l))
-              call putgg(ttscpak(1,l), lon1, ilat, khem, npgg, k, nutd, &
+        call putgg(ttscpak(1,l), lon1, ilat, khem, npgg, k, nupr, &
                                  nc4to8("TTSC"), lh(l))
-              call putgg(ttlcpak(1,l), lon1, ilat, khem, npgg, k, nutd, &
+        call putgg(ttlcpak(1,l), lon1, ilat, khem, npgg, k, nupr, &
                                  nc4to8("TTLC"), lh(l))
-          end do ! l
+     end do ! l
 
-          call pkzeros2(ttpspak,ijpak,ilev)
-          call pkzeros2(ttplpak,ijpak,ilev)
-          call pkzeros2(ttscpak,ijpak,ilev)
-          call pkzeros2(ttscpak,ijpak,ilev)
-     end if
+     call pkzeros2(ttpspak,ijpak,ilev)
+     call pkzeros2(ttplpak,ijpak,ilev)
+     call pkzeros2(ttscpak,ijpak,ilev)
+     call pkzeros2(ttlcpak,ijpak,ilev)
 
      if (phys_diag%qprhsc) then
 
@@ -3580,29 +3704,31 @@
          call write_station_info(baltpal, cf_site_ind, nname, kount, & ! input
                                  lon1, ilat, l, num_sites, nusite)
 
-! pressure at convection base
-         var_name =" BCD"
-         nname = nc4to8(var_name)
-         call write_station_info(bcdpal, cf_site_ind, nname, kount, & ! input
-                                 lon1, ilat, l, num_sites, nusite)
+        if (phys_diag%xtraconv) then
+        ! pressure at convection base
+                var_name =" BCD"
+                nname = nc4to8(var_name)
+                call write_station_info(bcdpal, cf_site_ind, nname, kount, & ! input
+                                        lon1, ilat, l, num_sites, nusite)
 
-! pressure at convection top
-         var_name =" TCD"
-         nname = nc4to8(var_name)
-         call write_station_info(tcdpal, cf_site_ind, nname, kount, & ! input
-                                 lon1, ilat, l, num_sites, nusite)
+        ! pressure at convection top
+                var_name =" TCD"
+                nname = nc4to8(var_name)
+                call write_station_info(tcdpal, cf_site_ind, nname, kount, & ! input
+                                        lon1, ilat, l, num_sites, nusite)
 
-! fraction of time convection occurs
-         var_name ="CDCB"
-         nname = nc4to8(var_name)
-         call write_station_info(cdcbpal, cf_site_ind, nname, kount, & ! input
-                                 lon1, ilat, l, num_sites, nusite)
+        ! fraction of time convection occurs
+                var_name ="CDCB"
+                nname = nc4to8(var_name)
+                call write_station_info(cdcbpal, cf_site_ind, nname, kount, & ! input
+                                        lon1, ilat, l, num_sites, nusite)
 
-! fraction of time shallow convection occurs
-         var_name ="CSCB"
-         nname = nc4to8(var_name)
-         call write_station_info(cscbpal, cf_site_ind, nname, kount, & ! input
-                                 lon1, ilat, l, num_sites, nusite)
+        ! fraction of time shallow convection occurs
+                var_name ="CSCB"
+                nname = nc4to8(var_name)
+                call write_station_info(cscbpal, cf_site_ind, nname, kount, & ! input
+                                        lon1, ilat, l, num_sites, nusite)
+        end if
 
 ! 3d fields
       do l = 1, ilev
@@ -3625,11 +3751,13 @@
          call write_station_info(cicpak(1,l), cf_site_ind, nname, kount, & ! input
                                  lon1, ilat, lh(l), num_sites, nusite)
 
-! net convective mass flux
-         var_name =" DMC"
-         nname = nc4to8(var_name)
-         call write_station_info(dmcpal(1,l), cf_site_ind, nname, kount, & ! input
-                                 lon1, ilat, lh(l), num_sites, nusite)
+        if (phys_diag%xtraconv) then
+        ! net convective mass flux
+                var_name =" DMC"
+                nname = nc4to8(var_name)
+                call write_station_info(dmcpal(1,l), cf_site_ind, nname, kount, & ! input
+                                        lon1, ilat, lh(l), num_sites, nusite)
+        end if ! phys_diag%xtraconv
 
 ! temperature
          var_name ="   T"
@@ -3685,148 +3813,162 @@
          call write_station_info(rkhpal(1,l), cf_site_ind, nname, kount, & ! input
                                  lon1, ilat, lh(l), num_sites, nusite)
 
-! clear-sky lw heating
-         var_name ="TTLC"
-         nname = nc4to8(var_name)
-         call write_station_info(ttlcpal(1,l), cf_site_ind, nname, kount, & ! input
-                                 lon1, ilat, lh(l), num_sites, nusite)
+        if (phys_diag%xtrals) then
+        ! stratiform liquid cloud effective radius
+                var_name ="RLIQ"
+                nname = nc4to8(var_name)
+                call write_station_info(rliqpal(1,l), cf_site_ind, nname, kount, & ! input
+                                        lon1, ilat, lh(l), num_sites, nusite)
 
-! clear-sky sw heating
-         var_name ="TTSC"
-         nname = nc4to8(var_name)
-         call write_station_info(ttscpal(1,l), cf_site_ind, nname, kount, & ! input
-                                 lon1, ilat, lh(l), num_sites, nusite)
+                var_name ="CLIQ"
+                nname = nc4to8(var_name)
+                call write_station_info(cliqpal(1,l), cf_site_ind, nname, kount, & ! input
+                                        lon1, ilat, lh(l), num_sites, nusite)
 
-! stratiform liquid cloud effective radius
-         var_name ="RLIQ"
-         nname = nc4to8(var_name)
-         call write_station_info(rliqpal(1,l), cf_site_ind, nname, kount, & ! input
-                                 lon1, ilat, lh(l), num_sites, nusite)
+        ! stratiform ice cloud effective radius
+                var_name ="RICE"
+                nname = nc4to8(var_name)
+                call write_station_info(ricepal(1,l), cf_site_ind, nname, kount, & ! input
+                                        lon1, ilat, lh(l), num_sites, nusite)
 
-         var_name ="CLIQ"
-         nname = nc4to8(var_name)
-         call write_station_info(cliqpal(1,l), cf_site_ind, nname, kount, & ! input
-                                 lon1, ilat, lh(l), num_sites, nusite)
+                var_name ="CICE"
+                nname = nc4to8(var_name)
+                call write_station_info(cicepal(1,l), cf_site_ind, nname, kount, & ! input
+                                        lon1, ilat, lh(l), num_sites, nusite)
+        end if ! phys_diag%xtrals
 
-! stratiform ice cloud effective radius
-         var_name ="RICE"
-         nname = nc4to8(var_name)
-         call write_station_info(ricepal(1,l), cf_site_ind, nname, kount, & ! input
-                                 lon1, ilat, lh(l), num_sites, nusite)
+        if (phys_diag%tprhs) then
+        ! temperature tendency due to physics
+                var_name =" TTP"
+                nname = nc4to8(var_name)
+                call write_station_info(ttppal(1,l), cf_site_ind, nname, kount, & ! input
+                                        lon1, ilat, lh(l), num_sites, nusite)
+        end if
 
-         var_name ="CICE"
-         nname = nc4to8(var_name)
-         call write_station_info(cicepal(1,l), cf_site_ind, nname, kount, & ! input
-                                 lon1, ilat, lh(l), num_sites, nusite)
+        if (phys_diag%tprhsc .or. phys_diag%radforce) then
+        ! temperature tendency due to lw heating
+                var_name ="TTPL"
+                nname = nc4to8(var_name)
+                call write_station_info(ttplpal(1,l), cf_site_ind, nname, kount, & ! input
+                                        lon1, ilat, lh(l), num_sites, nusite)
 
-! temperature tendency due to physics
-         var_name =" TTP"
-         nname = nc4to8(var_name)
-         call write_station_info(ttppal(1,l), cf_site_ind, nname, kount, & ! input
-                                 lon1, ilat, lh(l), num_sites, nusite)
+        ! temperature tendency due to sw heating
+                var_name ="TTPS"
+                nname = nc4to8(var_name)
+                call write_station_info(ttpspal(1,l), cf_site_ind, nname, kount, & ! input
+                                        lon1, ilat, lh(l), num_sites, nusite)
 
-! temperature tendency due to strat. cloud and pbl mixing
-         var_name ="TTPP"
-         nname = nc4to8(var_name)
-         call write_station_info(ttpppal(1,l), cf_site_ind, nname, kount, & ! input
-                                 lon1, ilat, lh(l), num_sites, nusite)
+        ! clear-sky lw heating
+                var_name ="TTLC"
+                nname = nc4to8(var_name)
+                call write_station_info(ttlcpal(1,l), cf_site_ind, nname, kount, & ! input
+                                        lon1, ilat, lh(l), num_sites, nusite)
 
-         var_name ="TTPV"
-         nname = nc4to8(var_name)
-         call write_station_info(ttpvpal(1,l), cf_site_ind, nname, kount, & ! input
-                                 lon1, ilat, lh(l), num_sites, nusite)
+        ! clear-sky sw heating
+                var_name ="TTSC"
+                nname = nc4to8(var_name)
+                call write_station_info(ttscpal(1,l), cf_site_ind, nname, kount, & ! input
+                                        lon1, ilat, lh(l), num_sites, nusite)
+                                                                                
+        end if ! phys_diag%tprhsc .or. phys_diag%radforce
 
-! temperature tendency due to lw heating
-         var_name ="TTPL"
-         nname = nc4to8(var_name)
-         call write_station_info(ttplpal(1,l), cf_site_ind, nname, kount, & ! input
-                                 lon1, ilat, lh(l), num_sites, nusite)
+        if (phys_diag%tprhsc) then
+        ! temperature tendency due to strat. cloud and pbl mixing
+                var_name ="TTPP"
+                nname = nc4to8(var_name)
+                call write_station_info(ttpppal(1,l), cf_site_ind, nname, kount, & ! input
+                                        lon1, ilat, lh(l), num_sites, nusite)
 
-! temperature tendency due to sw heating
-         var_name ="TTPS"
-         nname = nc4to8(var_name)
-         call write_station_info(ttpspal(1,l), cf_site_ind, nname, kount, & ! input
-                                 lon1, ilat, lh(l), num_sites, nusite)
+                var_name ="TTPV"
+                nname = nc4to8(var_name)
+                call write_station_info(ttpvpal(1,l), cf_site_ind, nname, kount, & ! input
+                                        lon1, ilat, lh(l), num_sites, nusite)
 
-! temperature tendency due to convection
-         var_name ="TTPC"
-         nname = nc4to8(var_name)
-         call write_station_info(ttpcpal(1,l), cf_site_ind, nname, kount, & ! input
-                                 lon1, ilat, lh(l), num_sites, nusite)
+        ! temperature tendency due to convection
+                var_name ="TTPC"
+                nname = nc4to8(var_name)
+                call write_station_info(ttpcpal(1,l), cf_site_ind, nname, kount, & ! input
+                                        lon1, ilat, lh(l), num_sites, nusite)
 
-         var_name ="TTPM"
-         nname = nc4to8(var_name)
-         call write_station_info(ttpmpal(1,l), cf_site_ind, nname, kount, & ! input
-                                 lon1, ilat, lh(l), num_sites, nusite)
+                var_name ="TTPM"
+                nname = nc4to8(var_name)
+                call write_station_info(ttpmpal(1,l), cf_site_ind, nname, kount, & ! input
+                                        lon1, ilat, lh(l), num_sites, nusite)
+        end if ! phys_diag%tprhsc
 
-! specific humidity tendency due to convection
-         var_name ="QTPC"
-         nname = nc4to8(var_name)
-         call write_station_info(qtpcpal(1,l), cf_site_ind, nname, kount, & ! input
-                                 lon1, ilat, lh(l), num_sites, nusite)
+        if (phys_diag%qprhsc) then
+        ! specific humidity tendency due to convection
+                var_name ="QTPC"
+                nname = nc4to8(var_name)
+                call write_station_info(qtpcpal(1,l), cf_site_ind, nname, kount, & ! input
+                                        lon1, ilat, lh(l), num_sites, nusite)
 
-         var_name ="QTPM"
-         nname = nc4to8(var_name)
-         call write_station_info(qtpmpal(1,l), cf_site_ind, nname, kount, & ! input
-                                 lon1, ilat, lh(l), num_sites, nusite)
+                var_name ="QTPM"
+                nname = nc4to8(var_name)
+                call write_station_info(qtpmpal(1,l), cf_site_ind, nname, kount, & ! input
+                                        lon1, ilat, lh(l), num_sites, nusite)
 
-! specific humidity tendency due to strat. cloud and pbl mixing
-         var_name ="QTPP"
-         nname = nc4to8(var_name)
-         call write_station_info(qtpppal(1,l), cf_site_ind, nname, kount, & ! input
-                                 lon1, ilat, lh(l), num_sites, nusite)
+        ! specific humidity tendency due to strat. cloud and pbl mixing
+                var_name ="QTPP"
+                nname = nc4to8(var_name)
+                call write_station_info(qtpppal(1,l), cf_site_ind, nname, kount, & ! input
+                                        lon1, ilat, lh(l), num_sites, nusite)
 
-         var_name ="QTPV"
-         nname = nc4to8(var_name)
-         call write_station_info(qtpvpal(1,l), cf_site_ind, nname, kount, & ! input
-                                 lon1, ilat, lh(l), num_sites, nusite)
+                var_name ="QTPV"
+                nname = nc4to8(var_name)
+                call write_station_info(qtpvpal(1,l), cf_site_ind, nname, kount, & ! input
+                                        lon1, ilat, lh(l), num_sites, nusite)
+        end if ! phys_diag%qprhsc
+        if (phys_diag%qprhs) then
+        ! specific humidity tendency due to physics
+                var_name =" QTP"
+                nname = nc4to8(var_name)
+                call write_station_info(qtppal(1,l), cf_site_ind, nname, kount, & ! input
+                                        lon1, ilat, lh(l), num_sites, nusite)
+        end if ! phys_diag%qprhs
+        end do  ! l
 
-! specific humidity tendency due to physics
-         var_name =" QTP"
-         nname = nc4to8(var_name)
-         call write_station_info(qtppal(1,l), cf_site_ind, nname, kount, & ! input
-                                 lon1, ilat, lh(l), num_sites, nusite)
-       end do  ! l
+! 3d radiative flux fields, only if diagnostic requested
+      if (phys_diag%rad_flux_profs) then
+        do l = 1, ilev+2
+        ! lw upward
+                var_name ="FLAU"
+                nname = nc4to8(var_name)
+                call write_station_info(flaupal(1,l), cf_site_ind, nname, kount, & ! input
+                                        lon1, ilat, lrp(l), num_sites, nusite)
 
-! 3d radiative flux fields
-      do l = 1, ilev+2
-! lw upward
-         var_name ="FLAU"
-         nname = nc4to8(var_name)
-         call write_station_info(flaupal(1,l), cf_site_ind, nname, kount, & ! input
-                                 lon1, ilat, lrp(l), num_sites, nusite)
+        ! sw upward
+                var_name ="FSAU"
+                nname = nc4to8(var_name)
+                call write_station_info(fsaupal(1,l), cf_site_ind, nname, kount, & ! input
+                                        lon1, ilat, lrp(l), num_sites, nusite)
 
-! sw upward
-         var_name ="FSAU"
-         nname = nc4to8(var_name)
-         call write_station_info(fsaupal(1,l), cf_site_ind, nname, kount, & ! input
-                                 lon1, ilat, lrp(l), num_sites, nusite)
+        ! clear-sky lw upward
+                var_name ="FLCU"
+                nname = nc4to8(var_name)
+                call write_station_info(flcupal(1,l), cf_site_ind, nname, kount, & ! input
+                                        lon1, ilat, lrp(l), num_sites, nusite)
 
-! clear-sky lw upward
-         var_name ="FLCU"
-         nname = nc4to8(var_name)
-         call write_station_info(flcupal(1,l), cf_site_ind, nname, kount, & ! input
-                                 lon1, ilat, lrp(l), num_sites, nusite)
+        ! clear-sky sw upward
+                var_name ="FSCU"
+                nname = nc4to8(var_name)
+                call write_station_info(fscupal(1,l), cf_site_ind, nname, kount, & ! input
+                                        lon1, ilat, lrp(l), num_sites, nusite)
 
-! clear-sky sw upward
-         var_name ="FSCU"
-         nname = nc4to8(var_name)
-         call write_station_info(fscupal(1,l), cf_site_ind, nname, kount, & ! input
-                                 lon1, ilat, lrp(l), num_sites, nusite)
+        ! clear-sky lw downward
+                var_name ="FLCD"
+                nname = nc4to8(var_name)
+                call write_station_info(flcdpal(1,l), cf_site_ind, nname, kount, & ! input
+                                        lon1, ilat, lrp(l), num_sites, nusite)
 
-! clear-sky lw downward
-         var_name ="FLCD"
-         nname = nc4to8(var_name)
-         call write_station_info(flcdpal(1,l), cf_site_ind, nname, kount, & ! input
-                                 lon1, ilat, lrp(l), num_sites, nusite)
+        ! clear-sky sw downward
+                var_name ="FSCD"
+                nname = nc4to8(var_name)
+                call write_station_info(fscdpal(1,l), cf_site_ind, nname, kount, & ! input
+                                        lon1, ilat, lrp(l), num_sites, nusite)
 
-! clear-sky sw downward
-         var_name ="FSCD"
-         nname = nc4to8(var_name)
-         call write_station_info(fscdpal(1,l), cf_site_ind, nname, kount, & ! input
-                                 lon1, ilat, lrp(l), num_sites, nusite)
-
-       end do ! l
+        end do ! l
+      end if ! phys_diag%rad_flux_profs
 
       end if ! lsst
 

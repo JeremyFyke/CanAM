@@ -224,6 +224,12 @@
      call read_cosp_namelist(mynode, canam_settings_iu)
    endif
 
+  !  Read COSP namelist settings
+   if (phys_diag%switch_cosp_diag) then
+      rewind(canam_settings_iu)
+      call read_cosp_namelist(mynode, canam_settings_iu)
+   end if
+  
    return
   end subroutine read_phys_namelists
 

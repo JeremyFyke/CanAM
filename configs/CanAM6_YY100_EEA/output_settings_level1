@@ -1,0 +1,41 @@
+ grid=1,model;
+
+ levels=1,eta,-1;
+ levels=2,pres,[1000.,925.,850.,700.,600.,500.,400.,300.,250.,200.,150.,100.,70.,50.,30.,20.,10.,5.,1.];
+ levels=3,pres,[1000.,950.,925.,900.,850.,800.,750.,700.,600.,550.,500.,400.,300.,250.,225.,200.,175.,150.,100.,70.,50.,30.,20.,10.,5.,1.];
+
+ steps=1,hour,0;
+ steps=2,hour,<0,laststep,24>;
+ steps=3,month,<0,24,1>;
+ steps=4,hour,<0,laststep,isbeg_hr>;
+ steps=5,hour,<0,laststep,outfreq>;
+ steps=6,hour,<0,laststep,3>;
+ steps=7,hour,<0,laststep,6>;
+ steps=8,hour,<0,laststep,1>;
+
+ sortie([P0,PN,TT,GZ,HU,HR,UU,VV]                               , grid, 1, levels, 1, steps, 7)
+ sortie([WW,SSA,SSC,DUA,DUC,DMS,SO2,SO4,BCO,BCY,OCO,OCY]        , grid, 1, levels, 1, steps, 3)
+
+ sortie([TT,GZ,HU,HR,UU,VV,WW]                                  , grid, 1, levels, 3, steps, 7)
+
+ sortie([ME]                                                    , grid, 1, levels, 1, steps, 1)
+ 
+ sortie_p([LA,LO,DX,GMSK,FLND,FLKU,FLKR,DZG,PORG,PORF,DPTH]     , grid, 1, levels, 1, steps, 1)
+
+ sortie_p([SRHN,SRHX,STMX,STMN,SWX,SWXU,SWXV]                   , grid, 1, levels, 1, steps, 2)
+
+ sortie_p([UFSO,VFSO,UFSI,VFSI,FSGO,FSGI,BEGO,BEGI,RFOL,ROFL,
+           RAIL,SNOL,BWGO,BWGI,SLIM,SWAL,PSLL,CO2L,
+           QFSL,BEGL,BWGL,QFSO,BEGK,BWGK]                       , grid, 1, levels, 1, steps, 4, accum)
+
+ sortie_p([SICN,SIC,FARE,GTT,PHIS]                              , grid, 1, levels, 1, steps, 5)
+
+ sortie_p([PCPI,PWTI,GTL,STL,SUL,SVL]                           , grid, 1, levels, 1, steps, 6)
+
+ sortie_p([GT,TG,WGL,WGF]                                       , grid, 1, levels, 1, steps, 7)
+
+ sortie_p([FSO,FSG,FSD,FSV,FSS,FDL,FLG,FSLO,CLDT,FSR,FSRC,
+           FSGC,FLGC,PWAT,HFL,HFS,PCP,
+           ST,STDA,SQ,SU,SV,SRH,SWA,PSA]                        , grid, 1, levels, 1, steps, 2, accum)
+
+ sortie_p([6H02,6H03]                                           , grid, 1, levels, 1, steps, 7, accum)

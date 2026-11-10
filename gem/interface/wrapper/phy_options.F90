@@ -147,15 +147,15 @@ module phy_options
 
    ! * Ocean coupling options
    ! Logical to indicate if ocean coupling is enabled
-   logical           :: cplocn_l = .true.
+   logical           :: cplocn_l = .false.
    ! Logical to indicate if the ocean bio-geochemistry option is enabled or not
-   logical           :: biogeochem_l = .true.
+   logical           :: cpl_init_mode_l = .false.
 
    ! Horizontal interpolation method for AMIP boundary conditions input forcings
    character(len=8)  :: amip_bc_hint = 'nearest'
    namelist /canam_gem_cfgs/ zt, zu, &
                              phy_fst_restart_l, &
-                             cplocn_l, biogeochem_l, amip_bc_hint
+                             cplocn_l, amip_bc_hint
 
  contains
 

@@ -10,7 +10,7 @@ subroutine phystepinit(phys_arrays, ni, trnch)
   use agcm_types_mod, only : phys_arrays_type
   use agcm_types_mod, only : options => phys_options
   use agcm_types_mod, only : diag_options => phys_diag
-  use phy_options,    only : cplocn_l, biogeochem_l
+  use phy_options,    only : cplocn_l, cpl_init_mode_l
   use tileinfo_mod,   only : iulak, irlwt, irlic, iowat, iosic
   use em_scenarios_defs, only : ivtau
   use ctem_time,      only : month
@@ -83,24 +83,75 @@ subroutine phystepinit(phys_arrays, ni, trnch)
      end if
   end if
 
-  ! Load GTROW, sicrow and sicnrow from the entry bus at initial time
-  if (kount == 0 .and. options%phys_init_mode) then
-     phys_arrays%sicrow(1:ni) = read_phybus_1d('SIC_ENT', 'E', ni, trnch)
+  if (kount == 0) then
+     if (options%phys_init_mode .or. cpl_init_mode_l) then
+       ! Load GTROW, sicrow and sicnrow from the entry bus at initial time
+        phys_arrays%sicrow(1:ni) = read_phybus_1d('SIC_ENT', 'E', ni, trnch)
+        phys_arrays%sicnrow(1:ni) = read_phybus_1d('SICN_ENT', 'E', ni, trnch)
+        phys_arrays%sstrow(1:ni) = read_phybus_1d('GT_ENT', 'E', ni, trnch)
 
-     phys_arrays%sicnrow(1:ni) = read_phybus_1d('SICN_ENT', 'E', ni, trnch)
+        do n = 1,ntld
+           do i = 1, ni
+              phys_arrays%farerot(i, n) = phys_arrays%flndrow(i)
+           end do
+        end do
 
-     phys_arrays%gtrow(1:ni) = read_phybus_1d('GT_ENT', 'E', ni, trnch)
+        if (iulak > 0) then
+           do i = 1, ni
+              phys_arrays%farerot(i, iulak) = phys_arrays%flkurow(i)
+           end do
+        end if
+        if (irlwt > 0) then
+           do i = 1, ni
+              phys_arrays%farerot(i, irlwt) = (1. - phys_arrays%lrinrow(i)) * phys_arrays%flkrrow(i)
+           end do
+        end if
+        if (irlic > 0) then
+           do i = 1, ni
+              phys_arrays%farerot(i, irlic) = phys_arrays%lrinrow(i) * phys_arrays%flkrrow(i)
+           end do
+        end if
+        if (iowat > 0) then
+           do i = 1, ni
+              phys_arrays%farerot(i, iowat) = (1.0 - phys_arrays%sicnrow(i)) * &
+                                              (1.0 - flno(i))
+           end do
+        end if
+        if (iosic > 0) then
+           do i = 1, ni
+              phys_arrays%farerot(i, iosic) = phys_arrays%sicnrow(i) * (1.0 - flno(i))
+           end do
+        end if
+        if ((iowat + iosic) <= 0) then
+           call xit('PHYSTEPINIT', -3)
+        end if
 
-     ! Initialize gtrot over all tiles
-     do m = 1, im
-        phys_arrays%gtrot(1:ni, m) = phys_arrays%gtrow(1:ni)
-     end do
-     phys_arrays%sstrow(1:ni) = phys_arrays%gtrow(1:ni)
+        ! Read initial snow mass from the geophysical file on the entry bus
+        sno_entry(1:ni) = read_phybus_1d('SNO_ENT', 'E', ni, trnch)
+        do i = 1, ni
+           if (phys_arrays%sandrot(i, 1, 1) <= -3.5 .and. &
+               sno_entry(i) > 60.0) sno_entry(i)=60.
+        end do
+     end if
+
+     if (options%phys_init_mode) then
+        ! Initialize gtrot over all tiles
+        phys_arrays%gtrow(1:ni) = phys_arrays%sstrow(1:ni)
+        do m = 1, im
+           phys_arrays%gtrot(1:ni, m) = phys_arrays%gtrow(1:ni)
+        end do
+     end if
+     if (cpl_init_mode_l) then
+        where (phys_arrays%gtrot(1:ni, iosic) == 0.0)
+           phys_arrays%gtrot(1:ni, iosic) = gtfsw
+        end where
+     else if (cplocn_l) then
+        phys_arrays%sstrow(1:ni) = phys_arrays%gtrot(1:ni, iowat) ! For backward compatibility with older restarts
+     end if
   end if
 
   if (kount == 0 .and. cplocn_l) then
      gtano = options%amip_bc_gtano
-     phys_arrays%sstrow(1:ni) = phys_arrays%gtrot(1:ni, iowat) ! For backward compatibility with older restarts
      call apply_clipping_gt_sic_sicn(phys_arrays%sstrow, gtano, phys_arrays%sicrow, phys_arrays%sicnrow, &
                                      flno, ni, 1, ni, sicmin, gtfsw)
   end if
@@ -126,6 +177,72 @@ subroutine phystepinit(phys_arrays, ni, trnch)
               phys_arrays%sicrow(i) = (sicmin / 0.15) * phys_arrays%sicnrow(i)
            end if
        end if
+     end do
+  end if
+
+  ! initializations of some land surface fields, if/when the AGCM initialization mode is on;
+  ! or if the coupler' initialization mode is on (in which case the different surface tiles distribution might have changed)
+  ! The tiled canopy temperature tvrot is used to check if the land mask has changed in cpl_init_mode (if tvrot < 100.0)
+  if (kount == 0 .and. (options%phys_init_mode .or. cpl_init_mode_l)) then
+     do i = 1, ni
+        if (phys_arrays%flndrow(i) > 0. .and. phys_arrays%tvrot(i, 1) < 100.0) then
+           if (phys_arrays%gtrow(i) > tzeroc) then
+              do n = 1, ntld
+                phys_arrays%ttrot(i, n) = 1.0
+              end do
+           else
+              do n = 1, ntld
+                 phys_arrays%ttrot(i, n) = 0.0
+              end do
+           end if
+           do n = 1, ntld
+              phys_arrays%tvrot(i, n) = phys_arrays%gtrow(i)
+           end do
+           ! If the first land tile soil layer temperature is not set, set all layers to gtrow
+           if (options%phys_init_mode) then
+              if (phys_arrays%tgrot(i, 1, 1) < 100.0) &
+              phys_arrays%tgrot(i, :, :) = phys_arrays%gtrow(i)
+           else
+              phys_arrays%tgrot(i, :, :) = phys_arrays%gtrow(i)
+           end if
+
+           do n = 1, ntld
+              phys_arrays%tbasrot(i, n) = phys_arrays%tgrot(i, n, ignd)
+              phys_arrays%tavrot (i, n) = phys_arrays%tvrot(i, n)
+              phys_arrays%qavrot (i, n) = 0.5e-4
+              phys_arrays%mvrot  (i, n) = 0.
+
+              phys_arrays%tsfsrot(i, n, 1) = tzeroc
+              phys_arrays%tsfsrot(i, n, 2) = tzeroc
+              phys_arrays%tsfsrot(i, n, 3) = phys_arrays%tgrot(i, n, 1)
+              phys_arrays%tsfsrot(i, n, 4) = phys_arrays%tgrot(i, n, 1)
+           end do
+
+           do n = 1, ntld
+              if (phys_arrays%sandrot(i, n, 1) <= -3.5) then
+                 phys_arrays%ttrot(i, n) = -2.
+                 phys_arrays%thlqrot(i, n, :) = 0.
+                 phys_arrays%thicrot(i, n, :) = 1.
+                 phys_arrays%tgrot  (i, n, :) = min(phys_arrays%tgrot(i, n, :),tzeroc)
+              else
+                 do l = 1, ignd
+                    sandx = phys_arrays%sandrot(i, n, l)
+                    depthx = zbot(l) - delz(l) + rlim
+                    if (sandx /= -3. .and. phys_arrays%dpthrot(i, n) < depthx) then
+                       phys_arrays%thlqrot(i, n, l) = 0.
+                       phys_arrays%thicrot(i, n, l) = 0.
+                    end if
+                 end do
+              end if
+           end do
+        end if
+
+        if (phys_arrays%flndrow(i) <= 0.) then
+           do n = 1, ntld
+              phys_arrays%ttrot(i, n) = 2.0
+              phys_arrays%tvrot(i, n) = 0.
+           end do
+        end if
      end do
   end if
 
@@ -215,32 +332,8 @@ subroutine phystepinit(phys_arrays, ni, trnch)
 
      if (.not. options%specified_co2) then
         phys_arrays%eco2row(1:ni) = phys_arrays%eco2rol(1:ni)
-        ! zero out the ocean CO2 flux, if ocean's biogeochemistry is not enabled
-        if (.not. biogeochem_l) phys_arrays%fcoorow = 0.0 
      end if
 !
-     do n = 1,ntld
-        do i = 1, ni
-           phys_arrays%farerot(i, n) = phys_arrays%flndrow(i)
-        end do
-     end do
-
-     if (iulak > 0) then
-        do i = 1, ni
-           phys_arrays%farerot(i, iulak) = phys_arrays%flkurow(i)
-        end do
-     end if
-     if (irlwt > 0) then
-        do i = 1, ni
-           phys_arrays%farerot(i, irlwt) = (1. - phys_arrays%lrinrow(i)) * phys_arrays%flkrrow(i)
-        end do
-     end if
-     if (irlic > 0) then
-        do i = 1, ni
-           phys_arrays%farerot(i, irlic) = phys_arrays%lrinrow(i) * phys_arrays%flkrrow(i)
-        end do
-     end if
-
      do i = 1, ni
         if (phys_arrays%flkurow(i) /= 0.0) then
            phys_arrays%lzicrow(i) = phys_arrays%luimrow(i) / 913.
@@ -292,68 +385,6 @@ subroutine phystepinit(phys_arrays, ni, trnch)
             end if
         end do
      end if
-
-     if (iowat > 0) then
-        do i = 1, ni
-           phys_arrays%farerot(i, iowat) = (1.0 - phys_arrays%sicnrow(i)) * &
-                                           (1.0 - flno(i))
-        end do
-     end if
-     if (iosic > 0) then
-        do i = 1, ni
-           phys_arrays%farerot(i, iosic) = phys_arrays%sicnrow(i) * (1.0 - flno(i))
-        end do
-     end if
-     if ((iowat + iosic) <= 0) then
-        call xit('PHYSTEPINIT', -3)
-     end if
-
-     ! Read initial snow mass from the geophysical file on the entry bus
-     sno_entry(1:ni) = read_phybus_1d('SNO_ENT', 'E', ni, trnch)
-     do i = 1, ni
-        if (phys_arrays%sandrot(i, 1, 1) <= -3.5 .and. &
-            sno_entry(i) > 60.0) sno_entry(i)=60.
-     end do
-
-     do i = 1, ni
-        if (phys_arrays%flndrow(i) > 0.) then
-           if (phys_arrays%gtrow(i) > tzeroc) then
-              do n = 1, ntld
-                phys_arrays%ttrot(i, n) = 1.0
-              end do
-           else
-              do n = 1, ntld
-                 phys_arrays%ttrot(i, n) = 0.0
-              end do
-           end if
-           do n = 1, ntld
-              phys_arrays%tvrot(i, n) = phys_arrays%gtrow(i)
-           end do
-           ! If the first land tile soil layer temperature is not set, set all layers to gtrow
-           if (phys_arrays%tgrot(i, 1, 1) < 100.0) &
-              phys_arrays%tgrot(i, :, :) = phys_arrays%gtrow(i)
-        else
-           do n = 1, ntld
-              phys_arrays%ttrot(i, n) = 2.0
-              phys_arrays%tvrot(i, n) = 0.
-           end do
-        end if
-
-        do n = 1, ntld
-           do l = 1, ignd
-              sandx = phys_arrays%sandrot(i, n, l)
-              depthx = zbot(l) - delz(l) + rlim
-              if (phys_arrays%sandrot(i, n, 1) <= -3.5) then
-                 phys_arrays%thlqrot(i, n, l) = 0.
-                 phys_arrays%thicrot(i, n, l) = 1.
-                 phys_arrays%tgrot  (i, n, l) = min(phys_arrays%tgrot(i, n, l),tzeroc)
-              else if(sandx /= -3. .and. phys_arrays%dpthrot(i, n) < depthx) then
-                 phys_arrays%thlqrot(i, n, l) = 0.
-                 phys_arrays%thicrot(i, n, l) = 0.
-              end if
-           end do
-        end do
-     end do
 !
 !      * initialization of grid-average (untiled) albedoes.
 !
@@ -408,8 +439,7 @@ subroutine phystepinit(phys_arrays, ni, trnch)
 !
         if (phys_arrays%flndrow(i) > 0.) then
 !
-!            * set rot fields from initialized read-in row fields (getgg14)
-!            * and above.
+!            * set rot fields from initialized read-in row fields
 !
            do m = 1, ntld
               phys_arrays%emisrot(i, m) = 1.
@@ -503,7 +533,7 @@ subroutine phystepinit(phys_arrays, ni, trnch)
 !
         fwat = 1.0 - flno(i)
         if (fwat > 0.) then
-           phys_arrays%gtrot(i, iowat) = max(gtfsw, phys_arrays%gtrot(i, iowat))
+           phys_arrays%sstrow(i) = max(gtfsw, phys_arrays%sstrow(i))
            if (phys_arrays%sicnrow(i) > 0.) then
               phys_arrays%gtrot  (i, iosic) = gtfsw
               phys_arrays%emisrot(i, iosic) = 1.
@@ -528,31 +558,6 @@ subroutine phystepinit(phys_arrays, ni, trnch)
               phys_arrays%salbrot(i, iowat, 4) = 0.05
            end if
         end if
-     end do
-
-     do i = 1, ni
-        do n = 1, ntld
-           if (phys_arrays%sandrot(i, n, 1) <= -3.5) &
-              phys_arrays%ttrot(i, n) = -2.
-        end do
-     end do
-
-     do i = 1, ni
-        do n = 1, ntld
-           phys_arrays%tbasrot(i, n) = phys_arrays%tgrot(i, n, ignd)
-           phys_arrays%tavrot (i, n) = phys_arrays%tvrot(i, n)
-           phys_arrays%qavrot (i, n) = 0.5e-4
-           phys_arrays%mvrot  (i, n) = 0.
-        end do
-     end do
-
-     do i = 1, ni
-        do n=1,ntld
-           phys_arrays%tsfsrot(i, n, 1) = tzeroc
-           phys_arrays%tsfsrot(i, n, 2) = tzeroc
-           phys_arrays%tsfsrot(i, n, 3) = phys_arrays%tgrot(i, n, 1)
-           phys_arrays%tsfsrot(i, n, 4) = phys_arrays%tgrot(i, n, 1)
-        end do
      end do
 
      do i = 1, ni

@@ -72,7 +72,7 @@ contains
                                  F_ni, F_nj, F_phy_gni, F_phy_gnj, F_nk,       &
                                  F_phy_i0, F_phy_j0, phy_lcl_gid, phy_glb_gid, &
                                  F_isbeg, F_cplocn_L, F_im, F_iulak, F_iowat, F_iosic, &
-                                 F_earths_radius, F_biogeochem_l)
+                                 F_earths_radius, F_cpl_init_mode)
 
             !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             !> @author
@@ -93,7 +93,8 @@ contains
             integer, intent(in)          :: phy_lcl_gid, phy_glb_gid
             integer, intent(in)          :: F_isbeg
             integer, intent(in)          :: F_im, F_iulak, F_iowat, F_iosic
-            logical, intent(in)          :: F_biogeochem_l, F_cplocn_L
+            logical, intent(in)          :: F_cplocn_L
+            logical, intent(out)         :: F_cpl_init_mode
             real   , intent(in)          :: F_dt, F_earths_radius
 
             ! LOCAL
@@ -113,13 +114,14 @@ contains
             cpl_init = cpl_gem_init(F_path_S, F_print_L, F_unout, F_dateo, F_dt,   &
                                     F_ni, F_nj, F_phy_gni, F_phy_gnj, F_nk,        &
                                     F_phy_i0, F_phy_j0, phy_lcl_gid, phy_glb_gid,  &
-                                    F_im, F_iulak, F_iowat, F_iosic, F_biogeochem_l, F_cplocn_L)
+                                    F_im, F_iulak, F_iowat, F_iosic, F_cplocn_L)
 
             gem_step = F_dt
             coupling_freq = F_isbeg
             steps_between_coupling_cycles = coupling_freq / gem_step
 
             cpl_ocn_L = F_cplocn_L
+            F_cpl_init_mode = .false.
             if (.not. F_cplocn_L) return
 
             ! gather global coordinate info onto root tasks for Yin/Yang
@@ -143,7 +145,7 @@ contains
                                  yinyang_cell_areas    = cell_area_glb,           &
                                  earths_radius         = F_earths_radius,         &
                                  agcm_timestep         = F_dt,                    &
-                                 with_biogeochem       = F_biogeochem_l,          &
+                                 cpl_init_mode         = F_cpl_init_mode,         &
                                  model_comm            = model_communicator,      &
                                  agcm_root             = agcm_root_in_model_comm, &
                                  send_sequence         = send_sequence,           &

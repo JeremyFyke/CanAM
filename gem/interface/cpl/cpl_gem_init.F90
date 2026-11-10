@@ -6,7 +6,7 @@
  integer function cpl_gem_init (F_path_S, F_print_L, F_unout, F_dateo, F_dt,   &
                                 F_ni, F_nj, F_phy_gni, F_phy_gnj, F_nk,        &
                                 F_phy_i0, F_phy_j0, phy_lcl_gid, phy_glb_gid,  &
-                                F_im, F_iulak, F_iowat, F_iosic, F_biogeochem_l, F_cplocn_l)
+                                F_im, F_iulak, F_iowat, F_iosic, F_cplocn_l)
    use cpl_gem_vars
    use wb_itf_mod,       only: WB_OK, wb_get
    use hgrid_wb,         only: hgrid_wb_get
@@ -25,7 +25,7 @@
                                    F_phy_gni, F_phy_gnj, F_phy_i0, F_phy_j0
    integer, intent(in)          :: phy_lcl_gid, phy_glb_gid
    integer, intent(in)          :: F_im, F_iulak, F_iowat, F_iosic
-   logical, intent(in)          :: F_biogeochem_l, F_cplocn_l
+   logical, intent(in)          :: F_cplocn_l
    real   , intent(in)          :: F_dt
 
    ! LOCAL
@@ -87,9 +87,7 @@
    CPL_VAR(ind_slim, 'SLIMROL',  'SLIM', 'non-solar sensitivity to temperature over sea ice')
    CPL_VAR(ind_swal, 'SWAROL',   'SWMX', 'mixed 10 meter wind')
    CPL_VAR(ind_psll, 'PMSLROL',  'PMSL', 'mean sea level pressure')
-   if (F_biogeochem_l) then
-     CPL_VAR(ind_co2s, 'CO2SRFROL','CO2 ', 'atm co2 concentration')
-   end if
+   CPL_VAR(ind_co2s, 'CO2SRFROL','CO2 ', 'atm co2 concentration')
    CPL_VAR(ind_rof,  'ROFROL',   'ROF ', 'total runoff')
    CPL_VAR(ind_rofo, 'ROFOROL',  'ROFO', 'overland runoff')
    ! Other fields needed for conservation of fresh water with lakes
@@ -109,9 +107,7 @@
    CPL_VAR(ind_sic,  'SICROW',  'SIC   ', 'ice water equivalent of sea ice (avg over ocn and ice')
    CPL_VAR(ind_snot, 'CPL_SNO', 'SNO   ', 'snow water equivalent over sea ice')
    CPL_VAR(ind_sst,  'SSTROW',  'GT    ', 'sea surface temperatures')
-   if (F_biogeochem_l) then
    CPL_VAR(ind_fco2, 'FCOOROW', 'CO2flx', 'CO2 flux')
-   end if
    CPL_VAR(ind_gtx,  'CPL_GTI', 'GTIO  ', 'Ground temperature over the sea-ice')
    cpl_recv_nvars = nvars
    !

@@ -19,7 +19,7 @@ function itf_cpl_init(F_path_S, F_print_L, F_unout, F_dateo, F_dt) result(F_ista
    use phygridmap,       only: phy_lcl_i0, phy_lcl_j0, phy_lcl_gid, phy_glb_gid
    use phys_consts,      only: earths_radius => rayon
    use intervals,        only: isbeg
-   use phy_options,      only: cplocn_l, biogeochem_l
+   use phy_options,      only: cplocn_l, cpl_init_mode_l
    use msizes,           only: im
    use tileinfo_mod,     only: iulak, iowat, iosic
    implicit none
@@ -45,7 +45,7 @@ function itf_cpl_init(F_path_S, F_print_L, F_unout, F_dateo, F_dt) result(F_ista
                     phydim_nk, phy_lcl_i0, phy_lcl_j0,            &
                     phy_lcl_gid, phy_glb_gid,                     &
                     isbeg, cplocn_l, im, iulak, iowat, iosic,     &
-                    earths_radius, biogeochem_l)
+                    earths_radius, cpl_init_mode_l)
 
    if (F_print_L) then
      write(F_unout, *) 'itf_cpl_init INFO: phy_glb_ni=', phy_glb_ni
@@ -54,7 +54,7 @@ function itf_cpl_init(F_path_S, F_print_L, F_unout, F_dateo, F_dt) result(F_ista
      write(F_unout, *) 'itf_cpl_init INFO: phydim_nj=',  phydim_nj
      write(F_unout, *) 'itf_cpl_init INFO: phy_lcl_i0=', phy_lcl_i0
      write(F_unout, *) 'itf_cpl_init INFO: phy_lcl_j0=', phy_lcl_j0
-     write(F_unout, *) 'itf_cpl_init INFO: cplocn_l=',   cplocn_l
+     write(F_unout, *) 'itf_cpl_init INFO: cplocn_l, cpl_init_mode_l=', cplocn_l, cpl_init_mode_l
    end if
 
    if (istat < 0) then

@@ -8,9 +8,9 @@
 
 subroutine lightning (cape,lcl,emlngat,elnigat,flshgat,cgfgat,p, &
                       qh,qs,ilev,ilg,il1,il2,dp,jt,jb,msg,du,radj, &
-                      r,rs,patlcl,pl,switch_gas_chem,phis,pressg)
+                      r,patlcl,pl,switch_gas_chem,phis,pressg)
 
-  use phys_consts, only : grav, pi
+  use phys_consts, only : pi
 
   implicit none
 
@@ -19,7 +19,7 @@ subroutine lightning (cape,lcl,emlngat,elnigat,flshgat,cgfgat,p, &
   integer, intent(in) :: ilev !< Number of vertical levels \f$[unitless]\f$
   integer, intent(in) :: ilg  !< Total number of atmospheric columns \f$[unitless]\f$
   integer, intent(in) :: msg  !< ??
-  logical, intent(in) :: switch_gas_chem  !< ??
+  logical, intent(in) :: switch_gas_chem  !< whether or not gas_chem is turned on
   real, intent(in), dimension(ilg) :: cape   !< convective available potential energy (capex) \f$[J/kg]\f$
   integer, intent(in), dimension(ilg)   :: lcl  !< base level index of deep cumulus convection (lifting condensation level)\f$[unitless]\f$
   real,    intent(in), dimension(ilg,ilev) :: dp  !< pressure thickness of each level\f$[mb]\f$
@@ -34,14 +34,13 @@ subroutine lightning (cape,lcl,emlngat,elnigat,flshgat,cgfgat,p, &
   real, intent(in), dimension(ilg)      :: radj !< latitude \f$[radians]\f$
   real, intent(in), dimension(ilg)      :: phis !< surface geopotential \f$[m2/sec2]\f$
 
-  real, intent(out), dimension(ilg) :: flshgat !< lightning flash rate\f$[flashes/cm^2/sec]\f
+  real, intent(out), dimension(ilg) :: flshgat !< lightning flash rate\f$[flashes/km^2/year]\f
   real, intent(out), dimension(ilg) :: cgfgat  !< cloud-to-ground fraction\f$[unitless]\f$
   real, intent(out), dimension(ilg) :: elnigat !< vertically integrated NOx emission\f$[molec/cm^2/sec]\f$
   real, intent(out), dimension(ilg,ilev) :: emlngat !< 3-D lightning NOx emission \f$[molec/cm^2/sec]\f$
 
  ! want to output these variables for debugging purposes:
   real, intent(out), dimension(ilg) :: r          !< the column saturation fraction
-  real, intent(out), dimension(ilg) :: rs         !< standardized gathered r (humidity)
   real, intent(out), dimension(ilg) :: patlcl     !< pressure level at LCL \f$[mb]\f
   real, intent(out), dimension(ilg) :: pl         !< probability of lightning occurrence \f$[unitless]\f$
 
@@ -52,15 +51,31 @@ subroutine lightning (cape,lcl,emlngat,elnigat,flshgat,cgfgat,p, &
   real, dimension(ilg) :: cwv_sat ! needed to calculate r
   real, dimension(ilg) :: capes   ! standardized gathered cape
   real, dimension(ilg) :: lcls    ! standardized gathered lower condensation level (mb)
+  real, dimension(ilg) :: rs      !< standardized gathered r (humidity)
   real, dimension(ilg) :: litmod
   real, dimension(ilg) :: ele     ! surface elevation in masl from phis
   integer, dimension(ilg) :: litocc  !< lightning occurrence\f$[unitless]\f
   
+  integer :: testing ! testing different standardization options
+  real :: sum_r
+  real :: sum_cape
+  real :: sum_patlcl
+  real :: altstdcape
+  real :: altstdr
+  real :: altstdlcl
+  real :: altmeancape
+  real :: altmeanr
+  real :: altmeanlcl
+  real :: mean_cape    !< global mean capx computed in global area f$[J/kg]\f
+  real :: mean_r       !< global mean rnew computed in global area \f$[fraction]\f
+  real :: mean_patlcl  !< global mean patlcl computed in global area \f$[mb]\f  
+
   integer :: i
   integer :: k
   ! -- specify the NOx yield (moles N) for cloud-to-ground and cloud-to-cloud lightning flashes
   real, parameter :: cgenox = 360.0
   real, parameter :: ccenox = 180.0
+  real, parameter :: grav = 9.8
   real :: cgrate
   real :: ccrate
   real :: lat        ! latitude in degrees, calculated from radj
@@ -69,9 +84,7 @@ subroutine lightning (cape,lcl,emlngat,elnigat,flshgat,cgfgat,p, &
   real :: stdcape
   real :: stdlcl
   real :: stdr
-  real :: sum_r
-  real :: sum_cape
-  real :: sum_patlcl
+  real :: flsh  ! flash rate converted from /km^2/year to /cm^2/sec
 
   ! Coefficients for the lightning equation from Etton-Bohm et al (2021):
   real :: b0 = -6.137 ! old: -6.35088918
@@ -82,13 +95,18 @@ subroutine lightning (cape,lcl,emlngat,elnigat,flshgat,cgfgat,p, &
   real :: b5 = -0.032 ! old: -0.050
   real :: b6 = -0.116 ! old: -0.167
 
+  ! [CW] temporary standardization options:
+  ! 1=use global stats (3-hr from putgg_lightning) spectral model only; 
+  ! 2=use lat-band stats (within this subroutine, like in paper) spectral model only; 
+  ! 3=use const stats (in cansips version) spectral or gem (only currently working version with gem)
+  testing = 3
+
   ! initialize some arrays
   do i=il1,il2
     elnigat(i)=0.0
     dtrsum(i)=0.0
     dtrdp(i)=0.0
     r(i)=0.0
-    rs(i)=0.0
     litmod(i)=0.0
     flshgat(i)=0.0
     pl(i)=0.0
@@ -136,53 +154,72 @@ subroutine lightning (cape,lcl,emlngat,elnigat,flshgat,cgfgat,p, &
      endif
   enddo
 
-    ! [CW]: future work, write rnew, plcl, and capx into the restart files, so that the global mean
-    !       and global std of each can be computed on an annual basis for long term trends. For now,  
-    !       use present day values:
-    ! sum_r      = sum(r(il1:il2))
-    ! sum_cape   = sum(cape(il1:il2))
-    ! sum_patlcl = sum(patlcl(il1:il2))
-   !! present day values:
-    sum_r = 0.75
-    sum_cape = 37.
-    sum_patlcl = 900.
-
-     ! standardize the input variables, cape, p(lcl), and r (add an 's'):
-
-     ! 1. calculate the standard deviations (std):
-    ! stdcape = stdev((il2-il1+1), cape)
-    ! stdr = stdev((il2-il1+1), r)
-    ! stdlcl = stdev((il2-il1+1), patlcl)
-   !! present day values:
-    stdcape = 74.
-    stdr = 0.25
-    stdlcl = 99.
-
-     ! 2. for each variable, subtract off the avg and divide by the std:
-     ! Note: a latitude-based scaling factor for cape is included to account for the standardization
-     ! only occurring over a subset of the whole globe.
+ ! Standardize the input variables, cape, p(lcl), and r (add an 's'):
+ ! For each variable, subtract off the avg and divide by the std
+  !
+  if (testing==1) then    ! using global mean and std values calculated in putgg_lightning.F90
+    ! Note: putgg_lightning.F90 computes the global mean and std of the 3 variables on a 3-hourly frequency, and they get used here.
      do i=il1,il2
-       lat = radj(i) * 180.0 / pi  ! convert radians to degrees
        if (stdcape > 0.) then
-       !  capes(i) = (cape(i) - (sum_cape / (il2-il1+1))) / stdcape *(2*exp(-((abs(lat)-9)**2/(47**2))))
-       ! For now, 'sum_' is actually the mean: 
-         capes(i) = (cape(i) - sum_cape) / stdcape
+	  capes(i) = (cape(i) - mean_cape) / stdcape 
        else
          capes(i) = 0.0
-       end if
+       end if      
        if (stdlcl > 0.) then
-        ! lcls(i) = (patlcl(i) - (sum_patlcl / (il2-il1+1))) / stdlcl
-         lcls(i) = (patlcl(i) - sum_patlcl) / stdlcl
+          lcls(i) = (patlcl(i) - mean_patlcl) / stdlcl
        else
-         lcls(i) = 0
-       end if
+         lcls(i) = pressg(i)*0.01
+       end if       
        if (stdr > 0.) then 
-        ! rs(i) = (r(i) - (sum_r / (il2-il1+1))) / stdr
-         rs(i) = (r(i) - sum_r) / stdr
+          rs(i) = (r(i) - mean_r) / stdr
        else
          rs(i) = 0
        end if
      enddo
+  
+   elseif (testing==2) then   ! mean and std using only the latitude slice and the lat-based cape correction (same way as in the paper)    
+     sum_r      = sum(r(il1:il2))
+     sum_cape   = sum(cape(il1:il2))
+     sum_patlcl = sum(patlcl(il1:il2))
+     ! calculate the standard deviations (std):
+     altstdcape = stdev((il2-il1+1), cape)
+     altstdr = stdev((il2-il1+1), r)
+     altstdlcl = stdev((il2-il1+1), patlcl)
+     ! Note: a latitude-based scaling factor for cape is included to account for the standardization
+     ! only occurring over lat-bands in the spectral model and not the whole globe.
+     do i=il1,il2
+       lat = radj(i) * 180.0 / pi  ! convert radians to degrees
+       if (altstdcape > 0.) then
+          capes(i) = (cape(i) - (sum_cape / (il2-il1+1))) / altstdcape * (2*exp(-((abs(lat)-9)**2/(47**2))))
+       else
+         capes(i) = 0.0
+       endif
+       if (altstdlcl > 0.) then
+         lcls(i) = (patlcl(i) - (sum_patlcl / (il2-il1+1))) / altstdlcl
+       else
+         lcls(i) = pressg(i)*0.01
+       end if  
+       if (altstdr > 0.) then
+          rs(i) = (r(i) - (sum_r / (il2-il1+1))) / altstdr
+       else
+         rs(i) = 0
+       end if
+     enddo
+  
+  elseif (testing==3) then  ! mean and std are constant values computed from a 'present day' global mean and std.
+    altmeanr = 0.75
+    altmeancape = 37.
+    altmeanlcl = 900.
+    altstdcape = 74.
+    altstdr = 0.25
+    altstdlcl = 99.
+     do i=il1,il2
+       capes(i) = (cape(i) - altmeancape) / altstdcape 
+       lcls(i) = (patlcl(i) - altmeanlcl) / altstdlcl
+       rs(i) = (r(i) - altmeanr ) / altstdr
+     enddo
+  
+  endif
   
   ! calculate probability of lightning occurence for each model grid box (horizontally) from Etton-Bohm et al (2021).
   ! Then compute lightning flash rate (flshgat in flashes/sec/km^2) from the probability occurence result
@@ -191,9 +228,12 @@ subroutine lightning (cape,lcl,emlngat,elnigat,flshgat,cgfgat,p, &
      if (ele(i)<1500.) then
         litmod(i) = b0 + b1*capes(i) + b2*lcls(i) + b3*rs(i) + b4*capes(i)*lcls(i) + &
                  b5*capes(i)*rs(i) + b6*lcls(i)*rs(i)
+	!write(*,*) 'elevation is less than 1500, and litmod equals ',litmod(i)
      else
         litmod(i) = b0 + b1*capes(i) + b3*rs(i) + b4*capes(i)*lcls(i) + b5*capes(i)*rs(i) + b6*lcls(i)*rs(i) ! remove main lcl term in the mountains
+	!write(*,*) 'elevation is greater than 1500, and litmod equals ',litmod(i)
      endif       
+     litmod(i) = max(-20.0, min(20.0, litmod(i))) ! this line avoids positive litmods blowing up the exponential. 
      pl(i) = exp(litmod(i)) / (1.0 + exp(litmod(i)))
      
      if (pl(i) > 0.05 .and. cape(i) > 0.) then  ! if probability is > 0.05 and cape > 0, then lightning flash occurs:
@@ -211,7 +251,8 @@ subroutine lightning (cape,lcl,emlngat,elnigat,flshgat,cgfgat,p, &
    ! linear parameterization of cloud-to-ground fraction
    do i=il1,il2
      lat = radj(i) * 180.0 / pi  ! convert radians to degrees
-     cgfgat(i) = 0.1 + abs(lat) * 0.3/45 ! linear parameterization (0.1 at equator, 0.4 at 45 deg)
+  !   cgfgat(i) = 0.1 + abs(lat) * 0.3/45 ! linear parameterization (0.1 at equator, 0.4 at 45 deg)
+     cgfgat(i) = 0.219913 * exp(0.0058899 * abs(lat)) ! the formula that classic uses.
   enddo
 
   if (switch_gas_chem) then
@@ -237,8 +278,10 @@ subroutine lightning (cape,lcl,emlngat,elnigat,flshgat,cgfgat,p, &
 
     do i=il1,il2
        if(flshgat(i) > 0.0) then
-          cgrate = flshgat(i)
-          ccrate = flshgat(i)/cgfgat(i) - flshgat(i)
+          ! convert flshgat units from flashes/km^2/year to flashes/cm^2/sec
+          flsh=flshgat(i) / 3.154E17
+	  cgrate = flsh*cgfgat(i)
+          ccrate = (1-cgfgat(i))*flsh
           tenox = cgrate*cgenox + ccrate*ccenox
           do k=msg+1,ilev
             emlngat(i,k) = 0.65*tenox*du(i,k)/(dtrsum(i)*prc1)

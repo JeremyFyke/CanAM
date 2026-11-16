@@ -17506,6 +17506,7 @@
       REAL, PARAMETER :: ZCDNMAX  = 500.0           ! DEFINED ELSEWHERE IN MODEL.
       REAL, PARAMETER :: RU       = 1.6487213       ! DEFINED ELSEWHERE IN MODEL.
       REAL, PARAMETER :: CUT      = 0.001           ! DEFINED ELSEWHERE IN MODEL.
+      INTEGER, PARAMETER :: STRIDE_SUBCOL = 2       ! Stride to use when sampling subcolumns
 
 ! Set some of the the configuration flags passed in from GCM
 
@@ -17564,13 +17565,13 @@
       rt_column_sample=.true.
       if (rt_column_sample) then
          clw_sub(il1:il2,1:lay,1:nxloc_cosp)  =  
-     +                           clw_sub_in(il1:il2,1:lay,1:nxloc:1)
+     +                 clw_sub_in(il1:il2,1:lay,1:nxloc:STRIDE_SUBCOL)
          cic_sub(il1:il2,1:lay,1:nxloc_cosp)  =  
-     +                           cic_sub_in(il1:il2,1:lay,1:nxloc:1)
+     +                 cic_sub_in(il1:il2,1:lay,1:nxloc:STRIDE_SUBCOL)
          rel_sub(il1:il2,1:lay,1:nxloc_cosp)  =  
-     +                           rel_sub_in(il1:il2,1:lay,1:nxloc:1)
+     +                 rel_sub_in(il1:il2,1:lay,1:nxloc:STRIDE_SUBCOL)
          rei_sub(il1:il2,1:lay,1:nxloc_cosp)  =  
-     +                           rei_sub_in(il1:il2,1:lay,1:nxloc:1)
+     +                 rei_sub_in(il1:il2,1:lay,1:nxloc:STRIDE_SUBCOL)
       end if ! rt_column_sample
 
 !    Example that processes ntsteps. It always uses the same input data

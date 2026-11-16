@@ -370,7 +370,7 @@ subroutine initialize_phys_dims( self, nml_unit, mynode )
   self%levsa = levsa
 
   if (phys_options%use_mcica) nxloc = 150
-  if (phys_diag%switch_cosp_diag) nxloc_cosp = 150
+  if (phys_diag%switch_cosp_diag) nxloc_cosp = 75
 
   ! Set number of soil layers for land surface model.
   if (phys_options%agcm_classic) then

@@ -53,6 +53,8 @@
            NVLE,NVRO,NVST,NFBN,NFDE,NFFE,NFGN,NFGF,NFGA,NFNM,NFOX,
            NFUP,NFVS,NF2O,MALD,VMAX,SMFC,CH4N,CW2D]             , grid, 1, levels, 1, steps, 3)
 
+ sortie_p([ELIT, ELCG, ELCC, CAPX, RNEW, PLCL]      , grid, 1, levels, 1, steps, 6)
+
  sortie_p([DMC,DMCD,DMCU,SMC]                                   , grid, 1, levels, 1, steps, 3, accum)
 
  sortie_p([PWM,VMXX]                                            , grid, 1, levels, 1, steps, 4, accum)

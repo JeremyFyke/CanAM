@@ -23,7 +23,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   ! Additional variables used by gas-phase chemistry:
                    switch_gas_chem, wflxrow,                             &
                    emlnrol, elnirol, elcgrol, elccrol, elitrol, olitrol, &
-                   plclrol, rrol, rsrol, radj,                           &
+                   plclrol, rrol, radj,                           &
                    switch_lightning, capex, phis)
   !
   !     * performs deep convective adjustment based on mass-flux closure
@@ -171,7 +171,6 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   !     ******************************************************************
   !
   use phys_consts,      only: grav, rgas, rgasv, cpres, hv, depth, mma_kg, rgocp, tvfa, pi, eps1, eps2
-  use lightning_mod,    only: lflash
   use phys_parm_defs,   only: ap_c0fac,                &
                               ap_deep_conv_yp_pwr,     &
                               ap_deep_conv_scale_cvmc, & 
@@ -247,7 +246,6 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   real, intent(out) , dimension(ilg)                :: elitrol !< total lightning flash rate \f$[flashes/cm^2/sec]\f$
   real, intent(out) , dimension(ilg)                :: olitrol !< lightning occurence \f$[unitless]\f$
   real, intent(out) , dimension(ilg)                :: rrol  !< column saturation ratio, r
-  real, intent(out) , dimension(ilg)                :: rsrol !< standardized r
   real, intent(out) , dimension(ilg)                :: plclrol !< pressure at LCL level
   real, intent(in)  , dimension(ilg)                :: phis    !< surface geopotential \f$[m2/sec2]\f$
   real, intent(out) , dimension(ilg)                :: capex   !< convective available potential energy \f$[J/kg]\f$
@@ -257,9 +255,6 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
   ! Fields required for wet deposition of gas-phase chemical species:
   real, intent(out)    , dimension(ilg,nwflx)       :: wflxrow
   !
-  ! 3D distribution of NOx emissions from lightning. For now this is not
-  ! calculated, and instead is set explicitly to zero in this routine as well
-  ! as in chem3_main_mod.F90 so it doesn't mess anything up.
   !
   !     * physics tendencies (only if ifizcon/=0):
   !
@@ -842,7 +837,7 @@ subroutine conv17 (t, qh, u, v, pcp, pcps, pressg, tcv, pblt, del, shj,  &
 
     call lightning(capex,lcl,emlnrol,elnirol,flshgat,cgfgat,p, &
                    qh,qse,ilev,ilg,il1,il2,dpa,jt,maxg,msg,du,radj, &
-                   rrol,rsrol,plclrol,olitrol,switch_gas_chem,phis,pressg)
+                   rrol,plclrol,olitrol,switch_gas_chem,phis,pressg)
     !
     ! instantaneous lightning fields:
      do k=il1,il2

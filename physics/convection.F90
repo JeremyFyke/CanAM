@@ -87,7 +87,6 @@
   real, dimension(ilg) :: elnirox !< 3D distribution of NOx emissions from lightning included in gas-phase chemistry
   real, dimension(ilg) :: plclrox
   real, dimension(ilg) :: rrox
-  real, dimension(ilg) :: rsrox
   real, dimension(ilg) :: capexrox
   real, dimension(ilg,ilev) :: emlnrox
   !
@@ -231,7 +230,7 @@
               ! Variables for gas-phase chemistry, when switched on
               phys_options%gas_chem, wflxrox,                         &
               emlnrox, elnirox, elcgrox, elccrox, elitrox, olitrox,   &
-              plclrox, rrox, rsrox, radj, &
+              plclrox, rrox, radj, &
               phys_options%lightning, capexrox, pa%phisrow)
 
   if (trim(phys_options%scheme_deep_conv) == "ZM") then
@@ -301,7 +300,6 @@
      pa%elitrow(il1:il2) = pa%elitrow(il1:il2) + elitrox(il1:il2) * saverad
      pa%olitrow(il1:il2) = pa%olitrow(il1:il2) + olitrox(il1:il2) * saverad
      pa%rrow(il1:il2)    = pa%rrow(il1:il2) + rrox(il1:il2) * saverad
-     pa%rsrow(il1:il2)   = pa%rsrow(il1:il2) + rsrox(il1:il2) * saverad
      pa%plclrow(il1:il2) = pa%plclrow(il1:il2) + plclrox(il1:il2) * saverad
      pa%capexrow(il1:il2) = pa%capexrow(il1:il2) + capexrox(il1:il2) * saverad
      if (phys_options%gas_chem) then

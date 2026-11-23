@@ -579,8 +579,6 @@
     do il = il1,il2
       pa%hfs1hrow (il)=pa%hfs1hrow (il)+hfsrol (il)*save1hr
       pa%hfl1hrow (il)=pa%hfl1hrow (il)+hflrol (il)*save1hr
-      pa%hfs1hrow (il)=pa%hfs1hrow (il)+hfsrol (il)*save1hr
-      pa%hfl1hrow (il)=pa%hfl1hrow (il)+hflrol (il)*save1hr
       pa%srh1hrow(il) =pa%srh1hrow(il) +sfchrow(il)*save1hr
       pa%swa1hrow(il) =pa%swa1hrow(il) +pa%swrol(il)*save1hr
       pa%st1hrow(il)  =pa%st1hrow(il)  +sfctrow(il)*save1hr

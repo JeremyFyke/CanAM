@@ -47,6 +47,7 @@ program test_canam_ncout
   call test_dst_axes()
   call test_writer_latlon()
   call test_writer_yinyang()
+  deallocate(yin_w, yin_idx, yang_w, yang_idx)
 
   write(output_unit, '(a, i0, a, i0, a)') 'test_canam_ncout: ', n_checks - n_failed, ' of ', n_checks, ' checks passed'
   if (n_failed > 0) error stop 1
@@ -501,7 +502,7 @@ contains
       lat(i) = -90.0_real64 + (i - 0.5_real64) * dlat
       lat_bnds(:, i) = [lat(i) - 0.5_real64 * dlat, lat(i) + 0.5_real64 * dlat]
     end do
-    grid = ncout_grid_latlon(lon, lat, lon_bnds, lat_bnds)
+    grid = ncout_make_grid_latlon(lon, lat, lon_bnds, lat_bnds)
 
     axis%name = 'alevel'
     axis%long_name = 'hybrid level at layer midpoints'
@@ -614,7 +615,7 @@ contains
         data(ii, jj) = real(ii + 100 * jj, real32)
       end do
     end do
-    grid = ncout_grid_yinyang(lon, lat)
+    grid = ncout_make_grid_yinyang(lon, lat)
     var%name = 'PN'
     var%long_name = 'sea level pressure'
     var%units = 'Pa'

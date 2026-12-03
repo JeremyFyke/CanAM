@@ -101,8 +101,8 @@ module canam_ncout_writer_mod
     integer :: nrec = 0                !< Time records written so far
   end type ncout_file_t
 
-  public :: ncout_grid_latlon
-  public :: ncout_grid_yinyang
+  public :: ncout_make_grid_latlon
+  public :: ncout_make_grid_yinyang
   public :: ncout_file_create
   public :: ncout_write_record
   public :: ncout_file_sync
@@ -117,7 +117,7 @@ module canam_ncout_writer_mod
 contains
 
   !> Regular lat-lon grid from 1-D axes and CF bounds.
-  function ncout_grid_latlon(lon, lat, lon_bnds, lat_bnds) result(grid)
+  function ncout_make_grid_latlon(lon, lat, lon_bnds, lat_bnds) result(grid)
     implicit none
 
     real(real64), dimension(:),   intent(in) :: lon      !< Longitudes (degrees_east)
@@ -127,23 +127,25 @@ contains
     type(ncout_grid_t)                       :: grid     !< Grid description
 
     if (size(lon_bnds, 1) /= 2 .or. size(lon_bnds, 2) /= size(lon)) then
-      call ncout_abort('ncout_grid_latlon: lon_bnds must have shape (2, nlon)')
+      call ncout_abort('ncout_make_grid_latlon: lon_bnds must have shape (2, nlon)')
     end if
     if (size(lat_bnds, 1) /= 2 .or. size(lat_bnds, 2) /= size(lat)) then
-      call ncout_abort('ncout_grid_latlon: lat_bnds must have shape (2, nlat)')
+      call ncout_abort('ncout_make_grid_latlon: lat_bnds must have shape (2, nlat)')
     end if
     grid%kind = NCOUT_GRID_LATLON
     grid%nx = size(lon)
     grid%ny = size(lat)
     grid%npanel = 1
-    grid%lon = lon
-    grid%lat = lat
-    grid%lon_bnds = lon_bnds
-    grid%lat_bnds = lat_bnds
-  end function ncout_grid_latlon
+    allocate(grid%lon(size(lon)), grid%lat(size(lat)))
+    allocate(grid%lon_bnds(2, size(lon)), grid%lat_bnds(2, size(lat)))
+    grid%lon(:) = lon
+    grid%lat(:) = lat
+    grid%lon_bnds(:, :) = lon_bnds
+    grid%lat_bnds(:, :) = lat_bnds
+  end function ncout_make_grid_latlon
 
   !> Native Yin-Yang grid from centre coordinates in GEM 'U'-grid layout (nip, njp).
-  function ncout_grid_yinyang(lon, lat) result(grid)
+  function ncout_make_grid_yinyang(lon, lat) result(grid)
     implicit none
 
     real(real64), dimension(:,:), intent(in) :: lon  !< Longitudes (degrees_east), (nip, njp)
@@ -152,17 +154,18 @@ contains
 
     integer :: nip, njpo2
 
-    if (any(shape(lon) /= shape(lat))) call ncout_abort('ncout_grid_yinyang: lon and lat differ in shape')
-    if (mod(size(lon, 2), 2) /= 0) call ncout_abort('ncout_grid_yinyang: njp must be even')
+    if (any(shape(lon) /= shape(lat))) call ncout_abort('ncout_make_grid_yinyang: lon and lat differ in shape')
+    if (mod(size(lon, 2), 2) /= 0) call ncout_abort('ncout_make_grid_yinyang: njp must be even')
     nip = size(lon, 1)
     njpo2 = size(lon, 2) / 2
     grid%kind = NCOUT_GRID_YINYANG
     grid%nx = nip
     grid%ny = njpo2
     grid%npanel = 2
-    grid%lon2d = reshape(lon, [nip, njpo2, 2])
-    grid%lat2d = reshape(lat, [nip, njpo2, 2])
-  end function ncout_grid_yinyang
+    allocate(grid%lon2d(nip, njpo2, 2), grid%lat2d(nip, njpo2, 2))
+    grid%lon2d(:, :, :) = reshape(lon, [nip, njpo2, 2])
+    grid%lat2d(:, :, :) = reshape(lat, [nip, njpo2, 2])
+  end function ncout_make_grid_yinyang
 
   !> Create an output file for one variable and write its coordinates.
   !! The file is left open for ncout_write_record.
@@ -385,11 +388,11 @@ contains
       case (NCOUT_GRID_LATLON)
         if (.not. (allocated(grid%lon) .and. allocated(grid%lat) .and. &
                    allocated(grid%lon_bnds) .and. allocated(grid%lat_bnds))) then
-          call ncout_abort(ctx // ': incomplete lat-lon grid (use ncout_grid_latlon)')
+          call ncout_abort(ctx // ': incomplete lat-lon grid (use ncout_make_grid_latlon)')
         end if
       case (NCOUT_GRID_YINYANG)
         if (.not. (allocated(grid%lon2d) .and. allocated(grid%lat2d))) then
-          call ncout_abort(ctx // ': incomplete Yin-Yang grid (use ncout_grid_yinyang)')
+          call ncout_abort(ctx // ': incomplete Yin-Yang grid (use ncout_make_grid_yinyang)')
         end if
       case default
         call ncout_abort(ctx // ': grid not defined')

@@ -90,12 +90,12 @@ module canam_regrid_weights_mod
   end interface regrid_rotate_winds
 
   ! Names of the variables and dimensions in the weight file
-  character(len=*), parameter :: DIM_N_A = 'n_a'
-  character(len=*), parameter :: DIM_N_B = 'n_b'
-  character(len=*), parameter :: DIM_N_S = 'n_s'
-  character(len=*), parameter :: DIM_NV_B = 'nv_b'
-  character(len=*), parameter :: DIM_SRC_RANK = 'src_grid_rank'
-  character(len=*), parameter :: DIM_DST_RANK = 'dst_grid_rank'
+  character(len=*), parameter :: DIMNAME_N_A = 'n_a'
+  character(len=*), parameter :: DIMNAME_N_B = 'n_b'
+  character(len=*), parameter :: DIMNAME_N_S = 'n_s'
+  character(len=*), parameter :: DIMNAME_NV_B = 'nv_b'
+  character(len=*), parameter :: DIMNAME_SRC_RANK = 'src_grid_rank'
+  character(len=*), parameter :: DIMNAME_DST_RANK = 'dst_grid_rank'
 
 contains
 
@@ -755,12 +755,12 @@ contains
     call ncout_check(nf90_create(path, ior(nf90_netcdf4, nf90_clobber), ncid), ctx // ' create')
 
     ! Dimensions
-    call ncout_check(nf90_def_dim(ncid, DIM_N_A, weights%n_src, dim_a), ctx // ' n_a')
-    call ncout_check(nf90_def_dim(ncid, DIM_N_B, weights%n_dst, dim_b), ctx // ' n_b')
-    call ncout_check(nf90_def_dim(ncid, DIM_N_S, max(weights%n_s, 1), dim_s), ctx // ' n_s')
-    call ncout_check(nf90_def_dim(ncid, DIM_SRC_RANK, 2, dim_src_rank), ctx // ' src_grid_rank')
-    call ncout_check(nf90_def_dim(ncid, DIM_DST_RANK, 2, dim_dst_rank), ctx // ' dst_grid_rank')
-    if (has_corners) call ncout_check(nf90_def_dim(ncid, DIM_NV_B, 4, dim_nv), ctx // ' nv_b')
+    call ncout_check(nf90_def_dim(ncid, DIMNAME_N_A, weights%n_src, dim_a), ctx // ' n_a')
+    call ncout_check(nf90_def_dim(ncid, DIMNAME_N_B, weights%n_dst, dim_b), ctx // ' n_b')
+    call ncout_check(nf90_def_dim(ncid, DIMNAME_N_S, max(weights%n_s, 1), dim_s), ctx // ' n_s')
+    call ncout_check(nf90_def_dim(ncid, DIMNAME_SRC_RANK, 2, dim_src_rank), ctx // ' src_grid_rank')
+    call ncout_check(nf90_def_dim(ncid, DIMNAME_DST_RANK, 2, dim_dst_rank), ctx // ' dst_grid_rank')
+    if (has_corners) call ncout_check(nf90_def_dim(ncid, DIMNAME_NV_B, 4, dim_nv), ctx // ' nv_b')
 
     ! The sparse matrix
     call def_var(ncid, 'col', nf90_int, [dim_s], 'source point index (1-based)', '', id_col, ctx)
@@ -938,10 +938,10 @@ contains
     ctx = 'regrid_weights_read(' // trim(path) // ')'
     call ncout_check(nf90_open(path, nf90_nowrite, ncid), ctx // ' open')
 
-    n_a = dim_length(ncid, DIM_N_A, ctx)
-    n_b = dim_length(ncid, DIM_N_B, ctx)
-    n_s = dim_length(ncid, DIM_N_S, ctx)
-    if (dim_length(ncid, DIM_SRC_RANK, ctx) /= 2 .or. dim_length(ncid, DIM_DST_RANK, ctx) /= 2) then
+    n_a = dim_length(ncid, DIMNAME_N_A, ctx)
+    n_b = dim_length(ncid, DIMNAME_N_B, ctx)
+    n_s = dim_length(ncid, DIMNAME_N_S, ctx)
+    if (dim_length(ncid, DIMNAME_SRC_RANK, ctx) /= 2 .or. dim_length(ncid, DIMNAME_DST_RANK, ctx) /= 2) then
       call ncout_abort(ctx // ': only rank-2 source and destination grids are supported')
     end if
     call ncout_check(nf90_inq_varid(ncid, 'src_grid_dims', varid), ctx // ' src_grid_dims')
@@ -993,7 +993,7 @@ contains
 
     status = nf90_inq_varid(ncid, 'xv_b', varid)
     if (status == nf90_noerr) then
-      if (dim_length(ncid, DIM_NV_B, ctx) == 4) then
+      if (dim_length(ncid, DIMNAME_NV_B, ctx) == 4) then
         allocate(weights%dst_corner_lon(4, n_b), weights%dst_corner_lat(4, n_b))
         call ncout_check(nf90_get_var(ncid, varid, weights%dst_corner_lon), ctx // ' read xv_b')
         call ncout_check(nf90_inq_varid(ncid, 'yv_b', varid), ctx // ' yv_b')

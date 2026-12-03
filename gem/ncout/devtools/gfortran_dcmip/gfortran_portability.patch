@@ -1,0 +1,240 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 4de4d763..13edc4ae 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -9,7 +9,9 @@ file(GLOB_RECURSE CANAM_F_FILES glue/*.F90 physics/*.F90 gem/interface/*.F90 ext
+ file(GLOB_RECURSE CLASSIC_F_FILES external/CLASSIC/src/base/*.f90 external/CLASSIC/src/base/*.F90)
+ 
+ #set_source_files_properties(${CANAM_F_FILES} PROPERTIES COMPILE_FLAGS "-g -C -init=snan -init=arrays")
+-set_source_files_properties(${CLASSIC_F_FILES} PROPERTIES COMPILE_OPTIONS "-nostand")
++if (CMAKE_Fortran_COMPILER_ID MATCHES "Intel")
++  set_source_files_properties(${CLASSIC_F_FILES} PROPERTIES COMPILE_OPTIONS "-nostand")
++endif()
+ 
+ set(CMAKE_Fortran_MODULE_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/modules )
+ set(PROJECT_INCLUDE_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/gem/include)
+diff --git a/gem/interface/wrapper/phyvars_macros.inc b/gem/interface/wrapper/phyvars_macros.inc
+index effd2ab5..135e5692 100644
+--- a/gem/interface/wrapper/phyvars_macros.inc
++++ b/gem/interface/wrapper/phyvars_macros.inc
+@@ -12,6 +12,97 @@
+ #endif
+ 
+ ! This first section is used in phybusinit for setting up the fields on the Physics buses
++#if defined(CANAM_ISO_CPP)
++#if defined(PHYSBUSDEF)
++
++! ISO cpp (gfortran local build only): build the descriptor as a Fortran
++! character expression; @CAT@ becomes // after preprocessing.
++#define PHYVAR2D1(NAME, DESC1, DIMS, DESC2) call gesdict(ni, nk, NAME, #DESC1 @CAT@ DIMS @CAT@ #DESC2)
++
++# define ILG_IZPBLM_DIM "A*" @CAT@ C_IZPBLM
++# define ILG_IZPBLT_DIM "A*" @CAT@ C_IZPBLT
++# define ILG_NLKLM_DIM "A*" @CAT@ C_NLKLM
++# define ILG_LEVWF_DIM "A*" @CAT@ C_LEVWF
++# define ILG_LEVOX_DIM "A*" @CAT@ C_LEVOX
++# define ILG_LEVOZ_DIM "A*" @CAT@ C_LEVOZ
++# define ILG_LEVOZC_DIM "A*" @CAT@ C_LEVOZC
++# define ILG_LEVAIR_DIM "A*" @CAT@ C_LEVAIR
++# define ILG_NBS_DIM "A*" @CAT@ C_NBS
++# define ILG_NTRAC_DIM "A*" @CAT@ C_NTRAC
++# define ILG_2_NTRAC_DIM "A*" @CAT@ C_2_NTRAC
++# define ILG_ISDIAG_DIM "A*" @CAT@ C_ISDIAG
++# define ILG_ISDUST_DIM "A*" @CAT@ C_ISDUST
++# define ILG_ISDNUM_DIM "A*" @CAT@ C_ISDNUM
++# define ILG_NRFP_DIM "A*" @CAT@ C_NRFP
++# define ILG_ILEVP2_NRFP_DIM "A*" @CAT@ C_ILEVP2_NRFP
++# define ILG_ILEVP2_DIM "A*" @CAT@ C_ILEVP2
++# define ILG_LEVSA_DIM "A*" @CAT@ C_LEVSA
++# define ILG_LEVSA_NBL_DIM "A*" @CAT@ C_LEVSA_NBL
++# define ILG_LEVSA_NBS_DIM "A*" @CAT@ C_LEVSA_NBS
++# define ILG_ICTEM_DIM "A*" @CAT@ C_ICTEM
++# define ILG_IGND_DIM "A*" @CAT@ C_IGND
++# define ILG_IM_NRFP_DIM "A*" @CAT@ C_IM_NRFP
++# define ILG_IM_NBS_DIM "A*" @CAT@ C_IM_NBS
++# define ILG_IM_DIM "A*" @CAT@ C_IM
++# define ILG_NTLD_ICAN_IGND_DIM "A*" @CAT@ C_NTLD_ICAN_IGND
++# define ILG_NTLD_ICANP1_DIM "A*" @CAT@ C_NTLD_ICANP1
++# define ILG_NTLD_ICAN_DIM "A*" @CAT@ C_NTLD_ICAN
++# define ILG_NTLD_ICTEM_IGND_DIM "A*" @CAT@ C_NTLD_ICTEM_IGND
++# define ILG_NTLD_ICTEMP2_IGND_DIM "A*" @CAT@ C_NTLD_ICTEMP2_IGND
++# define ILG_NTLD_ICTEMP1_DIM "A*" @CAT@ C_NTLD_ICTEMP1
++# define ILG_NTLD_ICTEMP2_DIM "A*" @CAT@ C_NTLD_ICTEMP2
++# define ILG_NTLD_ICTEM_DIM "A*" @CAT@ C_NTLD_ICTEM
++# define ILG_NTLD_IGND_DIM "A*" @CAT@ C_NTLD_IGND
++# define ILG_NTLD_NSLOPES_DIM "A*" @CAT@ C_NTLD_NSLOPES
++# define ILG_NTLD_4_DIM "A*" @CAT@ C_NTLD_4
++# define ILG_NTLD_2_DIM "A*" @CAT@ C_NTLD_2
++# define ILG_NTLD_DIM "A*" @CAT@ C_NTLD
++# define ILG_LEVSSAD_DIM "A*" @CAT@ C_LEVSSAD
++# define ILG_NWFLX_DIM "A*" @CAT@ C_NWFLX
++# define ILG_NVDEP_DIM "A*" @CAT@ C_NVDEP
++# define ILG_NSFCEM_DIM "A*" @CAT@ C_NSFCEM
++# define ILG_NLVARC_DIM "A*" @CAT@ C_NLVARC
++# define ILG_NLSO4_DIM "A*" @CAT@ C_NLSO4
++# define ILG_NCHL_DIM "A*" @CAT@ C_NCHL
++# define ILG_12_DIM "A*" @CAT@ C_12
++# define ILG_4_DIM "A*" @CAT@ C_4
++# define ILG_2_DIM "A*" @CAT@ C_2
++# define ILG_KLEV_KEXTT_DIM "T*" @CAT@ C_KEXTT
++# define ILG_KLEV_KINTS_DIM "T*" @CAT@ C_KINTS
++# define ILG_KLEV_ISDNUM_DIM "T*" @CAT@ C_ISDNUM
++# define ILG_KLEV_NRFP_DIM "T*" @CAT@ C_NRFP
++# define ILG_KLEV_NTRAC_DIM "T*" @CAT@ C_NTRAC
++# define ILG_KLEV_NCHDG_DIM "T*" @CAT@ C_NCHDG
++# define ILG_KLEV_3_DIM "T*" @CAT@ C_3
++# define ILG_KLEV_2_DIM "T*" @CAT@ C_2
++# define ILG_KLEV_IM_DIM "T*" @CAT@ C_IM
++# define ILG_DIM "A"
++# define ILG_KLEV_DIM "T"
++# define ILG_7_7_DIM "A*" @CAT@ C_ISCCP_PT
++# define ILG_40_DIM "A*" @CAT@ C_COSP_ACTIVE
++
++# define MKARR1DN(PNAME,PTAR,NI,ONAME,DECR,PBUS,INIT,RSRT,INAME) PHYVAR2D1(n_ ## PNAME, VN=PNAME ;ON=ONAME ; VD=PTAR DECR ; VS=,"A", ; VB=PBUS ## INIT;INAME)
++# define MKARR2DN(PNAME,PTAR,NI,NK,ONAME,DECR,PBUS,INIT,RSRT,INAME) PHYVAR2D1(n_ ## PNAME, VN=PNAME ;ON=ONAME ; VD=PTAR DECR ;VS=,NI ## _ ## NK ## _DIM, ;VB=PBUS ## INIT;INAME)
++# define MKARR3DN(PNAME,PTAR,NI,NK,NN,ONAME,DECR,PBUS,INIT,RSRT,INAME) PHYVAR2D1(n_ ## PNAME, VN=PNAME ;ON=ONAME ; VD=PTAR DECR ;VS=,NI ## _ ## NK ## _ ## NN ## _DIM, ;VB=PBUS ## INIT;INAME)
++# define MKARR4DN(PNAME,PTAR,NI,NK,NN,NM,ONAME,DECR,PBUS,INIT,RSRT,INAME) PHYVAR2D1(n_ ## PNAME, VN=PNAME ;ON=ONAME ; VD=PTAR DECR ;VS=,NI ## _ ## NK ## _ ## NN ## _ ## NM ## _DIM, ;VB=PBUS ## INIT;INAME)
++# define MKSARR2DN(PNAME,PTAR,NI,NK,ONAME,DECR,PBUS,INIT,RSRT,INAME) PHYVAR2D1(n_ ## PNAME, VN=PNAME ;ON=ONAME ; VD=PTAR DECR ;VS=,NI ## _ ## NK ## _DIM, ;VB=PBUS ## INIT;INAME)
++# define MKSARR3DN(PNAME,PTAR,NI,NK,NN,ONAME,DECR,PBUS,INIT,RSRT,INAME) PHYVAR2D1(n_ ## PNAME, VN=PNAME ;ON=ONAME ; VD=PTAR DECR ;VS=,NI ## _ ## NK ## _ ## NN ## _DIM, ;VB=PBUS ## INIT;INAME)
++
++
++! This second section is used in canam_gem_phy_incfgs for adding CanAM invariants and 
++! restart fields to the Physics input table at runtime
++#elif defined(PHYRESTARTS)
++
++#  define MKARR1DN(PNAME,PTAR,NI,ONAME,DECR,PBUS,INIT,RSRT,INAME) PHYINPUTCFG(PNAME,ONAME,1,RSRT,INAME)
++#  define MKARR2DN(PNAME,PTAR,NI,NK,ONAME,DECR,PBUS,INIT,RSRT,INAME) PHYINPUTCFG(PNAME,ONAME,NK,RSRT,INAME)
++#  define MKARR3DN(PNAME,PTAR,NI,NK,NN,ONAME,DECR,PBUS,INIT,RSRT,INAME) PHYINPUTCFG(PNAME,ONAME,NK*NN,RSRT,INAME)
++#  define MKARR4DN(PNAME,PTAR,NI,NK,NN,NM,ONAME,DECR,PBUS,INIT,RSRT,INAME) PHYINPUTCFG(PNAME,ONAME,NK*NN*NM,RSRT,INAME)
++
++#  define MKSARR2DN(PNAME,PTAR,NI,NK,ONAME,DECR,PBUS,INIT,RSRT,INAME) PHYINPUTCFG(PNAME,ONAME,NK,RSRT,INAME)
++#  define MKSARR3DN(PNAME,PTAR,NI,NK,NN,ONAME,DECR,PBUS,INIT,RSRT,INAME) PHYINPUTCFG(PNAME,ONAME,NK*NN,RSRT,INAME)
++
++#endif
++#else
+ #if defined(PHYSBUSDEF)
+ 
+ #define PHYVAR2D13(NAME, DESC) call gesdict(ni, nk, NAME, # DESC)
+@@ -102,4 +193,5 @@
+ #  define MKSARR3DN(PNAME,PTAR,NI,NK,NN,ONAME,DECR,PBUS,INIT,RSRT,INAME) PHYINPUTCFG(PNAME,ONAME,NK ## * ## NN,RSRT,INAME)
+ 
+ #endif
++#endif
+ 
+diff --git a/glue/agcm_types.F90 b/glue/agcm_types.F90
+index 4b76c383..5446ada2 100644
+--- a/glue/agcm_types.F90
++++ b/glue/agcm_types.F90
+@@ -316,6 +316,12 @@ subroutine initialize_phys_dims( self, nml_unit, mynode )
+   integer,               intent(in)    :: nml_unit !< File unit of an already opened namelist
+   integer,               intent(in)    :: mynode   !< MPI CPU tile
+ 
++  namelist /phys_dims/ &
++          ntld, levoz, levox, ntlk, ntwt, ioxtyp, ioztyp
++
++  namelist /ctem_params/ &
++          lndcvrmod, lndcvr_offset
++
+   ! Defined in a namelist, set default values here
+   ntld   = 1
+   levoz  = 49
+@@ -328,12 +334,6 @@ subroutine initialize_phys_dims( self, nml_unit, mynode )
+   lndcvrmod     = 1850
+   lndcvr_offset = 0
+ 
+-  namelist /phys_dims/ &
+-          ntld, levoz, levox, ntlk, ntwt, ioxtyp, ioztyp
+-
+-  namelist /ctem_params/ &
+-          lndcvrmod, lndcvr_offset
+-
+   rewind(nml_unit)
+   read(nml_unit, phys_dims)
+   read(nml_unit, ctem_params)
+diff --git a/physics/atmosphere/species/plumeheight.F90 b/physics/atmosphere/species/plumeheight.F90
+index b8c2a461..6b9e634e 100644
+--- a/physics/atmosphere/species/plumeheight.F90
++++ b/physics/atmosphere/species/plumeheight.F90
+@@ -133,7 +133,7 @@ subroutine plumeheight(x2demisf,fienrow,fabrow,throw,pressg, &
+    
+   ! *** Calculate the fire plume injection height (dz, pltop) from fire energy (fienrow) in meters ***
+   ! From Anderson et al (2011)
+-!/* 1. a.
++!/ * 1. a.
+    
+    ! total fire emissions could be from ctem or could be from input file, but plume height calculations only
+    ! work if from CTEM, b/c then we have fienrow (fire energy).
+@@ -147,32 +147,32 @@ subroutine plumeheight(x2demisf,fienrow,fabrow,throw,pressg, &
+       ii = 0
+       do while ((ii < imax) .and. (abs(ddz) >= 1.0))
+ 
+-!/* 2.a. Calculate the energy per unit mass needed to heat plume to dry adiabat*/
++!/ * 2.a. Calculate the energy per unit mass needed to heat plume to dry adiabat* /
+          if (tsurf(i) > 0.0) then
+             q = -.5 * cpd * Ld * dz * log(1.0 + dz * (Le - Ld) / tsurf(i))
+-                                                           !/* eqn 8 */
++                                                           !/ * eqn 8 * /
+ !         else
+ !          write(*,*) 'plumeheight: tsurf is absolute zero'
+          end if
+ 
+-!/* 2.b. Calculate the column mass of the plume */
++!/ * 2.b. Calculate the column mass of the plume * /
+          if (Le /= 0.0) then
+             work = (1.0 + Le * dz / tsurf(i))**(-grav / Le / rgasd)
+          else !   // in the isothermal case, take the average using Le+.5 and Le-.5
+             work = ((1.0 + Le * dz / tsurf(i))**(-grav / (Le + 0.5) / rgasd) +  &
+                     (1.0 + Le * dz / tsurf(i))**(-grav / (Le - 0.5) / rgasd)) * 0.5
+          end if
+-         mplume = ps / grav * area * (1.0 - work) !/* eqn 16 */
++         mplume = ps / grav * area * (1.0 - work) !/ * eqn 16 * /
+                
+ 
+-!/* 3.e. Calculate total energy needed to heat plume to dry adiabat */
+-         Qatm = q * mplume ! / 1e6      !  /* eqn 17 */
++!/ * 3.e. Calculate total energy needed to heat plume to dry adiabat * /
++         Qatm = q * mplume ! / 1e6      !  / * eqn 17 * /
+         ![CW] Reducing Qatm above by dividing by 1e6 gets PLH reasonable results. It's either a m^2--km^2 conversion, or
+         ! ...could be related to the mass of the plume being only the mass of BC+OC+SO2, perhaps?
+ 
+-!/* 3.f. If energy required to heat the air mass (Qatm) is greater than 
++!/ * 3.f. If energy required to heat the air mass (Qatm) is greater than 
+ !        plume energy (fienrow), halve the height-step size and reduce the height, 
+-!        otherwise increase the height */
++!        otherwise increase the height * /
+          if (Qatm > fienrow(i)) then
+             ! // overshot the top, reduce the height-step size
+             ddz = 0.5 * ddz
+@@ -192,8 +192,8 @@ subroutine plumeheight(x2demisf,fienrow,fabrow,throw,pressg, &
+             Le = Le1
+          end if
+          ii = ii + 1
+-!/* 3.g. Repeat calculations until the height-step size is less than a metre */
+-            !/* expect this to converge to within less than a metre */      
++!/ * 3.g. Repeat calculations until the height-step size is less than a metre * /
++            !/ * expect this to converge to within less than a metre * /      
+        end do
+        pltop(i) = dz ! once convergence happens, keep that plume top height (m) in the 2D array
+       
+@@ -213,7 +213,7 @@ subroutine plumeheight(x2demisf,fienrow,fabrow,throw,pressg, &
+        rsmoke = 0.0
+     end if
+ 
+-  ! replace missing values or any negative plume heights with 0. */
++  ! replace missing values or any negative plume heights with 0. * /
+  !   if (pltop(i) < 0.0 .or. pltop(i) > imax) then   ! these shouldn't happen, but do.
+     if (pltop(i) < 0.0) then  
+       pltop(i) = 0.0
+diff --git a/external/PAM/gtpconv/gtpcnv.F90 b/external/PAM/gtpconv/gtpcnv.F90
+index add50a8..c5dc5ef 100644
+--- a/external/PAM/gtpconv/gtpcnv.F90
++++ b/external/PAM/gtpconv/gtpcnv.F90
+@@ -778,7 +778,7 @@ subroutine gtpcnv (dh2so4dt,dhno3dt,dnh3dt,dsoapdt,pidndt,pidmdt,pidfdt, &
+     dgcet(:,:,k)=dbl2-1.
+   end do
+ 
+-  fac=merge(dgcet/acnd,0.0,acnd>0.0) ! avoid risk of /0
++  fac=merge(dgcet/acnd,0.0_r8,acnd>0.0_r8) ! avoid risk of /0
+   do is=1,isaint
+     dgce(:,:,is,:)=ticndgp(:,:,is,:)*fac
+   end do

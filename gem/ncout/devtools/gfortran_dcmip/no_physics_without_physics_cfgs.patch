@@ -1,0 +1,18 @@
+diff --git a/gem/interface/api/phy_nml.F90 b/gem/interface/api/phy_nml.F90
+index 54a2b2eb..84e69393 100644
+--- a/gem/interface/api/phy_nml.F90
++++ b/gem/interface/api/phy_nml.F90
+@@ -117,6 +117,13 @@ contains
+       endif
+ 
+       read(unf, nml=physics_cfgs, iostat=istat)
++      if (istat /= 0) then
++         ! Local test build only: no &physics_cfgs means no physics (as in RPN physics)
++         call msg(MSG_INFO, trim(name_S)//' Running without Physics: no '//trim(namelist_S))
++         istat = fclos(unf)
++         m_istat = RMN_OK
++         return
++      endif
+       m_istat = RMN_OK + 1
+ 
+       call rpn_comm_rank(RPN_COMM_GRID, mynode, istat)

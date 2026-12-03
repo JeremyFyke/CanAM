@@ -47,6 +47,9 @@ program test_canam_ncout
   call test_dst_axes()
   call test_writer_latlon()
   call test_writer_yinyang()
+  call test_dates()
+  call test_writer_geometry_and_planes()
+  call test_writer_latlon_area()
   deallocate(yin_w, yin_idx, yang_w, yang_idx)
 
   write(output_unit, '(a, i0, a, i0, a)') 'test_canam_ncout: ', n_checks - n_failed, ' of ', n_checks, ' checks passed'
@@ -212,7 +215,51 @@ contains
     call check(ncout_cell_methods('max') == 'time: maximum', 'cell_methods for maxima')
     call check(ncout_cell_methods('inst') == 'time: point', 'cell_methods for instantaneous values')
     call check(.not. ncout_is_valid_operation('median'), 'unknown operations are rejected')
+    call check(ncout_file_name('run1', ncout_freq_token(1, 'day'), [2003, 1, 1], [2003, 1, 31], 'TJ', .false., &
+                               'max', .true., on_diag_level=.true.) == 'run1_1d_20030101_20030131_TJ_dlev_max_yy.nc', &
+               'file name of a field on the diagnostic level')
+    call check(ncout_file_name('run1', NCOUT_FREQ_FIXED, [2003, 1, 1], [2003, 1, 1], 'GMSK', .false., 'inst', &
+                               .true., on_diag_level=.false.) == 'run1_fx_20030101_20030101_GMSK_inst_yy.nc', &
+               'file name of a time-invariant field')
   end subroutine test_util
+
+  !> Noleap date arithmetic and the rule that assigns records to monthly files.
+  subroutine test_dates()
+    implicit none
+
+    real(real64), parameter :: dt_days = 1800.0_real64 / 86400.0_real64 ! 30-minute step
+    real(real64), parameter :: half = 0.5_real64 * dt_days
+    integer, dimension(3), parameter :: ref = [2003, 1, 1]
+
+    call check(all(ncout_noleap_date(ref, 0.0_real64, 31.0_real64) == [2003, 2, 1]), 'noleap: 31 days after 1 Jan')
+    call check(all(ncout_noleap_date(ref, 0.0_real64, 31.0_real64 - dt_days) == [2003, 1, 31]), &
+               'noleap: one step before 1 Feb')
+    call check(all(ncout_noleap_date(ref, 0.0_real64, 59.0_real64) == [2003, 3, 1]), &
+               'noleap: February has 28 days')
+    call check(all(ncout_noleap_date(ref, 0.0_real64, 365.0_real64) == [2004, 1, 1]), 'noleap: one year')
+    call check(all(ncout_noleap_date(ref, 0.0_real64, -0.5_real64) == [2002, 12, 31]), 'noleap: negative days')
+    call check(all(ncout_noleap_date([2003, 1, 31], 43200.0_real64, 0.5_real64) == [2003, 2, 1]), &
+               'noleap: reference at noon')
+    call check(all(ncout_noleap_date(ref, 0.0_real64, real(1488 * 1800, real64) / 86400.0_real64) == [2003, 2, 1]), &
+               'noleap: instant computed from steps lands on midnight')
+    call check(all(ncout_noleap_date([1, 1, 1], 0.0_real64, 365.0_real64 * 2002.0_real64) == [2003, 1, 1]), &
+               'noleap: long spans')
+
+    call check(all(ncout_file_month(ref, 0.0_real64, 31.0_real64, half) == [2003, 1]), &
+               'file month: 00Z on 1 Feb closes January')
+    call check(all(ncout_file_month(ref, 0.0_real64, 31.0_real64 + dt_days, half) == [2003, 2]), &
+               'file month: the next step opens February')
+    call check(all(ncout_file_month(ref, 0.0_real64, 0.0_real64, half, at_run_start=.true.) == [2003, 1]), &
+               'file month: step 0 of a run opens its own month')
+    call check(all(ncout_file_month(ref, 0.0_real64, 0.0_real64, half) == [2002, 12]), &
+               'file month: without at_run_start, 00Z on 1 Jan closes December')
+    call check(all(ncout_file_month(ref, 0.0_real64, 31.0_real64, half, [30.0_real64, 31.0_real64]) == [2003, 1]), &
+               'file month: a daily interval ending 1 Feb is January')
+    call check(all(ncout_file_month(ref, 0.0_real64, 32.0_real64, half, [31.0_real64, 32.0_real64]) == [2003, 2]), &
+               'file month: the first daily interval of February')
+    call check(all(ncout_file_month(ref, 0.0_real64, 59.0_real64, half, [31.0_real64, 59.0_real64]) == [2003, 2]), &
+               'file month: a monthly interval is its own month')
+  end subroutine test_dates
 
   !> Folding, constant preservation, agreement with the brute-force formula, linearity.
   subroutine test_fold_and_apply()
@@ -676,5 +723,280 @@ contains
     call check(trim(text) == 'lon lat pft_label', 'writer YY: label coordinate listed')
     call ncout_check(nf90_close(ncid), 'close unittest_yy_pft.nc')
   end subroutine test_writer_yinyang
+
+  !> Synthetic Yin-Yang geometry in GEM 'U'-grid layout: centres, corners, areas, weights.
+  subroutine make_yy_geometry(lon, lat, lon_v, lat_v, area, weight)
+    implicit none
+
+    real(real64), dimension(nip, njp),    intent(out) :: lon, lat     !< Cell centres
+    real(real64), dimension(4, nip, njp), intent(out) :: lon_v, lat_v !< Cell corners
+    real(real64), dimension(nip, njp),    intent(out) :: area         !< Cell areas (m2)
+    real(real64), dimension(nip, njp),    intent(out) :: weight       !< Overlap weights
+
+    real(real64), parameter :: radius = 6371229.0_real64
+    real(real64) :: west, east, south, north
+    integer :: ii, jj
+
+    do jj = 1, njp
+      do ii = 1, nip
+        call source_cell_lon(1 + (jj - 1) / njpo2, ii, west, east)
+        south = -90.0_real64 + mod(jj - 1, njpo2) * dlat
+        north = south + dlat
+        lon(ii, jj) = 0.5_real64 * (west + east)
+        lat(ii, jj) = 0.5_real64 * (south + north)
+        lon_v(:, ii, jj) = [west, east, east, west]
+        lat_v(:, ii, jj) = [south, south, north, north]
+        area(ii, jj) = radius**2 * (east - west) * pi / 180.0_real64 * &
+                       (sin(north * pi / 180.0_real64) - sin(south * pi / 180.0_real64))
+        ! Overlap (cells 7-12 on both panels) shared half and half, as a partition of unity
+        if (ii >= 7) then
+          weight(ii, jj) = 0.5_real64
+        else
+          weight(ii, jj) = 1.0_real64
+        end if
+      end do
+    end do
+  end subroutine make_yy_geometry
+
+  !> Yin-Yang file with corners, cell areas and overlap weights, written one level at a time.
+  subroutine test_writer_geometry_and_planes()
+    implicit none
+
+    type(ncout_file_t) :: file
+    type(ncout_grid_t) :: grid
+    type(ncout_var_meta_t) :: var
+    type(ncout_options_t) :: options
+    type(ncout_axis_t) :: axis
+    real(real64), dimension(nip, njp) :: lon, lat, area, weight
+    real(real64), dimension(4, nip, njp) :: lon_v, lat_v
+    real(real64), dimension(4, nip, njpo2, 2) :: back_v
+    real(real64), dimension(nip, njpo2, 2) :: back_d
+    real(real32), dimension(nip, njp) :: plane
+    real(real32), dimension(nip, njpo2, 2) :: back
+    real(real64), dimension(3) :: times
+    real(real64) :: height
+    integer :: ncid, varid, ndims, k, nrec, dimid
+    integer, dimension(5) :: dimids
+    character(len=64) :: text
+    character(len=NCOUT_LONG_LEN) :: long_text
+    logical :: started
+    logical, dimension(8) :: starts
+
+    call make_yy_geometry(lon, lat, lon_v, lat_v, area, weight)
+    grid = ncout_make_grid_yinyang(lon, lat)
+    call ncout_grid_set_vertices(grid, lon_v, lat_v)
+    call ncout_grid_set_cell_area(grid, area)
+    call ncout_grid_set_overlap_weight(grid, weight)
+
+    axis%name = 'alevel'
+    axis%long_name = 'hybrid level'
+    axis%units = '1'
+    axis%positive = 'down'
+    axis%values = [0.1_real64, 0.5_real64, 1.0_real64]
+    var%name = 'TT'
+    var%units = 'K'
+    var%operation = NCOUT_OP_INST
+    options%time_units = 'days since 2003-01-01 00:00:00'
+
+    ! Record 1: levels in the order 3, 1, 2; record 2: levels 2 and 1 only (incomplete);
+    ! record 3: all levels. The value of a plane encodes its record and level.
+    call ncout_file_create(file, 'unittest_yy_planes.nc', var, grid, options, axis)
+    call write_test_plane(file, 0.25_real64, 3, starts(1))
+    call write_test_plane(file, 0.25_real64, 1, starts(2))
+    call write_test_plane(file, 0.25_real64, 2, starts(3))
+    call check(ncout_record_is_complete(file), 'planes: record 1 complete')
+    call write_test_plane(file, 0.50_real64, 2, starts(4))
+    call write_test_plane(file, 0.50_real64, 1, starts(5))
+    call check(.not. ncout_record_is_complete(file), 'planes: record 2 incomplete')
+    call write_test_plane(file, 0.75_real64, 1, starts(6))
+    call write_test_plane(file, 0.75_real64, 2, starts(7))
+    call write_test_plane(file, 0.75_real64, 3, starts(8))
+    call check(file%nrec == 3, 'planes: three records')
+    call check(all(starts(1:8) .eqv. [.true., .false., .false., .true., .false., .true., .false., .false.]), &
+               'planes: new_record set by the first plane of each record')
+    call ncout_file_close(file)
+    call check(file%nincomplete == 1, 'planes: one incomplete record counted')
+
+    call ncout_check(nf90_open('unittest_yy_planes.nc', nf90_nowrite, ncid), 'open unittest_yy_planes.nc')
+    call ncout_check(nf90_inquire_dimension(ncid, find_dim(ncid, 'time'), len=nrec), 'time length')
+    call check(nrec == 3, 'planes: three records on disk')
+    call ncout_check(nf90_inq_varid(ncid, 'time', varid), 'time')
+    call ncout_check(nf90_get_var(ncid, varid, times), 'read time')
+    call check(all(times == [0.25_real64, 0.50_real64, 0.75_real64]), 'planes: time values')
+    call ncout_check(nf90_inq_varid(ncid, 'TT', varid), 'TT')
+    call ncout_check(nf90_get_var(ncid, varid, back, start=[1, 1, 1, 3, 1], count=[nip, njpo2, 2, 1, 1]), &
+                     'read TT')
+    call check(all(back(:, :, 1) == expected(1, 3, 1)) .and. all(back(:, :, 2) == expected(1, 3, 2)), &
+               'planes: record 1, level 3 (written first)')
+    call ncout_check(nf90_get_var(ncid, varid, back, start=[1, 1, 1, 1, 2], count=[nip, njpo2, 2, 1, 1]), &
+                     'read TT')
+    call check(all(back(:, :, 2) == expected(2, 1, 2)), 'planes: record 2, level 1')
+    call ncout_check(nf90_get_var(ncid, varid, back, start=[1, 1, 1, 3, 2], count=[nip, njpo2, 2, 1, 1]), &
+                     'read TT')
+    call check(all(back == NCOUT_FILL_VALUE), 'planes: missing level is _FillValue')
+    call ncout_check(nf90_get_var(ncid, varid, back, start=[1, 1, 1, 2, 3], count=[nip, njpo2, 2, 1, 1]), &
+                     'read TT')
+    call check(all(back(:, :, 1) == expected(3, 2, 1)), 'planes: record 3, level 2')
+    text = ''
+    call ncout_check(nf90_get_att(ncid, varid, 'cell_measures', text), 'cell_measures')
+    call check(trim(text) == 'area: cell_area', 'geometry: cell_measures')
+    text = ''
+    call ncout_check(nf90_get_att(ncid, varid, 'ancillary_variables', text), 'ancillary_variables')
+    call check(trim(text) == 'yy_weight', 'geometry: overlap weight named by ancillary_variables')
+
+    call ncout_check(nf90_inq_varid(ncid, 'lon', varid), 'lon')
+    text = ''
+    call ncout_check(nf90_get_att(ncid, varid, 'bounds', text), 'lon bounds')
+    call check(trim(text) == 'lon_vertices', 'geometry: lon names its corners')
+    call ncout_check(nf90_inq_varid(ncid, 'lat_vertices', varid), 'lat_vertices')
+    call ncout_check(nf90_inquire_variable(ncid, varid, ndims=ndims, dimids=dimids), 'inquire lat_vertices')
+    call check(ndims == 4, 'geometry: corners have four dimensions')
+    call ncout_check(nf90_inquire_dimension(ncid, dimids(1), name=text, len=k), 'corner dimension')
+    call check(trim(text) == 'nv' .and. k == 4, 'geometry: corner dimension nv = 4 varies fastest')
+    call ncout_check(nf90_get_var(ncid, varid, back_v), 'read lat_vertices')
+    call check(all(back_v == reshape(lat_v, [4, nip, njpo2, 2])), 'geometry: corner latitudes')
+    call ncout_check(nf90_inq_varid(ncid, 'lon_vertices', varid), 'lon_vertices')
+    call ncout_check(nf90_get_var(ncid, varid, back_v), 'read lon_vertices')
+    call check(all(back_v(:, :, :, 2) == reshape(lon_v(:, :, njpo2+1:njp), [4, nip, njpo2])), &
+               'geometry: Yang corner longitudes')
+    call ncout_check(nf90_inq_varid(ncid, 'cell_area', varid), 'cell_area')
+    call ncout_check(nf90_get_var(ncid, varid, back_d), 'read cell_area')
+    call check(all(back_d == reshape(area, [nip, njpo2, 2])), 'geometry: cell areas')
+    text = ''
+    call ncout_check(nf90_get_att(ncid, varid, 'standard_name', text), 'cell_area standard_name')
+    call check(trim(text) == 'cell_area', 'geometry: cell_area standard_name')
+    call ncout_check(nf90_inq_varid(ncid, 'yy_weight', varid), 'yy_weight')
+    call ncout_check(nf90_get_var(ncid, varid, back_d), 'read yy_weight')
+    call check(all(back_d == reshape(weight, [nip, njpo2, 2])), 'geometry: overlap weights')
+    call check(abs(sum(back_d * reshape(area, [nip, njpo2, 2])) - 4.0_real64 * pi * 6371229.0_real64**2) < &
+               1.0e-9_real64 * 4.0_real64 * pi * 6371229.0_real64**2, &
+               'geometry: weighted areas add up to the sphere (overlap counted once)')
+    call ncout_check(nf90_close(ncid), 'close unittest_yy_planes.nc')
+
+    ! A field on one near-surface level, with extra attributes and time bounds
+    var%name = 'TJ'
+    var%operation = NCOUT_OP_MEAN
+    var%height = 1.5_real64
+    var%att_names = [character(len=NCOUT_SHORT_LEN) :: 'gem_name', 'comment']
+    var%att_values = [character(len=NCOUT_LONG_LEN) :: 'TJ', 'screen-level temperature']
+    options%time_bounds = .true.
+    call ncout_file_create(file, 'unittest_yy_height.nc', var, grid, options)
+    plane = 280.0_real32
+    call ncout_write_plane(file, 1.0_real64, 1, plane, [0.0_real64, 1.0_real64], started)
+    call check(started, 'height: the first plane starts a record')
+    call ncout_write_plane(file, 2.0_real64, 1, plane + 1.0_real32, [1.0_real64, 2.0_real64])
+    call ncout_file_close(file)
+    call check(file%nincomplete == 0, 'height: no incomplete records')
+
+    call ncout_check(nf90_open('unittest_yy_height.nc', nf90_nowrite, ncid), 'open unittest_yy_height.nc')
+    call ncout_check(nf90_inq_varid(ncid, 'height', varid), 'height')
+    call ncout_check(nf90_inquire_variable(ncid, varid, ndims=ndims), 'inquire height')
+    call ncout_check(nf90_get_var(ncid, varid, height), 'read height')
+    call check(ndims == 0 .and. height == 1.5_real64, 'height: scalar coordinate')
+    call ncout_check(nf90_inq_varid(ncid, 'TJ', varid), 'TJ')
+    text = ''
+    call ncout_check(nf90_get_att(ncid, varid, 'coordinates', text), 'TJ coordinates')
+    call check(trim(text) == 'lon lat height', 'height: listed in coordinates')
+    long_text = ''
+    call ncout_check(nf90_get_att(ncid, varid, 'comment', long_text), 'TJ comment')
+    call check(trim(long_text) == 'screen-level temperature', 'extra attributes written')
+    call ncout_check(nf90_inquire_variable(ncid, varid, ndims=ndims), 'inquire TJ')
+    call check(ndims == 4, 'height: field is (x, y, panel, time)')
+    call ncout_check(nf90_get_var(ncid, varid, back, start=[1, 1, 1, 2], count=[nip, njpo2, 2, 1]), 'read TJ')
+    call check(all(back == 281.0_real32), 'height: second record')
+    status_ok: block
+      integer :: status
+      status = nf90_inq_dimid(ncid, 'nv', dimid)
+      call check(status == nf90_noerr, 'height: file also carries the corners')
+    end block status_ok
+    call ncout_check(nf90_close(ncid), 'close unittest_yy_height.nc')
+
+  end subroutine test_writer_geometry_and_planes
+
+  !> Value of the test plane of record irec, level lev, panel ipan.
+  real(real32) function expected(irec, lev, ipan)
+    implicit none
+
+    integer, intent(in) :: irec !< Record
+    integer, intent(in) :: lev  !< Level
+    integer, intent(in) :: ipan !< Panel
+
+    expected = real(100 * irec + 10 * lev + ipan, real32)
+  end function expected
+
+  !> Write the test plane of one level at time (record = 4 * time).
+  subroutine write_test_plane(file, time, lev, started)
+    implicit none
+
+    type(ncout_file_t), intent(inout) :: file    !< Open file
+    real(real64),       intent(in)    :: time    !< Record time
+    integer,            intent(in)    :: lev     !< Level
+    logical,            intent(out)   :: started !< True if the plane started a record
+
+    real(real32), dimension(nip, njp) :: plane
+    integer :: irec
+
+    irec = nint(time * 4.0_real64)
+    plane(:, 1:njpo2) = expected(irec, lev, 1)
+    plane(:, njpo2+1:njp) = expected(irec, lev, 2)
+    call ncout_write_plane(file, time, lev, plane, new_record=started)
+  end subroutine write_test_plane
+
+  !> Cell areas on a lat-lon grid.
+  subroutine test_writer_latlon_area()
+    implicit none
+
+    type(ncout_file_t) :: file
+    type(ncout_grid_t) :: grid
+    type(ncout_var_meta_t) :: var
+    type(ncout_options_t) :: options
+    real(real64), parameter :: radius = 6371229.0_real64
+    real(real64), dimension(nlon) :: lon
+    real(real64), dimension(nlat) :: lat
+    real(real64), dimension(2, nlon) :: blon
+    real(real64), dimension(2, nlat) :: blat
+    real(real64), dimension(nlon, nlat) :: area, back
+    real(real32), dimension(nlon, nlat) :: plane
+    integer :: ncid, varid, i, j
+
+    do i = 1, nlon
+      blon(:, i) = [(i - 1) * dlon_dst, i * dlon_dst]
+      lon(i) = 0.5_real64 * sum(blon(:, i))
+    end do
+    do j = 1, nlat
+      blat(:, j) = [-90.0_real64 + (j - 1) * dlat, -90.0_real64 + j * dlat]
+      lat(j) = 0.5_real64 * sum(blat(:, j))
+    end do
+    do j = 1, nlat
+      do i = 1, nlon
+        area(i, j) = radius**2 * dlon_dst * pi / 180.0_real64 * &
+                     (sin(blat(2, j) * pi / 180.0_real64) - sin(blat(1, j) * pi / 180.0_real64))
+      end do
+    end do
+    grid = ncout_make_grid_latlon(lon, lat, blon, blat)
+    call ncout_grid_set_cell_area(grid, area)
+    var%name = 'PR'
+    var%operation = NCOUT_OP_INST
+    call ncout_file_create(file, 'unittest_ll_area.nc', var, grid, options)
+    plane = 1.0_real32
+    call ncout_write_plane(file, 0.5_real64, 1, plane)
+    call ncout_file_close(file)
+
+    call ncout_check(nf90_open('unittest_ll_area.nc', nf90_nowrite, ncid), 'open unittest_ll_area.nc')
+    call ncout_check(nf90_inq_varid(ncid, 'cell_area', varid), 'cell_area')
+    call ncout_check(nf90_get_var(ncid, varid, back), 'read cell_area')
+    call check(all(back == area), 'lat-lon: cell areas')
+    call ncout_check(nf90_close(ncid), 'close unittest_ll_area.nc')
+  end subroutine test_writer_latlon_area
+
+  !> Id of a dimension by name.
+  integer function find_dim(ncid, name)
+    implicit none
+
+    integer,          intent(in) :: ncid !< File id
+    character(len=*), intent(in) :: name !< Dimension name
+
+    call ncout_check(nf90_inq_dimid(ncid, name, find_dim), 'dimension ' // name)
+  end function find_dim
 
 end program test_canam_ncout

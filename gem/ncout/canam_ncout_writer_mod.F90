@@ -9,10 +9,20 @@
 !! the Yin panel in rows 1..njp/2; in memory this is the same as (nip, njp/2, 2[, nk]),
 !! so no copy is needed.
 !!
+!! Optional grid information, set with the ncout_grid_set_* routines:
+!!  - cell corners (Yin-Yang): lon_vertices and lat_vertices(nv=4, x, y, panel), named by
+!!    the bounds attribute of lon and lat, so that CDO, xESMF or ncremap can regrid;
+!!  - cell areas: cell_area, named by the data variable's cell_measures;
+!!  - the Yin-Yang overlap weight: yy_weight, named by ancillary_variables. A global mean
+!!    on the native grid is sum(cell_area * yy_weight * f) / sum(cell_area * yy_weight).
+!!
 !! The time axis is unlimited and double precision, with optional CF time bounds. Data
 !! variables are float with _FillValue, cell_methods, one horizontal plane per chunk and
 !! optional deflate. Quantization (netCDF-Fortran 4.6 or later) is compiled in only with
 !! -DNCOUT_HAVE_QUANTIZE.
+!!
+!! Records are written whole (ncout_write_record) or one level at a time
+!! (ncout_write_plane), as the model's output ranks receive them.
 !!
 !! See docs/source/development_plans/inline_netcdf_output.md (D5, D6 and Phase 2).
 module canam_ncout_writer_mod
@@ -48,6 +58,10 @@ module canam_ncout_writer_mod
     real(real64), dimension(:,:),   allocatable :: lat_bnds !< Lat-lon: latitude bounds (2, ny)
     real(real64), dimension(:,:,:), allocatable :: lon2d    !< Yin-Yang: longitudes (nx, ny, 2)
     real(real64), dimension(:,:,:), allocatable :: lat2d    !< Yin-Yang: latitudes (nx, ny, 2)
+    real(real64), dimension(:,:,:,:), allocatable :: lon_vertices !< Yin-Yang: corner longitudes (4, nx, ny, 2)
+    real(real64), dimension(:,:,:,:), allocatable :: lat_vertices !< Yin-Yang: corner latitudes (4, nx, ny, 2)
+    real(real64), dimension(:,:,:), allocatable :: cell_area !< Cell areas in m2 (nx, ny, npanel)
+    real(real64), dimension(:,:,:), allocatable :: overlap_weight !< Yin-Yang overlap weight (nx, ny, 2)
   end type ncout_grid_t
 
   !> Vertical (or other non-horizontal, non-time) axis description.
@@ -74,6 +88,10 @@ module canam_ncout_writer_mod
     character(len=NCOUT_SHORT_LEN) :: units = ''             !< units attribute
     character(len=NCOUT_LONG_LEN)  :: standard_name = ''     !< CF standard_name ('' for none)
     character(len=16)              :: operation = NCOUT_OP_MEAN !< Time operation (mean, inst, max, min, sum)
+    real(real64)                   :: height = -1.0_real64   !< Height above the surface (m) of a field on
+                                                             !! a single near-surface level; < 0 for none
+    character(len=NCOUT_SHORT_LEN), dimension(:), allocatable :: att_names  !< Extra text attributes: names
+    character(len=NCOUT_LONG_LEN),  dimension(:), allocatable :: att_values !< Extra text attributes: values
   end type ncout_var_meta_t
 
   !> File-level options.
@@ -99,12 +117,21 @@ module canam_ncout_writer_mod
     integer :: npanel = 1              !< Panels (2 for Yin-Yang)
     integer :: nz = 0                  !< Levels (0 if no vertical axis)
     integer :: nrec = 0                !< Time records written so far
+    real(real64) :: last_time = 0.0_real64              !< Time of the last record
+    real(real64), dimension(2) :: last_bounds = 0.0_real64 !< Time bounds of the last record
+    logical, dimension(:), allocatable :: level_written !< Levels written in the last record (max(nz, 1))
+    integer :: nincomplete = 0         !< Records closed with levels missing (ncout_write_plane)
   end type ncout_file_t
 
   public :: ncout_make_grid_latlon
   public :: ncout_make_grid_yinyang
+  public :: ncout_grid_set_vertices
+  public :: ncout_grid_set_cell_area
+  public :: ncout_grid_set_overlap_weight
   public :: ncout_file_create
   public :: ncout_write_record
+  public :: ncout_write_plane
+  public :: ncout_record_is_complete
   public :: ncout_file_sync
   public :: ncout_file_close
 
@@ -167,6 +194,68 @@ contains
     grid%lat2d(:, :, :) = reshape(lat, [nip, njpo2, 2])
   end function ncout_make_grid_yinyang
 
+  !> Add cell corners to a Yin-Yang grid, in GEM 'U'-grid layout (4, nip, njp). The four
+  !! corners of each cell go round the cell in order (either direction), as CF requires.
+  subroutine ncout_grid_set_vertices(grid, lon_vertices, lat_vertices)
+    implicit none
+
+    type(ncout_grid_t),             intent(inout) :: grid         !< Yin-Yang grid
+    real(real64), dimension(:,:,:), intent(in)    :: lon_vertices !< Corner longitudes (4, nip, njp)
+    real(real64), dimension(:,:,:), intent(in)    :: lat_vertices !< Corner latitudes (4, nip, njp)
+
+    if (grid%kind /= NCOUT_GRID_YINYANG) then
+      call ncout_abort('ncout_grid_set_vertices: only Yin-Yang grids take cell corners (lat-lon grids have bounds)')
+    end if
+    if (any(shape(lon_vertices) /= [4, grid%nx, 2 * grid%ny]) .or. &
+        any(shape(lat_vertices) /= [4, grid%nx, 2 * grid%ny])) then
+      call ncout_abort('ncout_grid_set_vertices: corners must have shape (4, nip, njp) of the grid')
+    end if
+    if (allocated(grid%lon_vertices)) deallocate(grid%lon_vertices)
+    if (allocated(grid%lat_vertices)) deallocate(grid%lat_vertices)
+    allocate(grid%lon_vertices(4, grid%nx, grid%ny, 2), grid%lat_vertices(4, grid%nx, grid%ny, 2))
+    grid%lon_vertices(:, :, :, :) = reshape(lon_vertices, [4, grid%nx, grid%ny, 2])
+    grid%lat_vertices(:, :, :, :) = reshape(lat_vertices, [4, grid%nx, grid%ny, 2])
+  end subroutine ncout_grid_set_vertices
+
+  !> Add cell areas (m2): (nlon, nlat) for a lat-lon grid, (nip, njp) for a Yin-Yang grid.
+  subroutine ncout_grid_set_cell_area(grid, area)
+    implicit none
+
+    type(ncout_grid_t),           intent(inout) :: grid !< Grid
+    real(real64), dimension(:,:), intent(in)    :: area !< Cell areas (m2)
+
+    if (grid%kind == NCOUT_GRID_NONE) call ncout_abort('ncout_grid_set_cell_area: grid not defined')
+    if (any(shape(area) /= [grid%nx, grid%ny * grid%npanel])) then
+      call ncout_abort('ncout_grid_set_cell_area: area does not have the shape of the grid')
+    end if
+    if (any(area < 0.0_real64)) call ncout_abort('ncout_grid_set_cell_area: negative cell area')
+    if (allocated(grid%cell_area)) deallocate(grid%cell_area)
+    allocate(grid%cell_area(grid%nx, grid%ny, grid%npanel))
+    grid%cell_area(:, :, :) = reshape(area, [grid%nx, grid%ny, grid%npanel])
+  end subroutine ncout_grid_set_cell_area
+
+  !> Add the Yin-Yang overlap weight (GEM's GMSK), in GEM 'U'-grid layout (nip, njp).
+  !! The weights of a point and of its copy on the other panel add up to 1.
+  subroutine ncout_grid_set_overlap_weight(grid, weight)
+    implicit none
+
+    type(ncout_grid_t),           intent(inout) :: grid   !< Yin-Yang grid
+    real(real64), dimension(:,:), intent(in)    :: weight !< Overlap weights, 0 to 1
+
+    if (grid%kind /= NCOUT_GRID_YINYANG) then
+      call ncout_abort('ncout_grid_set_overlap_weight: only Yin-Yang grids have an overlap weight')
+    end if
+    if (any(shape(weight) /= [grid%nx, 2 * grid%ny])) then
+      call ncout_abort('ncout_grid_set_overlap_weight: weight does not have the shape of the grid')
+    end if
+    if (any(weight < 0.0_real64) .or. any(weight > 1.0_real64)) then
+      call ncout_abort('ncout_grid_set_overlap_weight: weights must be between 0 and 1')
+    end if
+    if (allocated(grid%overlap_weight)) deallocate(grid%overlap_weight)
+    allocate(grid%overlap_weight(grid%nx, grid%ny, 2))
+    grid%overlap_weight(:, :, :) = reshape(weight, [grid%nx, grid%ny, 2])
+  end subroutine ncout_grid_set_overlap_weight
+
   !> Create an output file for one variable and write its coordinates.
   !! The file is left open for ncout_write_record.
   subroutine ncout_file_create(file, path, var, grid, options, axis, global_names, global_values)
@@ -181,11 +270,13 @@ contains
     character(len=*), dimension(:), optional, intent(in)  :: global_names  !< Extra global attribute names
     character(len=*), dimension(:), optional, intent(in)  :: global_values !< Extra global attribute values
 
-    integer :: ncid, dim_x, dim_y, dim_panel, dim_z, dim_t, dim_bnds, dim_label
+    integer :: ncid, dim_x, dim_y, dim_panel, dim_z, dim_t, dim_bnds, dim_label, dim_nv
     integer :: id_lon, id_lat, id_lon_bnds, id_lat_bnds, id_panel, id_z, id_z_bnds, id_ap, id_b, id_label
+    integer :: id_lon_v, id_lat_v, id_area, id_weight, id_height
     integer :: ndims, k, nz, shuffle
     integer, dimension(5) :: dims, chunks
-    logical :: has_axis, need_bnds_dim, write_time_bounds
+    integer, dimension(:), allocatable :: horiz_dims
+    logical :: has_axis, need_bnds_dim, write_time_bounds, has_vertices, has_area, has_weight, has_height
     character(len=:), allocatable :: ctx, coordinates
 
     ctx = 'ncout_file_create(' // trim(path) // ')'
@@ -195,6 +286,10 @@ contains
     nz = 0
     if (has_axis) nz = size(axis%values)
     write_time_bounds = options%time_bounds .and. trim(var%operation) /= NCOUT_OP_INST
+    has_vertices = allocated(grid%lon_vertices)
+    has_area = allocated(grid%cell_area)
+    has_weight = allocated(grid%overlap_weight)
+    has_height = var%height >= 0.0_real64
     need_bnds_dim = write_time_bounds .or. grid%kind == NCOUT_GRID_LATLON
     if (has_axis) need_bnds_dim = need_bnds_dim .or. allocated(axis%bounds)
 
@@ -207,6 +302,9 @@ contains
     file%npanel = grid%npanel
     file%nz = nz
     file%nrec = 0
+    file%nincomplete = 0
+    allocate(file%level_written(max(nz, 1)))
+    file%level_written(:) = .false.
 
     ! Dimensions
     if (grid%kind == NCOUT_GRID_LATLON) then
@@ -222,6 +320,12 @@ contains
     end if
     call ncout_check(nf90_def_dim(ncid, 'time', nf90_unlimited, dim_t), ctx // ' dimension time')
     if (need_bnds_dim) call ncout_check(nf90_def_dim(ncid, 'bnds', 2, dim_bnds), ctx // ' dimension bnds')
+    if (has_vertices) call ncout_check(nf90_def_dim(ncid, 'nv', 4, dim_nv), ctx // ' dimension nv')
+    if (grid%kind == NCOUT_GRID_LATLON) then
+      horiz_dims = [dim_x, dim_y]
+    else
+      horiz_dims = [dim_x, dim_y, dim_panel]
+    end if
 
     ! Horizontal coordinates
     if (grid%kind == NCOUT_GRID_LATLON) then
@@ -229,15 +333,58 @@ contains
       call def_coord(ncid, 'lat', [dim_y], 'latitude', 'degrees_north', 'latitude', 'Y', 'lat_bnds', id_lat, ctx)
       call ncout_check(nf90_def_var(ncid, 'lon_bnds', nf90_double, [dim_bnds, dim_x], id_lon_bnds), ctx // ' lon_bnds')
       call ncout_check(nf90_def_var(ncid, 'lat_bnds', nf90_double, [dim_bnds, dim_y], id_lat_bnds), ctx // ' lat_bnds')
+    else if (has_vertices) then
+      call def_coord(ncid, 'lon', [dim_x, dim_y, dim_panel], 'longitude', 'degrees_east', 'longitude', '', &
+                     'lon_vertices', id_lon, ctx)
+      call def_coord(ncid, 'lat', [dim_x, dim_y, dim_panel], 'latitude', 'degrees_north', 'latitude', '', &
+                     'lat_vertices', id_lat, ctx)
+      call ncout_check(nf90_def_var(ncid, 'lon_vertices', nf90_double, [dim_nv, dim_x, dim_y, dim_panel], &
+                                    id_lon_v), ctx // ' lon_vertices')
+      call ncout_check(nf90_def_var(ncid, 'lat_vertices', nf90_double, [dim_nv, dim_x, dim_y, dim_panel], &
+                                    id_lat_v), ctx // ' lat_vertices')
+      ! CF 7.1: boundary variables take their units from lon and lat
     else
       call def_coord(ncid, 'lon', [dim_x, dim_y, dim_panel], 'longitude', 'degrees_east', 'longitude', '', '', &
                      id_lon, ctx)
       call def_coord(ncid, 'lat', [dim_x, dim_y, dim_panel], 'latitude', 'degrees_north', 'latitude', '', '', &
                      id_lat, ctx)
+    end if
+    if (grid%kind == NCOUT_GRID_YINYANG) then
       call ncout_check(nf90_def_var(ncid, 'panel', nf90_int, [dim_panel], id_panel), ctx // ' panel')
       call put_text_att(ncid, id_panel, 'long_name', 'Yin-Yang panel', ctx)
       call ncout_check(nf90_put_att(ncid, id_panel, 'flag_values', [1, 2]), ctx // ' panel flag_values')
       call put_text_att(ncid, id_panel, 'flag_meanings', 'yin yang', ctx)
+    end if
+
+    ! Cell areas and the Yin-Yang overlap weight
+    id_area = -1
+    id_weight = -1
+    if (has_area) then
+      call ncout_check(nf90_def_var(ncid, 'cell_area', nf90_double, horiz_dims, id_area), ctx // ' cell_area')
+      call put_text_att(ncid, id_area, 'standard_name', 'cell_area', ctx)
+      call put_text_att(ncid, id_area, 'long_name', 'area of grid cell', ctx)
+      call put_text_att(ncid, id_area, 'units', 'm2', ctx)
+      if (grid%kind == NCOUT_GRID_YINYANG) call put_text_att(ncid, id_area, 'coordinates', 'lon lat', ctx)
+    end if
+    if (has_weight) then
+      call ncout_check(nf90_def_var(ncid, 'yy_weight', nf90_double, horiz_dims, id_weight), ctx // ' yy_weight')
+      call put_text_att(ncid, id_weight, 'long_name', 'Yin-Yang overlap weight', ctx)
+      call put_text_att(ncid, id_weight, 'units', '1', ctx)
+      call put_text_att(ncid, id_weight, 'coordinates', 'lon lat', ctx)
+      call put_text_att(ncid, id_weight, 'comment', 'Weight of each point where the Yin and Yang panels ' // &
+                        'overlap (GEM GMSK); the weights of a point and of its copy on the other panel add ' // &
+                        'up to 1. Area means: sum(cell_area * yy_weight * f) / sum(cell_area * yy_weight).', ctx)
+    end if
+
+    ! Height of a field on a single near-surface level (scalar coordinate)
+    id_height = -1
+    if (has_height) then
+      call ncout_check(nf90_def_var(ncid, 'height', nf90_double, id_height), ctx // ' height')
+      call put_text_att(ncid, id_height, 'standard_name', 'height', ctx)
+      call put_text_att(ncid, id_height, 'long_name', 'height above the surface', ctx)
+      call put_text_att(ncid, id_height, 'units', 'm', ctx)
+      call put_text_att(ncid, id_height, 'positive', 'up', ctx)
+      call put_text_att(ncid, id_height, 'axis', 'Z', ctx)
     end if
 
     ! Vertical (or category) axis
@@ -329,8 +476,16 @@ contains
     coordinates = ''
     if (grid%kind == NCOUT_GRID_YINYANG) coordinates = 'lon lat'
     if (id_label > 0) coordinates = trim(coordinates // ' ' // trim(axis%name) // '_label')
+    if (has_height) coordinates = trim(coordinates // ' height')
     if (len_trim(coordinates) > 0) then
       call put_text_att(ncid, file%varid, 'coordinates', trim(adjustl(coordinates)), ctx)
+    end if
+    if (has_area) call put_text_att(ncid, file%varid, 'cell_measures', 'area: cell_area', ctx)
+    if (has_weight) call put_text_att(ncid, file%varid, 'ancillary_variables', 'yy_weight', ctx)
+    if (allocated(var%att_names)) then
+      do k = 1, size(var%att_names)
+        call put_text_att(ncid, file%varid, trim(var%att_names(k)), trim(var%att_values(k)), ctx)
+      end do
     end if
 
     ! Global attributes
@@ -353,7 +508,20 @@ contains
       call ncout_check(nf90_put_var(ncid, id_lon, grid%lon2d), ctx // ' write lon')
       call ncout_check(nf90_put_var(ncid, id_lat, grid%lat2d), ctx // ' write lat')
       call ncout_check(nf90_put_var(ncid, id_panel, [1, 2]), ctx // ' write panel')
+      if (has_vertices) then
+        call ncout_check(nf90_put_var(ncid, id_lon_v, grid%lon_vertices), ctx // ' write lon_vertices')
+        call ncout_check(nf90_put_var(ncid, id_lat_v, grid%lat_vertices), ctx // ' write lat_vertices')
+      end if
+      if (has_weight) call ncout_check(nf90_put_var(ncid, id_weight, grid%overlap_weight), ctx // ' write yy_weight')
     end if
+    if (has_area) then
+      if (grid%kind == NCOUT_GRID_LATLON) then
+        call ncout_check(nf90_put_var(ncid, id_area, grid%cell_area(:, :, 1)), ctx // ' write cell_area')
+      else
+        call ncout_check(nf90_put_var(ncid, id_area, grid%cell_area), ctx // ' write cell_area')
+      end if
+    end if
+    if (has_height) call ncout_check(nf90_put_var(ncid, id_height, var%height), ctx // ' write height')
     if (has_axis) then
       call ncout_check(nf90_put_var(ncid, id_z, axis%values), ctx // ' write ' // trim(axis%name))
       if (id_z_bnds > 0) call ncout_check(nf90_put_var(ncid, id_z_bnds, axis%bounds), ctx // ' write level bounds')
@@ -401,6 +569,17 @@ contains
         call ncout_abort(ctx // ': deflate_level must be between 0 and 9')
       end if
       if (options%quantize_nsd < 0) call ncout_abort(ctx // ': quantize_nsd must not be negative')
+      if (allocated(var%att_names) .neqv. allocated(var%att_values)) then
+        call ncout_abort(ctx // ': var%att_names and var%att_values must be given together')
+      end if
+      if (allocated(var%att_names)) then
+        if (size(var%att_names) /= size(var%att_values)) then
+          call ncout_abort(ctx // ': var%att_names and var%att_values differ in length')
+        end if
+      end if
+      if (var%height >= 0.0_real64 .and. present(axis)) then
+        call ncout_abort(ctx // ': a field with a height (single near-surface level) cannot have a level axis')
+      end if
       if (present(global_names) .neqv. present(global_values)) then
         call ncout_abort(ctx // ': global_names and global_values must be given together')
       end if
@@ -481,7 +660,15 @@ contains
     if (file%time_bnds_varid > 0 .and. .not. present(time_bounds)) then
       call ncout_abort(ctx // ': this file has time bounds; pass time_bounds')
     end if
+    if (file%nrec > 0 .and. time <= file%last_time) then
+      call ncout_abort(ctx // ': records must be written in increasing time')
+    end if
+    if (file%nrec > 0 .and. .not. all(file%level_written)) file%nincomplete = file%nincomplete + 1
     file%nrec = file%nrec + 1
+    file%last_time = time
+    file%last_bounds(:) = 0.0_real64
+    if (present(time_bounds)) file%last_bounds(:) = time_bounds
+    file%level_written(:) = .false.
     call ncout_check(nf90_put_var(file%ncid, file%time_varid, [time], start=[file%nrec], count=[1]), ctx // ' time')
     if (file%time_bnds_varid > 0) then
       call ncout_check(nf90_put_var(file%ncid, file%time_bnds_varid, time_bounds, start=[1, file%nrec], &
@@ -513,6 +700,7 @@ contains
       call ncout_check(nf90_put_var(file%ncid, file%varid, data, start=[1, 1, file%nrec], &
                                     count=[file%nx, file%ny, 1]), ctx // ' data')
     end if
+    file%level_written(:) = .true.
   end subroutine write_record_2d_r4
 
   !> Append one record of a field with levels (last dimension).
@@ -539,7 +727,82 @@ contains
       call ncout_check(nf90_put_var(file%ncid, file%varid, data, start=[1, 1, 1, file%nrec], &
                                     count=[file%nx, file%ny, file%nz, 1]), ctx // ' data')
     end if
+    file%level_written(:) = .true.
   end subroutine write_record_3d_r4
+
+  !> Write one horizontal plane (one level) of a record. The record is chosen by time:
+  !! the same time as the last record adds to it; a later time starts a new record
+  !! (earlier times are an error). Levels may arrive in any order, each at most once per
+  !! record. Lat-lon data are (nlon, nlat); Yin-Yang data are (nip, njp) in GEM 'U'-grid
+  !! layout. For a file without a level axis, level must be 1.
+  subroutine ncout_write_plane(file, time, level, data, time_bounds, new_record)
+    implicit none
+
+    type(ncout_file_t),                   intent(inout) :: file        !< Open file
+    real(real64),                         intent(in)    :: time        !< Time of the record (file time units)
+    integer,                              intent(in)    :: level       !< Level index, 1..nz (1 without levels)
+    real(real32), dimension(:,:),         intent(in)    :: data        !< One horizontal plane
+    real(real64), dimension(2), optional, intent(in)    :: time_bounds !< Start and end of the averaging interval
+    logical,                    optional, intent(out)   :: new_record  !< True if this plane started a record
+
+    character(len=:), allocatable :: ctx
+    character(len=64) :: buffer
+    logical :: starts_record
+
+    if (file%ncid < 0) call ncout_abort('ncout_write_plane: the file is not open')
+    ctx = 'ncout_write_plane(' // file%path // ')'
+    if (level < 1 .or. level > max(file%nz, 1)) then
+      write(buffer, '(a, i0, a, i0)') 'level ', level, ' outside 1..', max(file%nz, 1)
+      call ncout_abort(ctx // ': ' // trim(buffer))
+    end if
+    call check_plane(file, size(data, 1), size(data, 2), ctx)
+    starts_record = file%nrec == 0
+    if (.not. starts_record) starts_record = time > file%last_time
+    if (starts_record) then
+      call write_time(file, time, time_bounds, ctx)
+    else
+      if (time < file%last_time) call ncout_abort(ctx // ': plane is earlier than the last record')
+      if (file%time_bnds_varid > 0) then
+        if (.not. present(time_bounds)) call ncout_abort(ctx // ': this file has time bounds; pass time_bounds')
+        if (any(time_bounds /= file%last_bounds)) then
+          call ncout_abort(ctx // ': time bounds differ from those of the record')
+        end if
+      end if
+      if (file%level_written(level)) then
+        write(buffer, '(a, i0)') 'level written twice in one record: ', level
+        call ncout_abort(ctx // ': ' // trim(buffer))
+      end if
+    end if
+    if (file%grid_kind == NCOUT_GRID_YINYANG) then
+      if (file%nz > 0) then
+        call ncout_check(nf90_put_var(file%ncid, file%varid, data, start=[1, 1, 1, level, file%nrec], &
+                                      count=[file%nx, file%ny, 2, 1, 1]), ctx // ' data')
+      else
+        call ncout_check(nf90_put_var(file%ncid, file%varid, data, start=[1, 1, 1, file%nrec], &
+                                      count=[file%nx, file%ny, 2, 1]), ctx // ' data')
+      end if
+    else
+      if (file%nz > 0) then
+        call ncout_check(nf90_put_var(file%ncid, file%varid, data, start=[1, 1, level, file%nrec], &
+                                      count=[file%nx, file%ny, 1, 1]), ctx // ' data')
+      else
+        call ncout_check(nf90_put_var(file%ncid, file%varid, data, start=[1, 1, file%nrec], &
+                                      count=[file%nx, file%ny, 1]), ctx // ' data')
+      end if
+    end if
+    file%level_written(level) = .true.
+    if (present(new_record)) new_record = starts_record
+  end subroutine ncout_write_plane
+
+  !> True if every level of the last record has been written (true for a file without records).
+  logical function ncout_record_is_complete(file)
+    implicit none
+
+    type(ncout_file_t), intent(in) :: file !< File
+
+    ncout_record_is_complete = .true.
+    if (file%nrec > 0 .and. allocated(file%level_written)) ncout_record_is_complete = all(file%level_written)
+  end function ncout_record_is_complete
 
   !> Abort unless a horizontal plane has the file's shape.
   subroutine check_plane(file, n1, n2, ctx)
@@ -569,13 +832,15 @@ contains
     call ncout_check(nf90_sync(file%ncid), 'ncout_file_sync(' // file%path // ')')
   end subroutine ncout_file_sync
 
-  !> Close a file (no-op if already closed).
+  !> Close a file (no-op if already closed). Afterwards file%nincomplete counts the
+  !! records that were left with levels missing.
   subroutine ncout_file_close(file)
     implicit none
 
     type(ncout_file_t), intent(inout) :: file !< File to close
 
     if (file%ncid < 0) return
+    if (.not. ncout_record_is_complete(file)) file%nincomplete = file%nincomplete + 1
     call ncout_check(nf90_close(file%ncid), 'ncout_file_close(' // file%path // ')')
     file%ncid = -1
   end subroutine ncout_file_close

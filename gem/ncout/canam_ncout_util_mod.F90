@@ -3,16 +3,17 @@
 !!
 !! Provides:
 !!  - netCDF status checking and a replaceable abort handler,
-!!  - "noleap" (365-day) calendar helpers,
+!!  - "noleap" (365-day) calendar helpers, including the rule that assigns an output
+!!    record to a monthly file,
 !!  - NEMO-consistent output file naming:
-!!      <expname>_<freq>_<startdate>_<enddate>_<VAR>[_plev][_<op>][_yy].nc
+!!      <expname>_<freq>_<startdate>_<enddate>_<VAR>[_plev|_dlev][_<op>][_yy].nc
 !!    (see docs/source/development_plans/inline_netcdf_output.md, decision D6),
 !!  - mapping of time operations to file-name tags and CF cell_methods.
 !!
 !! This module depends only on netCDF-Fortran.
 module canam_ncout_util_mod
 
-  use, intrinsic :: iso_fortran_env, only: error_unit, real32
+  use, intrinsic :: iso_fortran_env, only: error_unit, real32, real64
   use netcdf, only: nf90_noerr, nf90_strerror
 
   implicit none
@@ -25,6 +26,8 @@ module canam_ncout_util_mod
   public :: ncout_abort_handler_interface
   public :: ncout_days_in_month
   public :: ncout_month_end
+  public :: ncout_noleap_date
+  public :: ncout_file_month
   public :: ncout_date_string
   public :: ncout_freq_token
   public :: ncout_file_name
@@ -42,6 +45,9 @@ module canam_ncout_util_mod
   character(len=*), parameter, public :: NCOUT_OP_MAX  = 'max'
   character(len=*), parameter, public :: NCOUT_OP_MIN  = 'min'
   character(len=*), parameter, public :: NCOUT_OP_SUM  = 'sum'
+
+  !> Frequency token of time-invariant fields (as CMIP's "fx")
+  character(len=*), parameter, public :: NCOUT_FREQ_FIXED = 'fx'
 
   abstract interface
     !> Signature of a routine that reports a fatal error and does not return.
@@ -128,6 +134,88 @@ contains
 
     ymd = [year, month, ncout_days_in_month(month)]
   end function ncout_month_end
+
+  !> Day number of a date in the noleap calendar (days since 0000-01-01).
+  pure integer function noleap_day_number(ymd)
+    implicit none
+
+    integer, dimension(3), intent(in) :: ymd !< [year, month, day]
+
+    integer, dimension(12), parameter :: days_before = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334]
+
+    noleap_day_number = 365 * ymd(1) + days_before(ymd(2)) + ymd(3) - 1
+  end function noleap_day_number
+
+  !> Date [year, month, day] of the instant ref + days in the noleap calendar.
+  !! ref is the date ref_ymd at ref_seconds after midnight; days may be negative.
+  !! Seconds are rounded to the millisecond first, so instants computed as
+  !! step * dt / 86400 fall on the right side of midnight.
+  function ncout_noleap_date(ref_ymd, ref_seconds, days) result(ymd)
+    implicit none
+
+    integer, dimension(3), intent(in) :: ref_ymd     !< Reference date [year, month, day]
+    real(real64),          intent(in) :: ref_seconds !< Reference time of day (s), 0 <= ref_seconds < 86400
+    real(real64),          intent(in) :: days        !< Days after the reference instant
+    integer, dimension(3)             :: ymd         !< [year, month, day] of the instant
+
+    real(real64) :: seconds
+    integer :: day_number, doy, m
+
+    if (ref_ymd(2) < 1 .or. ref_ymd(2) > 12) call ncout_abort('ncout_noleap_date: month must be 1-12')
+    if (ref_ymd(3) < 1 .or. ref_ymd(3) > ncout_days_in_month(ref_ymd(2))) then
+      call ncout_abort('ncout_noleap_date: day out of range for the month')
+    end if
+    if (ref_seconds < 0.0_real64 .or. ref_seconds >= 86400.0_real64) then
+      call ncout_abort('ncout_noleap_date: ref_seconds must be in [0, 86400)')
+    end if
+    seconds = anint((ref_seconds + days * 86400.0_real64) * 1000.0_real64) / 1000.0_real64
+    day_number = noleap_day_number(ref_ymd) + floor(seconds / 86400.0_real64)
+    ymd(1) = floor(real(day_number, real64) / 365.0_real64)
+    doy = day_number - 365 * ymd(1) + 1
+    m = 1
+    do while (doy > ncout_days_in_month(m))
+      doy = doy - ncout_days_in_month(m)
+      m = m + 1
+    end do
+    ymd(2) = m
+    ymd(3) = doy
+  end function ncout_noleap_date
+
+  !> Month [year, month] of the monthly file that holds an output record.
+  !!  - A record with an interval (time_bounds) belongs to the month of its midpoint.
+  !!  - An instantaneous record at time t belongs to the month containing t - half_step,
+  !!    so the record at 00Z on the 1st ends the previous month (as XIOS writes it),
+  !!    except at the very start of a run (at_run_start), where it opens its own month.
+  !! Times are in days after the reference instant (see ncout_noleap_date).
+  function ncout_file_month(ref_ymd, ref_seconds, time, half_step, time_bounds, at_run_start) result(ym)
+    implicit none
+
+    integer, dimension(3),                intent(in) :: ref_ymd      !< Reference date [year, month, day]
+    real(real64),                         intent(in) :: ref_seconds  !< Reference time of day (s)
+    real(real64),                         intent(in) :: time         !< Time of the record (days after ref)
+    real(real64),                         intent(in) :: half_step    !< Half a model time step (days)
+    real(real64), dimension(2), optional, intent(in) :: time_bounds  !< Interval of the record (days after ref)
+    logical,                    optional, intent(in) :: at_run_start !< True for the first record of a run
+    integer, dimension(2)                            :: ym           !< [year, month]
+
+    integer, dimension(3) :: ymd
+    real(real64) :: instant
+    logical :: first
+
+    first = .false.
+    if (present(at_run_start)) first = at_run_start
+    if (half_step < 0.0_real64) call ncout_abort('ncout_file_month: half_step must not be negative')
+    if (present(time_bounds)) then
+      if (time_bounds(2) < time_bounds(1)) call ncout_abort('ncout_file_month: time bounds are reversed')
+      instant = 0.5_real64 * (time_bounds(1) + time_bounds(2))
+    else if (first) then
+      instant = time
+    else
+      instant = time - half_step
+    end if
+    ymd = ncout_noleap_date(ref_ymd, ref_seconds, instant)
+    ym = ymd(1:2)
+  end function ncout_file_month
 
   !> Date as YYYYMMDD, with at least four digits for the year (as XIOS/NEMO write it).
   function ncout_date_string(ymd) result(str)
@@ -234,9 +322,10 @@ contains
   end function ncout_cell_methods
 
   !> NEMO-consistent output file name (decision D6 of the development plan):
-  !!   <expname>_<freq>_<startdate>_<enddate>_<VAR>[_plev][_<op>][_yy].nc
+  !!   <expname>_<freq>_<startdate>_<enddate>_<VAR>[_plev|_dlev][_<op>][_yy].nc
+  !! "_dlev" marks a field on the near-surface diagnostic level (screen level).
   function ncout_file_name(expname, freq_token, start_ymd, end_ymd, var_name, &
-                           on_pressure_levels, operation, native_yinyang) result(name)
+                           on_pressure_levels, operation, native_yinyang, on_diag_level) result(name)
     implicit none
 
     character(len=*),      intent(in) :: expname            !< Run identifier (NEMO's @expname@)
@@ -247,7 +336,16 @@ contains
     logical,               intent(in) :: on_pressure_levels !< True for fields on pressure levels
     character(len=*),      intent(in) :: operation          !< Time operation (mean, inst, max, min, sum)
     logical,               intent(in) :: native_yinyang     !< True for native Yin-Yang grid output
+    logical, optional,     intent(in) :: on_diag_level      !< True for the near-surface diagnostic level
     character(len=:), allocatable     :: name               !< File name, without directory
+
+    logical :: diag_level
+
+    diag_level = .false.
+    if (present(on_diag_level)) diag_level = on_diag_level
+    if (diag_level .and. on_pressure_levels) then
+      call ncout_abort('ncout_file_name: a field cannot be on pressure levels and on the diagnostic level')
+    end if
 
     if (len_trim(expname) == 0) call ncout_abort('ncout_file_name: empty expname')
     if (len_trim(var_name) == 0) call ncout_abort('ncout_file_name: empty variable name')
@@ -261,6 +359,7 @@ contains
     name = trim(expname) // '_' // trim(freq_token) // '_' // ncout_date_string(start_ymd) // '_' // &
            ncout_date_string(end_ymd) // '_' // trim(var_name)
     if (on_pressure_levels) name = name // '_plev'
+    if (diag_level) name = name // '_dlev'
     name = name // ncout_operation_tag(operation)
     if (native_yinyang) name = name // '_yy'
     name = name // '.nc'

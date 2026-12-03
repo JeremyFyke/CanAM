@@ -7,6 +7,12 @@
   use nc_helpher
   use ccc_helpher
   use ESMF
+  use canam_regrid_weights_mod, only: regrid_weights_t, regrid_weights_read, regrid_weights_write, &
+                                      regrid_weights_fold_yinyang, regrid_weights_set_src_coords, &
+                                      regrid_weights_set_dst_grid, regrid_weights_set_wind_rotation, &
+                                      regrid_weights_row_sum_error, regrid_weights_n_uncovered, &
+                                      regrid_weights_free, regrid_apply, regrid_rotate_winds
+  use, intrinsic :: ieee_arithmetic, only: ieee_value, ieee_quiet_nan, ieee_is_nan
 
   implicit none
   private
@@ -54,6 +60,12 @@
   type(ESMF_field) :: fld_fyin, fld_fyan, fld_fgu
   type(ESMF_routeHandle) :: erh_yin_to_gu, erh_yan_to_gu
   integer, dimension(2) :: grid_out_shape
+
+  ! Precomputed-weights ("SMM") regridding: weights read from a file (regrid_method = 'SMM').
+  ! The Goddard weights are folded into these weights, so fields are not pre-multiplied by them.
+  type(regrid_weights_t) :: smm_weights
+  ! Value given to lat-lon cells that no source point covers (NaN, as the ESMF path produces)
+  real :: smm_fill_value
 
   ! Arrays to hold the ccc-formatted vertical pressure coordinate (with 99
   ! levelling information and exponent truncation in leading negative numbers)
@@ -107,7 +119,8 @@
   ! Extract and regrid all the fields for every file in Path_workdir_S/model/
  subroutine esmf_regrid_canamg(Path_workdir_S, segment_date, runStartDate, exp_Date,  &
                                indx, total_days, out_file_format, level_type,         &
-                               nc_deflate_L)
+                               nc_deflate_L, regrid_method, weights_file,             &
+                               write_weights, weights_only, weights_src_file)
   use read_outcfg_vars, only: Outd_var_S, Outp_var_S, &
                               Outd_allvar_max, Outp_allvar_max, &
                               invariant_output_hour => hour_int
@@ -123,6 +136,12 @@
   character(len=3),  intent(in) :: out_file_format
   character(len=5),  intent(in) :: level_type
   logical,           intent(in) :: nc_deflate_L
+  character(len=*),  intent(in) :: regrid_method    !< 'ESMF' (default) or 'SMM' (precomputed weights from weights_file)
+  character(len=*),  intent(in) :: weights_file     !< Weight file: read with 'SMM', written with write_weights
+  logical,           intent(in) :: write_weights    !< Also write the ESMF regridding as a weight file (ESMF mode only)
+  logical,           intent(in) :: weights_only     !< Stop after writing the weight file
+  character(len=*),  intent(in) :: weights_src_file !< With weights_only: the model output file (with GMSK)
+                                                    !! that defines the grid
 
   ! Local parameters
   integer, parameter :: LONG_CHAR = 1024
@@ -189,6 +208,33 @@
   goddard_weighting = .true.
   goddard_weighting_corr = .true.
   regrid_type = "ESMF"
+  select case (trim(regrid_method))
+     case ("ESMF")
+        regrid_type = "ESMF"
+     case ("SMM")
+        regrid_type = "SMM"
+        if (len_trim(weights_file) == 0) then
+           write(stdout, *) "regrid_canamg_mod.F90: regrid_method = 'SMM' needs weights_file"
+           stop 1
+        end if
+     case default
+        write(stdout, *) "regrid_canamg_mod.F90: unknown regrid_method '", trim(regrid_method), &
+                         "' (expected 'ESMF' or 'SMM')"
+        stop 1
+  end select
+  if ((write_weights .or. weights_only) .and. regrid_type /= "ESMF") then
+     write(stdout, *) "regrid_canamg_mod.F90: write_weights and weights_only need regrid_method = 'ESMF'"
+     stop 1
+  end if
+  if ((write_weights .or. weights_only) .and. len_trim(weights_file) == 0) then
+     write(stdout, *) "regrid_canamg_mod.F90: write_weights and weights_only need weights_file"
+     stop 1
+  end if
+  if (weights_only .and. len_trim(weights_src_file) == 0) then
+     write(stdout, *) "regrid_canamg_mod.F90: weights_only needs weights_src_file (a model output file with GMSK)"
+     stop 1
+  end if
+  smm_fill_value = ieee_value(smm_fill_value, ieee_quiet_nan)
 
   call MPI_Comm_rank(MPI_COMM_WORLD, irank, err)
   call MPI_Comm_size(MPI_COMM_WORLD, isize, err)
@@ -196,12 +242,20 @@
   call Ignore_LeapYear()
 
   ! Open the first model output file to
-  write(itc_S, "(i4.4)") invariant_output_hour
-  infile = trim(Path_workdir_S) // "/input/model/" // runStartDate // "_0000" // itc_S
+  if (weights_only) then
+     infile = weights_src_file
+  else
+     write(itc_S, "(i4.4)") invariant_output_hour
+     infile = trim(Path_workdir_S) // "/input/model/" // runStartDate // "_0000" // itc_S
+  end if
   call open_fstfile(fdin, nrec, infile, 'RND+OLD+R/O', 'RND')
 
   ! Model (Physics) grid parameters
   call define_model_yygrid_parameters(fdin, irank, offset_hrs, regrid_type, exp_Date, segment_date, imnt)
+  if ((write_weights .or. weights_only) .and. .not. yinyang_grd_l) then
+     write(stdout, *) "regrid_canamg_mod.F90: weight files can only be made for Yin-Yang ('U') grids"
+     stop 1
+  end if
 
   ! The following segment converts the vertical level information into the
   ! ccc-formatted output information for the vertical grid
@@ -269,7 +323,7 @@
         call define_esmf_grid("1peri", "gu grid", esmf_gu, ni_g, nj_g, lon_g, lat_g, area_g, &
                               lon_bounds, lat_bounds)
 
-     else
+     else if (regrid_type(1:3) /= "SMM") then
 
         ! Set interpolation and extrapolation options for ezscint
         err = ezsetopt('INTERP_DEGREE', 'LINEAR')
@@ -306,11 +360,42 @@
         call yyg_esmf_fields_definition(grid_mask_sub, goddard_weighting_corr, &
                                         erh_yan_to_gu, erh_yin_to_gu)
 
+        ! Optionally save this regridding as a weight file (before the land masks are added
+        ! to the grids, so the weights are computed exactly as the route handles were)
+        if (write_weights .or. weights_only) then
+           call generate_regrid_weights(weights_file, infile, grid_mask_sub, &
+                                        lat_sub1, lon_sub1, lat_sub2, lon_sub2, &
+                                        lon_g, lat_g, lon_bounds, lat_bounds, area_g)
+        end if
+        if (weights_only) then
+           call close_fstfile(fdin)
+           call ESMF_FieldRegridRelease(erh_yan_to_gu, rc=rc)
+           call ESMF_FieldRegridRelease(erh_yin_to_gu, rc=rc)
+           call ESMF_Finalize(endflag=ESMF_END_KEEPMPI, rc=rc)
+           err = gdrls(gdgem)
+           err = gdrls(gdgauss)
+           write(stdout, *) "regrid_canamg_mod.F90: weight file written: ", trim(weights_file)
+           write(isub_s, "(i2.2)") isub
+           call system("rm -f error_status_" // trim(level_type) // "_" // isub_s)
+           return
+        end if
+
         ! Update the Yin-Yang ESMF grids with land masks
         call yyg_esmf_add_land_mask(fdin, nip, njp)
 
        ! call yyg_esmf_fields_definition(grid_mask_sub, goddard_weighting_corr, &
        !                                 erh_yan_masked, erh_yin_masked)
+     else if (regrid_type(1:3) == "SMM") then
+        ! Precomputed weights. The Goddard weights are folded into them, so the fields must
+        ! not be multiplied by GMSK when they are read.
+        call regrid_weights_read(smm_weights, weights_file)
+        call check_smm_weights(smm_weights, grid_mask, lat_sub1, lon_sub1, lat_sub2, lon_sub2)
+        if (.not. allocated(ones)) then
+           allocate(ones(nip, njpo2))
+           ones = 1.0
+        end if
+        grid_mask_sub => ones
+        write(stdout, *) "regrid_canamg_mod.F90: regridding with precomputed weights from ", trim(weights_file)
      else
         allocate(grid_mask_corr_r4(ni_g, nj_g))
         if (goddard_weighting_corr) then
@@ -523,7 +608,7 @@
   if (yinyang_grd_l) then
      deallocate (grid_mask, stat=err)
      deallocate(subgridids, lat_sub1, lon_sub1, lat_sub2, lon_sub2, stat=err)
-     if (.not. goddard_weighting) deallocate(ones, stat=err)
+     if (allocated(ones)) deallocate(ones, stat=err)
   else
      deallocate(lon_sub1, lat_sub1, stat=err)
   end if
@@ -534,8 +619,10 @@
 
   if (regrid_type(1:4) == "ESMF") then
      call ESMF_Finalize(endflag=ESMF_END_KEEPMPI, rc=rc)
+  else if (regrid_type(1:3) == "SMM") then
+     call regrid_weights_free(smm_weights)
   else if (yinyang_grd_l) then
-     deallocate(grid_mask_corr_r4)
+     if (allocated(grid_mask_corr_r4)) deallocate(grid_mask_corr_r4)
   end if
 
   !  Release ezscint grid
@@ -1058,6 +1145,9 @@
          if (regrid_type(1:4) == "ESMF") then
             ! Do the "operational" full remap and correction
             call regrid_yg_field_esmf(fvar2D_yin, fvar2D_yan, outfld, ni_g, nj_g)
+         else if (regrid_type(1:3) == "SMM") then
+            ! Precomputed weights over the full Yin-Yang array (Goddard weighting included)
+            call regrid_apply(smm_weights, fvar(1:nip, 1:njp, ik), outfld, smm_fill_value)
          else
             err = ezdefset(gdgauss, subgridids(1))
             err = ezsint(outfld_yin, fvar2D_yin)
@@ -1565,6 +1655,286 @@
 
    return
  end subroutine regrid_yg_field_esmf
+
+!============================================================================
+ !> Save the ESMF Yin-Yang -> lat-lon regridding, including the Goddard weighting and
+ !! correction, as one precomputed weight matrix (with wind-rotation coefficients).
+ !! The weights are checked against the route-handle result before they are written;
+ !! the program stops if a check fails. See
+ !! docs/source/development_plans/inline_netcdf_output.md, Phase 2.
+ subroutine generate_regrid_weights(weights_path, source_file, gweights, lat1, lon1, lat2, lon2, &
+                                    lon_gu, lat_gu, lon_bnds, lat_bnds, area_gu)
+   implicit none
+
+   character(len=*),                 intent(in) :: weights_path !< Weight file to write
+   character(len=*),                 intent(in) :: source_file  !< Model output file that defines the grid
+   real, dimension(nip, njpo2),      intent(in) :: gweights     !< Goddard weights (same on both panels)
+   real, dimension(nip, njpo2),      intent(in) :: lat1         !< Yin-panel latitudes (degrees)
+   real, dimension(nip, njpo2),      intent(in) :: lon1         !< Yin-panel longitudes (degrees)
+   real, dimension(nip, njpo2),      intent(in) :: lat2         !< Yang-panel latitudes (degrees)
+   real, dimension(nip, njpo2),      intent(in) :: lon2         !< Yang-panel longitudes (degrees)
+   real, dimension(ni_g, nj_g),      intent(in) :: lon_gu       !< Lat-lon grid longitudes (degrees)
+   real, dimension(ni_g, nj_g),      intent(in) :: lat_gu       !< Lat-lon grid latitudes (degrees)
+   real, dimension(ni_g+1, nj_g+1),  intent(in) :: lon_bnds     !< Lat-lon grid vertex longitudes (degrees)
+   real, dimension(ni_g+1, nj_g+1),  intent(in) :: lat_bnds     !< Lat-lon grid vertex latitudes (degrees)
+   real, dimension(ni_g, nj_g),      intent(in) :: area_gu      !< Lat-lon grid cell areas (m2)
+
+   ! Tolerances of the self-checks
+   real(real64), parameter :: tol_row_sum = 1.0d-10   ! |sum_j S_ij - 1|
+   real(real64), parameter :: tol_correction = 1.0d-9 ! Goddard correction vs ESMF, relative
+   real(real64), parameter :: tol_field = 1.0d-5      ! Test field vs ESMF route handles, relative (float32)
+   real(real64), parameter :: tol_wind = 1.0d-5       ! Rotated test winds vs gdlluvfuv, relative
+   real(real64), parameter :: deg2rad = 3.14159265358979323846d0 / 180.0d0
+
+   real(ESMF_KIND_R8),    dimension(:),   pointer :: yin_factors, yang_factors
+   integer(ESMF_KIND_I4), dimension(:,:), pointer :: yin_index, yang_index
+   type(regrid_weights_t) :: weights
+   integer :: rc, ier, n_uncovered, npts, ipanel, j0, n_mismatch
+   real(real64) :: row_err, corr_err, field_err, wind_err, max_ref, max_wind
+   real(real64), dimension(:,:), allocatable :: lon_full, lat_full, r11, r12, r21, r22
+   real, dimension(:,:), allocatable :: test_field, u_test, v_test, u_lib, v_lib, u_ref, v_ref
+   real, dimension(:,:), allocatable :: f_yin, f_yan, uu, vv, ur, vr, lat_p, lon_p
+   real, dimension(:,:), allocatable :: out_esmf, out_smm
+   real :: nan_value
+   logical :: failed
+   character(len=256) :: check_summary
+
+   integer, external :: gdlluvfuv
+
+   nullify(yin_factors, yang_factors, yin_index, yang_index)
+   nan_value = ieee_value(nan_value, ieee_quiet_nan)
+   npts = nip * njpo2
+
+   ! 1. The per-panel conservative weights, from the same ESMF call (same arguments) that
+   !    built the route handles in yyg_esmf_fields_definition
+   call ESMF_FieldRegridStore(srcField=fld_fyin, dstField=fld_fgu, &
+                              regridmethod=ESMF_REGRIDMETHOD_CONSERVE, &
+                              normType=ESMF_NORMTYPE_FRACAREA, &
+                              unmappedaction=ESMF_UNMAPPEDACTION_IGNORE, &
+                              factorList=yin_factors, factorIndexList=yin_index, &
+                              rc=rc)
+   if (rc /= ESMF_SUCCESS) call ESMF_Finalize(endflag=ESMF_END_ABORT)
+   call ESMF_FieldRegridStore(srcField=fld_fyan, dstField=fld_fgu, &
+                              regridmethod=ESMF_REGRIDMETHOD_CONSERVE, &
+                              normType=ESMF_NORMTYPE_FRACAREA, &
+                              unmappedaction=ESMF_UNMAPPEDACTION_IGNORE, &
+                              factorList=yang_factors, factorIndexList=yang_index, &
+                              rc=rc)
+   if (rc /= ESMF_SUCCESS) call ESMF_Finalize(endflag=ESMF_END_ABORT)
+
+   ! 2. Fold in the Goddard weights g and the correction c: S_ij = w_ij g_j / c_i
+   call regrid_weights_fold_yinyang(weights, nip, njp, [ni_g, nj_g], yin_factors, yin_index, &
+                                    yang_factors, yang_index, real(gweights, real64), n_uncovered)
+   deallocate(yin_factors, yin_index, yang_factors, yang_index)
+
+   ! 3. Grid metadata
+   allocate(lon_full(nip, njp), lat_full(nip, njp))
+   lon_full(:, 1:njpo2) = real(lon1, real64)
+   lon_full(:, njpo2+1:njp) = real(lon2, real64)
+   lat_full(:, 1:njpo2) = real(lat1, real64)
+   lat_full(:, njpo2+1:njp) = real(lat2, real64)
+   call regrid_weights_set_src_coords(weights, lon_full, lat_full)
+   call regrid_weights_set_dst_grid(weights, real(lon_gu, real64), real(lat_gu, real64), &
+                                    real(lon_bnds, real64), real(lat_bnds, real64), real(area_gu, real64))
+
+   ! 4. Wind rotation: gdlluvfuv is linear at each point, so rotating the unit vectors
+   !    gives its 2x2 matrix
+   allocate(r11(nip, njp), r12(nip, njp), r21(nip, njp), r22(nip, njp))
+   allocate(uu(nip, njpo2), vv(nip, njpo2), ur(nip, njpo2), vr(nip, njpo2))
+   allocate(lat_p(nip, njpo2), lon_p(nip, njpo2))
+   do ipanel = 1, 2
+      call panel_coordinates(ipanel)
+      j0 = (ipanel - 1) * njpo2
+      uu = 1.0
+      vv = 0.0
+      ier = gdlluvfuv(subgridids(ipanel), ur, vr, uu, vv, lat_p, lon_p, npts)
+      call check_gdlluvfuv(ier)
+      r11(:, j0+1:j0+njpo2) = real(ur, real64)
+      r21(:, j0+1:j0+njpo2) = real(vr, real64)
+      uu = 0.0
+      vv = 1.0
+      ier = gdlluvfuv(subgridids(ipanel), ur, vr, uu, vv, lat_p, lon_p, npts)
+      call check_gdlluvfuv(ier)
+      r12(:, j0+1:j0+njpo2) = real(ur, real64)
+      r22(:, j0+1:j0+njpo2) = real(vr, real64)
+   end do
+   call regrid_weights_set_wind_rotation(weights, r11, r12, r21, r22)
+   deallocate(r11, r12, r21, r22)
+
+   ! 5. Self-checks
+   failed = .false.
+
+   ! 5a. Rows sum to one, so a constant field is reproduced
+   row_err = regrid_weights_row_sum_error(weights)
+   if (row_err > tol_row_sum) failed = .true.
+
+   ! 5b. The Goddard correction matches the one ESMF computed with the route handles
+   !     (this also checks the source and destination index conventions)
+   corr_err = maxval(abs(weights%goddard_corr_dst - reshape(grid_mask_corr, [ni_g * nj_g]))) / &
+              max(maxval(abs(grid_mask_corr)), tiny(1.0d0))
+   if (corr_err > tol_correction) failed = .true.
+
+   ! 5c. An analytic field regridded with the weights matches the route-handle result
+   allocate(test_field(nip, njp), f_yin(nip, njpo2), f_yan(nip, njpo2))
+   allocate(out_esmf(ni_g, nj_g), out_smm(ni_g, nj_g))
+   test_field = real(250.0d0 + 30.0d0 * cos(lat_full * deg2rad) * cos(2.0d0 * lon_full * deg2rad) &
+                     + 15.0d0 * sin(lat_full * deg2rad) + 5.0d0 * sin(3.0d0 * lon_full * deg2rad))
+   ! As read_field does: the ESMF path regrids fields already multiplied by the Goddard weights
+   f_yin = test_field(:, 1:njpo2) * gweights
+   f_yan = test_field(:, njpo2+1:njp) * gweights
+   call regrid_yg_field_esmf(f_yin, f_yan, out_esmf, ni_g, nj_g)
+   call regrid_apply(weights, test_field, out_smm, nan_value)
+   n_mismatch = count(ieee_is_nan(out_esmf) .neqv. ieee_is_nan(out_smm))
+   max_ref = maxval(abs(real(out_esmf, real64)), mask=.not. ieee_is_nan(out_esmf))
+   field_err = maxval(abs(real(out_esmf, real64) - real(out_smm, real64)), &
+                      mask=.not. (ieee_is_nan(out_esmf) .or. ieee_is_nan(out_smm))) / max(max_ref, tiny(1.0d0))
+   if (n_mismatch > 0 .or. field_err > tol_field) failed = .true.
+
+   ! 5d. The stored rotation reproduces gdlluvfuv on test winds
+   allocate(u_test(nip, njp), v_test(nip, njp), u_lib(nip, njp), v_lib(nip, njp))
+   allocate(u_ref(nip, njp), v_ref(nip, njp))
+   u_test = real(10.0d0 * cos(lat_full * deg2rad) + 2.0d0 * sin(lon_full * deg2rad))
+   v_test = real(5.0d0 * sin(2.0d0 * lat_full * deg2rad) - 3.0d0 * cos(lon_full * deg2rad))
+   do ipanel = 1, 2
+      call panel_coordinates(ipanel)
+      j0 = (ipanel - 1) * njpo2
+      uu = u_test(:, j0+1:j0+njpo2)
+      vv = v_test(:, j0+1:j0+njpo2)
+      ier = gdlluvfuv(subgridids(ipanel), ur, vr, uu, vv, lat_p, lon_p, npts)
+      call check_gdlluvfuv(ier)
+      u_ref(:, j0+1:j0+njpo2) = ur
+      v_ref(:, j0+1:j0+njpo2) = vr
+   end do
+   u_lib = u_test
+   v_lib = v_test
+   call regrid_rotate_winds(weights, u_lib, v_lib)
+   max_wind = maxval(sqrt(real(u_test, real64)**2 + real(v_test, real64)**2))
+   wind_err = max(maxval(abs(real(u_lib, real64) - real(u_ref, real64))), &
+                  maxval(abs(real(v_lib, real64) - real(v_ref, real64)))) / max(max_wind, tiny(1.0d0))
+   if (wind_err > tol_wind) failed = .true.
+
+   write(stdout, '(a)') ' regrid_canamg_mod.F90: weight-file self-checks'
+   write(stdout, '(a, i0, a, i0)') '   source points: ', weights%n_src, ', destination points: ', weights%n_dst
+   write(stdout, '(a, i0)') '   non-zero weights: ', weights%n_s
+   write(stdout, '(a, i0)') '   destination cells covered by neither panel: ', n_uncovered
+   write(stdout, '(a, es10.3, a, es8.1, a)') '   max |row sum - 1|                  : ', row_err, &
+                                             ' (tolerance ', tol_row_sum, ')'
+   write(stdout, '(a, es10.3, a, es8.1, a)') '   Goddard correction vs ESMF (rel.)  : ', corr_err, &
+                                             ' (tolerance ', tol_correction, ')'
+   write(stdout, '(a, es10.3, a, es8.1, a)') '   test field vs ESMF (rel.)          : ', field_err, &
+                                             ' (tolerance ', tol_field, ')'
+   write(stdout, '(a, i0)') '   cells undefined in one result only : ', n_mismatch
+   write(stdout, '(a, es10.3, a, es8.1, a)') '   test winds vs gdlluvfuv (rel.)     : ', wind_err, &
+                                             ' (tolerance ', tol_wind, ')'
+   if (failed) then
+      write(stdout, '(a)') ' regrid_canamg_mod.F90: weight-file self-checks FAILED; no file written'
+      stop 1
+   end if
+
+   write(check_summary, '(a, es9.2, a, es9.2, a, es9.2, a, es9.2, a, i0)') &
+        'max|row sum-1| = ', row_err, '; correction vs ESMF = ', corr_err, &
+        '; test field vs ESMF = ', field_err, '; winds vs gdlluvfuv = ', wind_err, &
+        '; uncovered cells = ', n_uncovered
+   call regrid_weights_write(weights, weights_path, &
+        [character(len=256) :: 'source_file', 'created_by', 'dst_grid', 'self_checks'], &
+        [character(len=256) :: trim(source_file), 'canam_fst2nc (write_weights = .true.)', &
+                               'global uniform grid from ezqkdef(ni, nj, ''A'', 0, 0, 0, 0), ' // &
+                               'longitudes shifted by +0.5 degree', trim(check_summary)])
+   call regrid_weights_free(weights)
+
+   deallocate(lon_full, lat_full, test_field, f_yin, f_yan, out_esmf, out_smm)
+   deallocate(u_test, v_test, u_lib, v_lib, u_ref, v_ref, uu, vv, ur, vr, lat_p, lon_p)
+
+ contains
+
+   !> Copy the coordinates of one panel into lat_p and lon_p.
+   subroutine panel_coordinates(panel)
+     integer, intent(in) :: panel !< 1 = Yin, 2 = Yang
+
+     if (panel == 1) then
+        lat_p = lat1
+        lon_p = lon1
+     else
+        lat_p = lat2
+        lon_p = lon2
+     end if
+   end subroutine panel_coordinates
+
+   !> Stop if gdlluvfuv failed.
+   subroutine check_gdlluvfuv(status)
+     integer, intent(in) :: status !< Return code of gdlluvfuv
+
+     if (status < 0) then
+        write(stdout, *) 'regrid_canamg_mod.F90: gdlluvfuv failed while computing wind-rotation weights'
+        stop 1
+     end if
+   end subroutine check_gdlluvfuv
+
+ end subroutine generate_regrid_weights
+
+!============================================================================
+ !> Stop unless precomputed weights fit the grid of the model output being converted.
+ subroutine check_smm_weights(weights, gmsk, lat1, lon1, lat2, lon2)
+   implicit none
+
+   type(regrid_weights_t),      intent(in) :: weights !< Weights read from weights_file
+   real, dimension(nip, njp),   intent(in) :: gmsk    !< Goddard weights (GMSK) of the model output
+   real, dimension(nip, njpo2), intent(in) :: lat1    !< Yin-panel latitudes (degrees)
+   real, dimension(nip, njpo2), intent(in) :: lon1    !< Yin-panel longitudes (degrees)
+   real, dimension(nip, njpo2), intent(in) :: lat2    !< Yang-panel latitudes (degrees)
+   real, dimension(nip, njpo2), intent(in) :: lon2    !< Yang-panel longitudes (degrees)
+
+   real(real64), parameter :: tol_goddard = 1.0d-6 ! Goddard weights are stored from float32 values
+   real(real64), parameter :: tol_degrees = 1.0d-3 ! Coordinates are stored from float32 values
+   integer :: npanel
+   real(real64) :: err_g, err_lat, err_lon
+   real(real64), dimension(:), allocatable :: lat_now, lon_now
+
+   if (any(weights%src_dims /= [nip, njp]) .or. any(weights%dst_dims /= [ni_g, nj_g])) then
+      write(stdout, '(a, 4(1x, i0))') ' regrid_canamg_mod.F90: weight file grids (src, dst):', &
+                                      weights%src_dims, weights%dst_dims
+      write(stdout, '(a, 4(1x, i0))') ' regrid_canamg_mod.F90: model and output grids:      ', &
+                                      nip, njp, ni_g, nj_g
+      write(stdout, *) 'regrid_canamg_mod.F90: the weight file was made for different grids'
+      stop 1
+   end if
+
+   npanel = nip * njpo2
+   if (allocated(weights%goddard_src)) then
+      ! The converter uses the Yin-panel GMSK values on both panels
+      err_g = maxval(abs(weights%goddard_src(1:npanel) - reshape(real(gmsk(:, 1:njpo2), real64), [npanel])))
+      err_g = max(err_g, maxval(abs(weights%goddard_src(npanel+1:2*npanel) - &
+                                    reshape(real(gmsk(:, 1:njpo2), real64), [npanel]))))
+      if (err_g > tol_goddard) then
+         write(stdout, *) 'regrid_canamg_mod.F90: weight-file Goddard weights differ from GMSK by ', err_g
+         write(stdout, *) 'regrid_canamg_mod.F90: the weight file was made for a different grid'
+         stop 1
+      end if
+   end if
+
+   if (allocated(weights%src_lat) .and. allocated(weights%src_lon)) then
+      allocate(lat_now(2 * npanel), lon_now(2 * npanel))
+      lat_now(1:npanel) = reshape(real(lat1, real64), [npanel])
+      lat_now(npanel+1:2*npanel) = reshape(real(lat2, real64), [npanel])
+      lon_now(1:npanel) = reshape(real(lon1, real64), [npanel])
+      lon_now(npanel+1:2*npanel) = reshape(real(lon2, real64), [npanel])
+      err_lat = maxval(abs(weights%src_lat - lat_now))
+      ! Longitude differences modulo 360 degrees; meaningless at the poles, so weight by cos(lat)
+      err_lon = maxval(abs(modulo(weights%src_lon - lon_now + 180.0d0, 360.0d0) - 180.0d0) * &
+                       cos(lat_now * 3.14159265358979323846d0 / 180.0d0))
+      deallocate(lat_now, lon_now)
+      if (err_lat > tol_degrees .or. err_lon > tol_degrees) then
+         write(stdout, *) 'regrid_canamg_mod.F90: weight-file source coordinates differ by ', err_lat, err_lon
+         write(stdout, *) 'regrid_canamg_mod.F90: the weight file was made for a different grid'
+         stop 1
+      end if
+   end if
+
+   if (regrid_weights_n_uncovered(weights) > 0) then
+      write(stdout, *) 'regrid_canamg_mod.F90: warning: ', regrid_weights_n_uncovered(weights), &
+                       ' output cells are not covered by the model grid and will be NaN'
+   end if
+ end subroutine check_smm_weights
 
  pure function convert_hybrid_to_cccma(hyb_levels) result(new_levels)
      ! Function to convert into old CCCma format

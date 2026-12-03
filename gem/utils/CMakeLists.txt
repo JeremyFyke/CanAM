@@ -59,6 +59,7 @@ add_library(candiag STATIC
 
 add_executable(canam_fst2nc ${F_FILES})
 target_link_libraries(canam_fst2nc PUBLIC
+   canam_ncout
    vgrid::vgrid
    rmn::rmn
    OpenMP::OpenMP_Fortran

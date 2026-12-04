@@ -683,5 +683,14 @@
   ISCOSP=4
 /
 
+! Inline netCDF output of the model's regular output (native Yin-Yang grid; see
+! docs/source/development_plans/inline_netcdf_output.md, Phase 3). Restart output is
+! always FST.
+&canam_ncout
+  ncout_format  = 'FST' ! 'FST': FST only, as before; 'NC': netCDF only; 'BOTH': both
+  ncout_expname = ''    ! Run identifier in the file names ('': GEM's Out3_etik_S)
+  ncout_dir     = ''    ! Absolute path of the output directory ('': <GEM output directory>/netcdf)
+/
+
 ! End Section 3
 !===============================================================================================

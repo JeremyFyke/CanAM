@@ -228,6 +228,12 @@ contains
     call check(ncout_file_name('run1', NCOUT_FREQ_FIXED, [2003, 1, 1], [2003, 1, 1], 'GMSK', .false., 'inst', &
                                .true., on_diag_level=.false.) == 'run1_fx_20030101_20030101_GMSK_inst_yy.nc', &
                'file name of a time-invariant field')
+    call check(ncout_expand_env('/a/${NCOUT_TEST_VAR}/b') == '/a/xy z/b', 'expands ${NAME}')
+    call check(ncout_expand_env('/a/$NCOUT_TEST_VAR/b') == '/a/xy z/b', 'expands $NAME')
+    call check(ncout_expand_env('/a/\${NCOUT_TEST_VAR}') == '/a/xy z', 'drops a backslash before $')
+    call check(ncout_expand_env('/a/$/b$') == '/a/$/b$', 'keeps a $ not followed by a name')
+    call check(ncout_expand_env('/plain/path') == '/plain/path', 'leaves a path without variables unchanged')
+    call check(ncout_expand_env('') == '', 'empty string')
   end subroutine test_util
 
   !> Noleap date arithmetic and the rule that assigns records to monthly files.

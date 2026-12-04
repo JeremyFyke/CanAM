@@ -23,7 +23,8 @@ module canam_ncout_model_mod
   use, intrinsic :: iso_c_binding, only: c_int, c_char, c_null_char
   use mpi
   use canam_ncout_util_mod, only: ncout_abort, ncout_set_abort_handler, ncout_file_name, ncout_file_month, &
-                                  ncout_noleap_date, ncout_month_end, ncout_is_valid_operation, NCOUT_OP_INST
+                                  ncout_noleap_date, ncout_month_end, ncout_is_valid_operation, NCOUT_OP_INST, &
+                                  ncout_expand_env
   use canam_ncout_writer_mod, only: ncout_grid_t, ncout_axis_t, ncout_var_meta_t, ncout_options_t, ncout_file_t, &
                                     ncout_make_grid_yinyang, ncout_grid_set_vertices, ncout_grid_set_cell_area, &
                                     ncout_grid_set_overlap_weight, ncout_file_create, ncout_write_plane, &
@@ -114,7 +115,7 @@ module canam_ncout_model_mod
   ! Options (namelist &canam_ncout)
   character(len=8)    :: ncout_format = 'FST'      ! 'FST' (default), 'NC' or 'BOTH'
   character(len=64)   :: ncout_expname = ''        ! Run identifier in file names (default: from the model)
-  character(len=1024) :: ncout_dir = ''            ! Output directory (default: from the model)
+  character(len=1024) :: ncout_dir = ''            ! Absolute output directory ($VAR, ${VAR} expanded; default: from the model)
   integer             :: ncout_deflate_level = 1   ! 0 (off) to 9
   integer             :: ncout_quantize_nsd = 0    ! Significant digits kept by quantization; 0 = off
   namelist /canam_ncout/ ncout_format, ncout_expname, ncout_dir, ncout_deflate_level, ncout_quantize_nsd
@@ -245,8 +246,11 @@ contains
       if (expname(i:i) == ' ' .or. expname(i:i) == '/') expname(i:i) = '-'
     end do
     if (len_trim(expname) == 0) expname = 'canam'
-    outdir = ncout_dir
+    outdir = ncout_expand_env(trim(ncout_dir))
     if (len_trim(outdir) == 0) outdir = default_dir
+    if (len_trim(ncout_dir) > 0 .and. outdir(1:1) /= '/') then
+      call ncout_abort('ncout_model_init: ncout_dir must be an absolute path, not "' // trim(outdir) // '"')
+    end if
     ref_ymd = start_ymd
     ref_seconds = start_seconds
     dt_seconds = dt

@@ -81,6 +81,10 @@ program test_ncout_abort
     call ncout_file_create(file, 'abort_height_axis.nc', var, grid, options, axis)
   case ('bad_date')
     ymd = ncout_noleap_date([2003, 2, 29], 0.0_real64, 1.0_real64)
+  case ('env_unset')
+    write(output_unit, '(a)') ncout_expand_env('/a/${NCOUT_TEST_UNSET_VARIABLE}/b')
+  case ('env_brace')
+    write(output_unit, '(a)') ncout_expand_env('/a/${NCOUT_TEST_VAR/b')
   case default
     write(output_unit, '(a)') 'test_ncout_abort: unknown case "' // trim(test_case) // '"'
     error stop 2

@@ -34,6 +34,7 @@ module canam_ncout_util_mod
   public :: ncout_operation_tag
   public :: ncout_cell_methods
   public :: ncout_is_valid_operation
+  public :: ncout_expand_env
 
   !> Value written where no data exists (e.g. lat-lon cells not covered by the source grid).
   !! The same value is used by CMIP and XIOS, so downstream tools recognise it.
@@ -386,5 +387,76 @@ contains
     if (native_yinyang) name = name // '_yy'
     name = name // '.nc'
   end function ncout_file_name
+
+  !> Replace the environment variables in a string: $NAME or ${NAME} (NAME: letters, digits
+  !! and underscores, not starting with a digit). A backslash just before '$' is dropped
+  !! (configuration tools write \${USER} to keep a shell from expanding it). A '$' not
+  !! followed by a name is kept. An unset or empty variable stops the run.
+  function ncout_expand_env(text) result(expanded)
+    implicit none
+
+    character(len=*), intent(in)  :: text     !< e.g. '/space/users/${USER}/ncout'
+    character(len=:), allocatable :: expanded !< e.g. '/space/users/abc123/ncout'
+
+    character(len=:), allocatable :: name, value
+    integer :: i, j, n, length, status
+    logical :: braces
+
+    expanded = ''
+    n = len_trim(text)
+    i = 1
+    do while (i <= n)
+      if (text(i:i) == '\' .and. i < n) then
+        if (text(i+1:i+1) == '$') then
+          i = i + 1
+          cycle
+        end if
+      end if
+      if (text(i:i) /= '$' .or. i == n) then
+        expanded = expanded // text(i:i)
+        i = i + 1
+        cycle
+      end if
+      braces = text(i+1:i+1) == '{'
+      j = i + 1
+      if (braces) j = i + 2
+      length = 0
+      do while (j + length <= n)
+        if (.not. is_name_char(text(j+length:j+length), length == 0)) exit
+        length = length + 1
+      end do
+      if (length == 0) then
+        expanded = expanded // text(i:i)
+        i = i + 1
+        cycle
+      end if
+      name = text(j:j+length-1)
+      if (braces) then
+        if (j + length > n) call ncout_abort('ncout_expand_env: no closing brace after ${' // name // ' in "' // &
+                                             trim(text) // '"')
+        if (text(j+length:j+length) /= '}') then
+          call ncout_abort('ncout_expand_env: no closing brace after ${' // name // ' in "' // trim(text) // '"')
+        end if
+      end if
+      call get_environment_variable(name, length=length, status=status)
+      if (status /= 0 .or. length == 0) then
+        call ncout_abort('ncout_expand_env: environment variable ' // name // ' (in "' // trim(text) // &
+                         '") is not set or empty')
+      end if
+      allocate(character(len=length) :: value)
+      call get_environment_variable(name, value)
+      expanded = expanded // value
+      deallocate(value)
+      i = j + len(name)
+      if (braces) i = i + 1
+    end do
+  contains
+    logical function is_name_char(c, first)
+      character(len=1), intent(in) :: c
+      logical,          intent(in) :: first
+      is_name_char = (lge(c, 'A') .and. lle(c, 'Z')) .or. (lge(c, 'a') .and. lle(c, 'z')) .or. c == '_' .or. &
+                     (.not. first .and. lge(c, '0') .and. lle(c, '9'))
+    end function is_name_char
+  end function ncout_expand_env
 
 end module canam_ncout_util_mod

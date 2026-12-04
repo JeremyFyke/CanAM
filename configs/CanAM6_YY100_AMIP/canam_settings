@@ -689,7 +689,7 @@
 &canam_ncout
   ncout_format  = 'FST' ! 'FST': FST only, as before; 'NC': netCDF only; 'BOTH': both
   ncout_expname = ''    ! Run identifier in the file names ('': GEM's Out3_etik_S)
-  ncout_dir     = ''    ! Absolute path of the output directory ('': <GEM output directory>/netcdf)
+  ncout_dir     = ''    ! Absolute output directory, $VAR/${VAR} expanded ('': <GEM output directory>/netcdf)
 /
 
 ! End Section 3

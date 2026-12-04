@@ -11,7 +11,8 @@
 #   -w  work directory (default: ${TMPDIR:-/tmp}/canam_gfortran)
 #   -j  parallel make jobs (default: number of CPUs)
 #   -t  CMake build type (default: RelWithDebInfo; Debug for run-time checks)
-#   --tools  also build the FST tools voir, fstcomp, r.fstinfo and editfst
+#   --tools  also build the FST tools voir, fstcomp, r.fstinfo and editfst, and the
+#            checks fst_bitcmp and fst_dump (fst_bitcmp.F90, fst_dump.F90)
 set -euo pipefail
 
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
@@ -27,7 +28,7 @@ while [[ $# -gt 0 ]]; do
     -j) jobs=$2; shift 2 ;;
     -t) build_type=$2; shift 2 ;;
     --tools) tools=1; shift ;;
-    -h|--help) sed -n '2,17p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,18p' "$0"; exit 0 ;;
     *) echo "unknown argument: $1" >&2; exit 2 ;;
   esac
 done
@@ -106,7 +107,19 @@ targets=(maingemdm)
 "$cmake" --build "$work/build" --target "${targets[@]}" -- -j"$jobs" >> "$work/build.log" 2>&1 \
   || { grep -E -B8 '^Error|error:|\*\*\*' "$work/build.log" | tail -40 >&2; die "build failed: see $work/build.log"; }
 
+# Two small checks used to validate the inline netCDF output (see README.md).
+if [[ $tools -eq 1 ]]; then
+  rmn=("$work/build/src/rmn/librmn.a" "$work/build/src/rmn/App/src/libApp.a" "$work/build/src/rmn/librmn.a")
+  for t in fst_bitcmp fst_dump; do
+    gfortran -O1 -J "$work/build" "$here/$t.F90" -o "$work/build/$t" "${rmn[@]}" -fopenmp -lpthread \
+      >> "$work/build.log" 2>&1 || die "building $t failed: see $work/build.log"
+  done
+fi
+
 echo "maingemdm: $work/build/src/gem/maingemdm"
 if [[ $tools -eq 1 ]]; then
-  echo "FST tools: $work/build/src/fst-tools/src/{voir,fstcomp,fstinfo,editfst}"
+  echo "FST tools:"
+  find "$work/build/src/fst-tools/src" -type f -perm -u+x \( -name 'voir-*' -o -name 'fstcomp-*' \
+    -o -name 'r.fstinfo' -o -name 'editfst-*' \) | sed 's/^/  /'
+  echo "  $work/build/fst_bitcmp, $work/build/fst_dump"
 fi

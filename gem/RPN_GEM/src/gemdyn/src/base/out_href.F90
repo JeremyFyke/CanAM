@@ -25,6 +25,7 @@
       use out_mod
       use out3
       use ptopo
+      use out_ncout, only: out_ncout_skip_fst !CanAM-ncout
       implicit none
 #include <arch_specific.hf>
 
@@ -107,7 +108,8 @@
       nis = (in - i0) / Out_stride + 1
       njs = (jn - j0) / Out_stride + 1
 
-      if ((Out3_iome >= 0) .and. (Ptopo_couleur == 0)) then
+      if ((Out3_iome >= 0) .and. (Ptopo_couleur == 0) .and. &
+          (.not. out_ncout_skip_fst())) then !CanAM-ncout: no FST file
 
          if ( (Grd_yinyang_L) .and. (.not.Out_reduc_l) ) then
 

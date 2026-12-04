@@ -24,6 +24,7 @@
       use out_mod
       use out3
       use ptopo
+      use out_ncout, only: out_ncout_skip_fst !CanAM-ncout
       use, intrinsic :: iso_fortran_env
       implicit none
 #include <arch_specific.hf>
@@ -43,6 +44,7 @@
 !------------------------------------------------------------------
 !
       if ( (Ptopo_couleur > 0) .or. (Out3_iome < 0) )  return
+      if (out_ncout_skip_fst()) return !CanAM-ncout: no FST file
 
       call datf2p (fdate, Out3_date)
 

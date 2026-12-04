@@ -35,6 +35,11 @@ target_link_libraries(cccmaphy PUBLIC
   modelutils
   cccmaphy_cpl
   )
+# Inline netCDF output (gem/interface/io/canam_ncout_model_mod.F90): canam_ncout and
+# netCDF-Fortran reach gemdyn's out_ncout through this link line only.
+if (TARGET canam_ncout)
+  target_link_libraries(cccmaphy PUBLIC canam_ncout)
+endif()
 
 set_target_properties(cccmaphy PROPERTIES VERSION ${PROJECT_VERSION} )
 add_dependencies(cccmaphy cccmaphy_cpl ${PROJECT_NAME}_build_info)

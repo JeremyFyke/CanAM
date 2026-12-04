@@ -144,10 +144,12 @@ contains
     ! Decide whether or not to write descriptor based on local tile
     use out3
     use ptopo
+    use out_ncout, only: out_ncout_skip_fst !CanAM-ncout
       use, intrinsic :: iso_fortran_env
     implicit none
 
-    writeDescriptor = (Out3_iome >= 0) .and. (Ptopo_couleur == 0)
+    writeDescriptor = (Out3_iome >= 0) .and. (Ptopo_couleur == 0) &
+                      .and. (.not. out_ncout_skip_fst()) !CanAM-ncout: no FST file
 
     return
   end function writeDescriptor

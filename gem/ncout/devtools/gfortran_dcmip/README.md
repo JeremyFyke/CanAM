@@ -49,7 +49,12 @@ CanAM/gem/ncout/devtools/gfortran_dcmip/run_dcmip_yy.sh
 
 Options: `-w WORKDIR` (default `${TMPDIR:-/tmp}/canam_gfortran`) for both;
 `-t Debug` for a debug build; `run_dcmip_yy.sh -h` for run options (length,
-output interval, extra namelists such as `&canam_ncout`, own `outcfg.out`).
+output interval, MPI layout, own `outcfg.out`, and `-c FILE` for extra
+namelists appended to `model_settings.nml`, such as the `&canam_ncout`
+namelist of the inline netCDF output; in production the `canam_settings`
+template is appended to it the same way). The run uses the 365-day calendar
+(`Step_leapyears_L = .false.`), as CanAM does. `-x 2 -n 2` (8 ranks) gives two
+output ranks per panel; the default layout (`-x 1 -n 2`) has one.
 A first build takes about 5 minutes on 4 cores; a rebuild with no changes
 takes under a second, and one after editing a file recompiles only what
 depends on it.
@@ -90,6 +95,28 @@ GEM itself needs no change. Its `maingemdm` target does not depend on the
 target that generates `gem_build_info.h`; the build script builds that target
 first.
 
+## Checks of the output
+
+`--tools` also builds two small programs on the bundled librmn, used to check
+that the inline netCDF hooks leave GEM's FST output unchanged and to compare
+the netCDF files with it:
+
+- `fst_bitcmp A B` decodes every record of two FST files, in file order, and
+  compares all record metadata and the decoded values bit for bit (exit code
+  1 on any difference). Byte comparison (`cmp`) is not enough: two runs of the
+  same binary can give files that differ in a few bytes while every record is
+  identical. The bytes are outside the records: in the unused slots of the
+  last directory page and in the header's checksum. librmn's `add_dir_page`
+  (`xdf98.c`) zeroes only half of each new directory page (it counts the page
+  length in 32-bit words where the page is in 64-bit units), so the other
+  half keeps whatever the heap held.
+- `fst_dump FILE OUT [--winds]` writes each 2-D data record (metadata, decoded
+  level and values) to a binary stream that a script can read without
+  librmn. With `--winds` it also writes the latitude and longitude of the
+  points (records `LAT`, `LON`) and, for each `UU`/`VV` pair, the east and
+  north components turned by librmn (records `UE`, `VN`), to compare with the
+  netCDF `UU` and `VV`.
+
 ## Notes
 
 - Physics output cannot be run here: CanAM physics needs its input files.
@@ -97,3 +124,7 @@ first.
   netCDF branch is exercised by the dynamics output; the physics-specific
   parts (`itf_phy_output`, multi-plane fields) are compile-checked only.
 - Runs as root need `--allow-run-as-root`, which the run script adds.
+- In some containers, Open MPI sometimes prints "A system call failed during
+  shared memory initialization" (`open(2)`, errno 2). It happens with the
+  unmodified GEM too, and the run usually goes on; once in about 15 runs it
+  ended the run in GEM's solver (`MPI_Win_allocate`). Run it again.

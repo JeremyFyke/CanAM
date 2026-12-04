@@ -15,6 +15,8 @@ foreach(case_and_message
         "bounds_differ|time bounds differ from those of the record"
         "record_earlier|records must be written in increasing time"
         "dlev_plev|cannot be on pressure levels and on the diagnostic level"
+        "token_plev|level token cannot be combined with plev or dlev"
+        "token_chars|level token must hold only letters and digits"
         "bad_vertices|corners must have shape"
         "weight_range|weights must be between 0 and 1"
         "height_axis|cannot have a level axis"

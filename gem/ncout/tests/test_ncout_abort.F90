@@ -65,6 +65,12 @@ program test_ncout_abort
   case ('dlev_plev')
     name = ncout_file_name('run', '1d', [2003, 1, 1], [2003, 1, 31], 'TT', .true., 'mean', .true., &
                            on_diag_level=.true.)
+  case ('token_plev')
+    name = ncout_file_name('run', '1d', [2003, 1, 1], [2003, 1, 31], 'GZ', .true., 'mean', .true., &
+                           level_token='mom')
+  case ('token_chars')
+    name = ncout_file_name('run', '1d', [2003, 1, 1], [2003, 1, 31], 'GZ', .false., 'mean', .true., &
+                           level_token='a_b')
   case ('bad_vertices')
     call ncout_grid_set_vertices(grid, corners(:, :, 1:ny), corners(:, :, 1:ny))
   case ('weight_range')

@@ -237,21 +237,24 @@ contains
     str = trim(buffer)
   end function ncout_date_string
 
-  !> XIOS/NEMO frequency token, e.g. (3, 'hour') -> '3h', (1, 'month') -> '1m'.
+  !> XIOS/NEMO frequency token, e.g. (3, 'hour') -> '3h', (1, 'month') -> '1m', (4, 'step') -> '4ts'.
   function ncout_freq_token(count, unit) result(token)
     implicit none
 
     integer,          intent(in) :: count !< Number of units in one output interval (> 0)
-    character(len=*), intent(in) :: unit  !< One of 'hour', 'day', 'month', 'year' (or 'h', 'd', 'm', 'y')
+    character(len=*), intent(in) :: unit  !< One of 'step', 'hour', 'day', 'month', 'year'
+                                          !! (or 'ts', 'h', 'd', 'm', 'y')
     character(len=:), allocatable :: token !< Frequency token used in file names
 
-    character(len=1)  :: letter
+    character(len=2)  :: letter
     character(len=32) :: buffer
 
     if (count <= 0) then
       call ncout_abort('ncout_freq_token: count must be positive')
     end if
     select case (trim(unit))
+    case ('step', 'steps', 'ts')
+      letter = 'ts'
     case ('hour', 'hours', 'h')
       letter = 'h'
     case ('day', 'days', 'd')
@@ -263,7 +266,7 @@ contains
     case default
       call ncout_abort('ncout_freq_token: unknown unit "' // trim(unit) // '"')
     end select
-    write(buffer, '(i0, a)') count, letter
+    write(buffer, '(i0, a)') count, trim(letter)
     token = trim(buffer)
   end function ncout_freq_token
 
@@ -322,10 +325,11 @@ contains
   end function ncout_cell_methods
 
   !> NEMO-consistent output file name (decision D6 of the development plan):
-  !!   <expname>_<freq>_<startdate>_<enddate>_<VAR>[_plev|_dlev][_<op>][_yy].nc
-  !! "_dlev" marks a field on the near-surface diagnostic level (screen level).
+  !!   <expname>_<freq>_<startdate>_<enddate>_<VAR>[_plev|_dlev|_<level_token>][_<op>][_yy].nc
+  !! "_dlev" marks a field on the near-surface diagnostic level (screen level). level_token
+  !! tells apart other versions of a variable on different levels, e.g. 'sfc' or 'mom'.
   function ncout_file_name(expname, freq_token, start_ymd, end_ymd, var_name, &
-                           on_pressure_levels, operation, native_yinyang, on_diag_level) result(name)
+                           on_pressure_levels, operation, native_yinyang, on_diag_level, level_token) result(name)
     implicit none
 
     character(len=*),      intent(in) :: expname            !< Run identifier (NEMO's @expname@)
@@ -337,14 +341,31 @@ contains
     character(len=*),      intent(in) :: operation          !< Time operation (mean, inst, max, min, sum)
     logical,               intent(in) :: native_yinyang     !< True for native Yin-Yang grid output
     logical, optional,     intent(in) :: on_diag_level      !< True for the near-surface diagnostic level
+    character(len=*), optional, intent(in) :: level_token   !< Other level tag (letters and digits), e.g. 'sfc'
     character(len=:), allocatable     :: name               !< File name, without directory
 
     logical :: diag_level
+    character(len=:), allocatable :: token
+    integer :: i
 
     diag_level = .false.
     if (present(on_diag_level)) diag_level = on_diag_level
     if (diag_level .and. on_pressure_levels) then
       call ncout_abort('ncout_file_name: a field cannot be on pressure levels and on the diagnostic level')
+    end if
+    token = ''
+    if (present(level_token)) token = trim(level_token)
+    if (len(token) > 0) then
+      if (diag_level .or. on_pressure_levels) then
+        call ncout_abort('ncout_file_name: a level token cannot be combined with plev or dlev')
+      end if
+      do i = 1, len(token)
+        if (.not. (lge(token(i:i), 'a') .and. lle(token(i:i), 'z')) .and. &
+            .not. (lge(token(i:i), 'A') .and. lle(token(i:i), 'Z')) .and. &
+            .not. (lge(token(i:i), '0') .and. lle(token(i:i), '9'))) then
+          call ncout_abort('ncout_file_name: the level token must hold only letters and digits: "' // token // '"')
+        end if
+      end do
     end if
 
     if (len_trim(expname) == 0) call ncout_abort('ncout_file_name: empty expname')
@@ -360,6 +381,7 @@ contains
            ncout_date_string(end_ymd) // '_' // trim(var_name)
     if (on_pressure_levels) name = name // '_plev'
     if (diag_level) name = name // '_dlev'
+    if (len(token) > 0) name = name // '_' // token
     name = name // ncout_operation_tag(operation)
     if (native_yinyang) name = name // '_yy'
     name = name // '.nc'

@@ -24,6 +24,8 @@
       use glb_ld
       use out_mod
       use out_meta
+      use out_ncout, only: out_ncout_active, out_ncout_skip_fst, &
+                           out_ncout_fstecr   !CanAM-ncout
       implicit none
 #include <arch_specific.hf>
 
@@ -57,6 +59,13 @@ End Interface
 !
 !----------------------------------------------------------------------
 !
+      !CanAM-ncout: inline netCDF output of the regular output (out_ncout.F90)
+      if (out_ncout_active()) then
+         call out_ncout_fstecr ( fa,lminx,lmaxx,lminy,lmaxy,rf,nomvar,mul,add,&
+                                 kind,nkfa,ind_o,nk_o,F_empty_stk_L )
+         if (out_ncout_skip_fst()) return
+      end if
+
       if (.not.associated(meta)) then
          allocate (meta(out_stk_size))
       end if

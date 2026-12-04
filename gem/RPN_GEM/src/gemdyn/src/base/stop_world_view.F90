@@ -32,6 +32,7 @@
       use version
       use omp_timing
       use omp_timing
+      use out_ncout, only: out_ncout_terminate !CanAM-ncout
       implicit none
 
       character(len=256) :: postjob_S
@@ -40,6 +41,7 @@
 !
 !-------------------------------------------------------------------
 !
+      call out_ncout_terminate () !CanAM-ncout: close the netCDF files
       if (Ctrl_phyms_L) err = phy_terminate()
 
       continue_L= (Step_kount < Step_total)

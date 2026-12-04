@@ -207,6 +207,13 @@ contains
     call check(ncout_freq_token(1, 'day') == '1d', 'frequency token for days')
     call check(ncout_freq_token(1, 'month') == '1m', 'frequency token for months')
     call check(ncout_freq_token(1, 'year') == '1y', 'frequency token for years')
+    call check(ncout_freq_token(4, 'step') == '4ts', 'frequency token for model time steps')
+    call check(ncout_file_name('run1', '6h', [2003, 1, 1], [2003, 1, 31], 'GZ', .false., 'inst', .true., &
+                               level_token='mom') == 'run1_6h_20030101_20030131_GZ_mom_inst_yy.nc', &
+               'file name with a level token')
+    call check(ncout_file_name('run1', '6h', [2003, 1, 1], [2003, 1, 31], 'GZ', .false., 'inst', .true., &
+                               level_token='') == 'run1_6h_20030101_20030131_GZ_inst_yy.nc', &
+               'an empty level token adds nothing')
     call check(ncout_date_string([850, 3, 9]) == '08500309', 'date string pads the year to four digits')
     call check(ncout_days_in_month(2) == 28, 'noleap February has 28 days')
     call check(sum([(ncout_days_in_month(m), m = 1, 12)]) == 365, 'noleap year has 365 days')

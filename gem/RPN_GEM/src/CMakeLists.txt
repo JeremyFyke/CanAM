@@ -42,16 +42,27 @@ endif()
 
 add_subdirectory(modelutils modelutils)
 
+set(gem_canam_ncout FALSE)
 if (EXISTS ${CMAKE_SOURCE_DIR}/../CMakeLists.txt)
   set(phy_LIBRARIES cccmaphy CACHE STRING "cccmaphy library")
   set(cpl_LIBRARIES cccmaphy_cpl CACHE STRING "cccmaphy coupling library")
   add_subdirectory(../../ cccmaphy)
   set(phy_VERSION ${cccmaphy_VERSION} CACHE STRING "cccmaphy version")
+  # CanAM-ncout: inline netCDF output (gemdyn/src/base/out_ncout.F90). Only in the
+  # CanAM case; canam_ncout and netCDF come through cccmaphy's link line. Without
+  # HAVE_CANAM_NCOUT, out_ncout compiles as a stub and GEM writes FST only.
+  option(GEM_CANAM_NCOUT "CanAM: build GEM's inline netCDF output (out_ncout)" ON)
+  if (GEM_CANAM_NCOUT AND TARGET canam_ncout)
+    set(gem_canam_ncout TRUE)
+  endif()
 endif()
 
 if (EXISTS ${CMAKE_SOURCE_DIR}/src/gemdyn/CMakeLists.txt)
   add_subdirectory(gemdyn gemdyn)
   set(dyn_VERSION ${gemdyn_VERSION} CACHE STRING "gemdyn version")
+  if (gem_canam_ncout)
+    target_compile_definitions(gemdyn PRIVATE HAVE_CANAM_NCOUT)
+  endif()
 endif()
 
 add_subdirectory(gem gem)

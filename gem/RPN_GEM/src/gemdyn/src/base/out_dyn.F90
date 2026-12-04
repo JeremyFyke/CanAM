@@ -27,6 +27,7 @@
       use out_listes
       use out_mod
       use out_vref, only: out_vref_itf
+      use out_ncout, only: out_ncout_begin, out_ncout_set, out_ncout_end !CanAM-ncout
       use step_options
       use omp_timing
     !  use glb_ld
@@ -63,6 +64,8 @@
 
          call canonical_cases ("OUT")
 
+         call out_ncout_begin ('REGDYN', Lctl_step) !CanAM-ncout
+
          ! Precompute diagnostic level values
 
          do jj=1, outd_sorties(0,Lctl_step)
@@ -70,6 +73,7 @@
             kk       = outd_sorties(jj,Lctl_step)
             gridset  = Outd_grid(kk)
             levset   = Outd_lev(kk)
+            call out_ncout_set (Outd_step(kk), 'inst', -1) !CanAM-ncout
 
             Out_prefix_S(1:1) = 'd'
             Out_prefix_S(2:2) = Level_typ_S(levset)
@@ -111,6 +115,8 @@
             if (flag_clos) call out_cfile ()
 
          end do
+
+         call out_ncout_end () !CanAM-ncout
 
       end if
 

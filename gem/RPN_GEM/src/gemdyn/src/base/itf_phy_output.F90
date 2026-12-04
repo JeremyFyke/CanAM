@@ -36,6 +36,7 @@
       use out_listes
       use out_mod
       use rmn_gmm
+      use out_ncout, only: out_ncout_begin, out_ncout_set, out_ncout_end !CanAM-ncout
       use, intrinsic :: iso_fortran_env
       implicit none
 #include <arch_specific.hf>
@@ -81,6 +82,7 @@
 
       istat = fstopc('MSGLVL','SYSTEM',RMN_OPT_SET)
       out_type_S   = 'REGPHY'
+      call out_ncout_begin ('REGPHY', stepno) !CanAM-ncout
 
       p_li0= Grd_lphy_i0 ; p_li1=Grd_lphy_in
       p_lj0= Grd_lphy_j0 ; p_lj1=Grd_lphy_jn
@@ -113,6 +115,14 @@
          levset   = Outp_lev(kk)
          accum_L  = (Outp_avg_L(kk).or.Outp_accum_L(kk))
          avgfact  = 1.d0/dble(max(1,lctl_step-Outp_lasstep(kk,stepno)))
+         !CanAM-ncout: time operation and interval of the set
+         if (Outp_avg_L(kk)) then
+            call out_ncout_set (Outp_step(kk), 'mean', Outp_lasstep(kk,stepno))
+         else if (Outp_accum_L(kk)) then
+            call out_ncout_set (Outp_step(kk), 'sum', Outp_lasstep(kk,stepno))
+         else
+            call out_ncout_set (Outp_step(kk), 'inst', -1)
+         end if
          last_timestep= -1
          !if (accum_L) then
          !   last_timestep= max(0,Outp_lasstep(kk,stepno))
@@ -267,6 +277,8 @@
 
       deallocate(rff,irff,data3d,zero)
       deallocate(hybm,hybt); nullify(hybm,hybt)
+
+      call out_ncout_end () !CanAM-ncout
 
       istat = fstopc('MSGLVL','WARNIN',RMN_OPT_SET)
 

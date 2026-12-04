@@ -22,6 +22,10 @@
 !!   writers) hand the whole Yin-Yang planes to canam_ncout_model_mod.
 !! - Before the first stack, the grid (centres, corners, cell area, overlap weight) is
 !!   gathered the same way, in double precision (collect_grid).
+!! - With ncout_format = 'NC', out_ncout_skip_fst turns GEM's regular FST output off,
+!!   except the dynamics output of the run's last step (the step at which gem_muststop
+!!   ends the run: Step_total or Fcst_rstrt_S). CanAM builds its dynamics restart from
+!!   the dm files of that step (CanAM/scripts/gem_bundle_restart.sh).
 !!
 !! GEM must build and run unchanged outside CanAM (standalone GEM with rpnphy or without
 !! physics), with no dependency on CanAM or netCDF. The hooks in GEM's files therefore
@@ -76,6 +80,7 @@ module out_ncout
    logical, save :: initialised = .false.
    logical, save :: enabled = .false.
    logical, save :: capture_L = .false.
+   logical, save :: keep_fst_L = .false.   ! FST output of the captured step is kept in 'NC' mode
    integer, save :: format_code = NCOUT_FORMAT_FST
 
    ! Context of the output set being written
@@ -129,8 +134,13 @@ contains
       ctx_start = -1
       ctx_freq = ''
       capture_L = .true.
+      keep_fst_L = format_code == NCOUT_FORMAT_NC .and. trim(F_component_S) == 'REGDYN' .and. run_ends_now()
       if (Lun_out > 0) write(Lun_out, '(a, i0)') ' canam_ncout: capturing ' // trim(F_component_S) // &
                                                  ' output of step ', F_step
+      if (keep_fst_L .and. Lun_out > 0) then
+         write(Lun_out, '(a)') ' canam_ncout: last step of the run: its dynamics output is also written ' // &
+                               'to FST (CanAM dynamics restart)'
+      end if
    end subroutine out_ncout_begin
 
    !> Describe the output set whose fields follow (every rank).
@@ -159,6 +169,7 @@ contains
       end if
       call flush_stack()
       capture_L = .false.
+      keep_fst_L = .false.
    end subroutine out_ncout_end
 
    !> True while regular output is being captured.
@@ -168,12 +179,33 @@ contains
       out_ncout_active = capture_L
    end function out_ncout_active
 
-   !> True while regular output is captured and FST output is off (ncout_format = 'NC').
+   !> True while regular output is captured and FST output is off (ncout_format = 'NC'),
+   !! except for the dynamics output of the run's last step.
    logical function out_ncout_skip_fst()
       implicit none
 
-      out_ncout_skip_fst = capture_L .and. format_code == NCOUT_FORMAT_NC
+      out_ncout_skip_fst = capture_L .and. format_code == NCOUT_FORMAT_NC .and. .not. keep_fst_L
    end function out_ncout_skip_fst
+
+   !> True at the step after which the time loop ends: the tests of gem_muststop that can
+   !! be known in advance (the end of the forecast, or a step of Fcst_rstrt_S, at which
+   !! CanAM's chunks end). A stop on wall-clock time (Lctl_cktimeleft_L) or app_isdone
+   !! cannot be foreseen; GEM then restarts from its own restart files.
+   logical function run_ends_now()
+      use step_options, only: Step_kount, Step_total, Step_CMCdate0, Fcst_rstrt_S
+      use init_options, only: Init_mode_L, Init_halfspan
+      use cstv, only: Cstv_dt_8
+      use timestr_mod, only: timestr_isstep, TIMESTR_MATCH
+      implicit none
+
+      run_ends_now = Step_kount == Step_total .and. .not. Init_mode_L
+      if (Fcst_rstrt_S /= 'NIL') then
+         if (Step_kount > 0 .and. (.not. Init_mode_L .or. Step_kount < Init_halfspan)) then
+            run_ends_now = run_ends_now .or. &
+                 timestr_isstep(Fcst_rstrt_S, Step_CMCdate0, real(Cstv_dt_8), Step_kount) == TIMESTR_MATCH
+         end if
+      end if
+   end function run_ends_now
 
    !> Close the netCDF files (end of the run, every rank).
    subroutine out_ncout_terminate()

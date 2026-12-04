@@ -21,7 +21,8 @@
 !!   output ranks send their part to their Yin peers, and the Yin output ranks (the
 !!   writers) hand the whole Yin-Yang planes to canam_ncout_model_mod.
 !! - Before the first stack, the grid (centres, corners, cell area, overlap weight) is
-!!   gathered the same way, in double precision (collect_grid).
+!!   gathered the same way, in double precision (collect_grid). The netCDF grid is the
+!!   physics domain, which the dynamics output also covers (flush_stack).
 !! - With ncout_format = 'NC', out_ncout_skip_fst turns GEM's regular FST output off,
 !!   except the dynamics output of the run's last step (the step at which gem_muststop
 !!   ends the run: Step_total or Fcst_rstrt_S). CanAM builds its dynamics restart from
@@ -772,23 +773,38 @@ contains
    end subroutine push_plane
 
    !> Collect the stack and write it (every rank).
+   !! The netCDF grid is the part of the output grid inside the physics domain: GEM's
+   !! dynamics output covers the whole panel (G_ni x G_nj), its physics output leaves out
+   !! the Grd_bsc_ext1 points on each side (itf_phy_output), which are there only to
+   !! de-stagger u and v for the physics. They are outside the panel's own part of the
+   !! sphere (yy_weight 0), so cutting them from the dynamics output loses nothing.
    subroutine flush_stack()
       use out_mod, only: Out_gridi0, Out_gridin, Out_gridj0, Out_gridjn
+      use glb_ld, only: G_ni, G_nj
+      use HORgrid_options, only: Grd_bsc_ext1
       implicit none
 
       integer, dimension(:), allocatable :: kmine
       real(real32), dimension(:,:,:), allocatable :: data
-      character(len=128) :: msg
+      integer, dimension(4) :: w
+      character(len=160) :: msg
 
       if (nstk == 0) return
+      w = [max(Out_gridi0, 1 + Grd_bsc_ext1), min(Out_gridin, G_ni - Grd_bsc_ext1), &
+           max(Out_gridj0, 1 + Grd_bsc_ext1), min(Out_gridjn, G_nj - Grd_bsc_ext1)]
+      if (w(2) < w(1) .or. w(4) < w(3)) then
+         write(msg, '(a, 4i6, a)') 'output window ', Out_gridi0, Out_gridin, Out_gridj0, Out_gridjn, &
+                                   ' has no point inside the physics domain'
+         call ncout_abort('out_ncout: ' // trim(msg))
+      end if
       if (.not. grid_done) then
-         window = [Out_gridi0, Out_gridin, Out_gridj0, Out_gridjn]
+         window = w
          call collect_grid()
          grid_done = .true.
       end if
-      if (any(window /= [Out_gridi0, Out_gridin, Out_gridj0, Out_gridjn])) then
+      if (any(window /= w)) then
          write(msg, '(a, 4i6, a, 4i6)') 'output window ', Out_gridi0, Out_gridin, Out_gridj0, Out_gridjn, &
-                                        ' differs from the netCDF grid ', window
+                                        ' gives a netCDF grid other than ', window
          call ncout_abort('out_ncout: ' // trim(msg) // '; inline netCDF output needs one output grid')
       end if
       call collect(nstk, stk, kmine, data)

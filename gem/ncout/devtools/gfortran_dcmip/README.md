@@ -116,6 +116,10 @@ the netCDF files with it:
   points (records `LAT`, `LON`) and, for each `UU`/`VV` pair, the east and
   north components turned by librmn (records `UE`, `VN`), to compare with the
   netCDF `UU` and `VV`.
+  With `--meta` it writes the format that `CanAM/gem/utils/compare_ncout_fst.py
+  --dump` reads instead of FST (to test that comparison without rpnpy): each
+  record with its date, `nbits` and `datyp`, and for each grid its latitude,
+  longitude and east/north rotation matrix from librmn.
 
 ## Notes
 
